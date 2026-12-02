@@ -1,0 +1,63 @@
+/* NATURAL GAS FURNACE: Annual Service & Tune-Up Checklist
+   Blanks are written as {id|unit} for a measurement or {id||wide} for a text answer. */
+window.CHECKLIST = {
+  id: "gas-furnace",
+  title: "Natural Gas Furnace",
+  subtitle: "Annual Service & Tune-Up Checklist",
+  header: [
+    { id: "date", label: "Date", type: "date", today: true },
+    { id: "technician", label: "Technician" },
+    { id: "license", label: "License #" },
+    { id: "customer", label: "Customer / Address", wide: true },
+    { id: "make_model", label: "Make / Model" },
+    { id: "serial", label: "Serial #" },
+    { id: "afue_age", label: "AFUE / Age" },
+  ],
+  safety: "Only licensed technicians should perform gas, combustion, and internal work. If you smell gas — evacuate and call the gas utility / 911 from outside.",
+  sections: [
+    { title: "Safety & Preparation", items: [
+      "Review equipment history, previous notes, and customer concerns",
+      "Confirm model / rating plate data and record above",
+      "Verify power disconnect, gas shutoff accessibility, and proper grounding",
+      "Confirm required clearances and combustion-air openings are clear",
+      "Test emergency / service shutoff switch",
+      "Perform gas leak check at all accessible connections and valve",
+    ]},
+    { title: "Heat Exchanger & Combustion Safety (Critical)", critical: true, items: [
+      "Inspect heat exchanger for cracks, corrosion, rust, holes, distortion, or soot (camera/borescope as needed)",
+      "Perform combustion analysis — record O₂ {o2|%} CO₂ {co2|%} CO {co|ppm} excess air {excess_air|%} efficiency {efficiency|%}",
+      "Measure CO at furnace and supply air: {co_furnace|ppm (furnace)} {co_supply|ppm (supply)}",
+      "Inspect flue / vent (metal or PVC): slope, joints, corrosion, blockages, terminations",
+      "Check draft / inducer motor operation and amp draw vs. rating",
+      "Inspect/clear condensate drain, trap, and pump (high-efficiency units)",
+    ]},
+    { title: "Burners, Ignition & Flame", items: [
+      "Clean burners and ports; inspect for contamination, alignment, damage",
+      "Observe flame pattern (steady blue preferred); note yellow, lifting, or uneven flames",
+      "Clean flame sensor; measure microamp signal if possible: {flame_ua|µA}",
+      "Inspect/test igniter (HSI resistance or spark): {igniter|Ω or condition|wide}",
+      "Inspect pilot assembly (older units) and clean if needed",
+      "Measure & adjust inlet gas pressure: {inlet_gas|in. WC} (spec: {inlet_spec})",
+      "Measure & adjust manifold gas pressure: {manifold_gas|in. WC} (typical NG: 3.2–3.7 in. WC)",
+    ]},
+    { title: "Airflow & Blower", items: [
+      "Inspect and replace air filter (size / MERV): {filter||wide}",
+      "Clean blower wheel and housing of dust and lint",
+      "Inspect blower motor, bearings (lubricate if applicable), belt condition/tension",
+      "Measure blower motor amp draw: {blower_amps|A} (rated FLA: {blower_fla|A})",
+      "Measure temperature rise (supply − return): {temp_rise|°F} (rating plate: {rise_plate|°F})",
+      "Check accessible registers for obvious airflow restrictions",
+    ]},
+    { title: "Controls, Electrical & Final Operation", items: [
+      "Inspect/tighten electrical connections; check for burned or overheated wiring",
+      "Measure line voltage: {line_volts|V}",
+      "Test high-limit, rollout, and pressure switches",
+      "Verify flame-proving / ignition safety sequence operates correctly",
+      "Calibrate / test thermostat response and accuracy",
+      "Run complete heating cycle (ignition → heat → blower → shutdown)",
+      "Record any fault codes or diagnostic lights: {fault_codes||wide}",
+    ]},
+  ],
+  guide: "General professional guide — always follow manufacturer procedures and local codes. Combustion analysis and gas pressure adjustments require proper tools and training.",
+  tips: "Homeowner tips between visits: Change filter every 1–3 months • Test CO alarms monthly • Keep vents & outdoor terminations clear",
+};

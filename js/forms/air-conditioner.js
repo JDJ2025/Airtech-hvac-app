@@ -1,0 +1,55 @@
+/* CENTRAL AIR CONDITIONER: Annual Service & Tune-Up Checklist */
+window.CHECKLIST = {
+  id: "air-conditioner",
+  title: "Central Air Conditioner",
+  subtitle: "Annual Service & Tune-Up Checklist",
+  header: [
+    { id: "date", label: "Date", type: "date", today: true },
+    { id: "technician", label: "Technician" },
+    { id: "license", label: "License #" },
+    { id: "customer", label: "Customer / Address", wide: true },
+    { id: "make_model", label: "Make / Model" },
+    { id: "serial", label: "Serial #" },
+    { id: "seer_age", label: "SEER / Age" },
+  ],
+  safety: "Disconnect power before opening panels. Only EPA Section 608 certified technicians may handle refrigerant. Residential voltage systems typically 208/230V single-phase.",
+  sections: [
+    { title: "Safety, Power & Preparation", items: [
+      "Review equipment history, previous notes, and customer concerns",
+      "Confirm model / rating plate data and record above (note refrigerant type: R-410A / R-22 / other): {refrigerant||wide}",
+      "Verify disconnect switch operation and proper grounding; measure incoming voltage: {volts|V}",
+      "Confirm outdoor unit clearances (min. 2 ft sides / 5 ft top) and area free of debris",
+      "Inspect accessible refrigerant lines and insulation for damage, oil stains, or missing insulation",
+    ]},
+    { title: "Indoor Unit (Air Handler / Evaporator)", items: [
+      "Inspect and replace air filter (size / MERV): {filter||wide}",
+      "Inspect evaporator coil for dirt, mold, frost, or damage; clean as needed",
+      "Inspect and clean condensate drain pan; flush condensate drain line",
+      "Test condensate overflow / float switch operation",
+      "Inspect blower wheel and housing; clean if dirty; check motor amp draw: {blower_amps|A} (FLA: {blower_fla|A})",
+      "Measure temperature split across evaporator (supply − return): {temp_split|°F} (typical 15–22 °F)",
+    ]},
+    { title: "Outdoor Unit (Condenser)", items: [
+      "Clean condenser coil (inside-out preferred); straighten bent fins as needed",
+      "Inspect condenser fan blade for damage/balance and fan motor operation",
+      "Measure condenser fan motor amp draw: {fan_amps|A}",
+      "Inspect compressor for unusual noise, vibration, or oil stains; measure amp draw: {comp_amps|A}",
+      "Check contactor for pitting/burning and capacitor(s) microfarad reading vs. rating: {cap|µF} (rated: {cap_rated|µF})",
+    ]},
+    { title: "Refrigerant System & Performance", items: [
+      "Check for refrigerant leaks (electronic detector or UV); note any oil residue",
+      "Measure and record system pressures / superheat / subcooling:\nSuction: {suction|psig} Liquid: {liquid|psig} Superheat: {superheat|°F} Subcooling: {subcooling|°F}",
+      "Compare readings to manufacturer charts for current outdoor/indoor conditions",
+      "Inspect filter-drier condition (if visible) and service valves",
+    ]},
+    { title: "Electrical, Controls & Final Operation", items: [
+      "Inspect and tighten all electrical connections; check for burned or overheated wiring",
+      "Test thermostat calibration and cooling call response",
+      "Verify all safety controls (high/low pressure switches if present) operate correctly",
+      "Run complete cooling cycle and observe start-up, operation, and shutdown",
+      "Record any fault codes or unusual observations: {fault_codes||wide}",
+    ]},
+  ],
+  guide: "General professional guide — always follow manufacturer procedures, local codes, and EPA refrigerant regulations. Proper charge verification requires accurate gauges and manufacturer data.",
+  tips: "Homeowner tips: Change filter every 1–3 months • Keep outdoor unit clear of debris • Flush condensate drain periodically • Schedule service before cooling season",
+};

@@ -1,0 +1,57 @@
+/* HEAT PUMP: Annual Service & Tune-Up Checklist */
+window.CHECKLIST = {
+  id: "heat-pump",
+  title: "Heat Pump",
+  subtitle: "Annual Service & Tune-Up Checklist",
+  header: [
+    { id: "date", label: "Date", type: "date", today: true },
+    { id: "technician", label: "Technician" },
+    { id: "license", label: "License #" },
+    { id: "customer", label: "Customer / Address", wide: true },
+    { id: "make_model", label: "Make / Model" },
+    { id: "serial", label: "Serial #" },
+    { id: "seer_age", label: "SEER / Age" },
+  ],
+  safety: "Disconnect power before opening panels. Only EPA Section 608 certified technicians may handle refrigerant. Test both heating and cooling modes. Residential voltage systems typically 208/230V single-phase.",
+  sections: [
+    { title: "Safety, Power & Preparation", items: [
+      "Review equipment history, previous notes, and customer concerns (note any defrost or aux-heat issues)",
+      "Confirm model / rating plate data and record above (note refrigerant type and HSPF/SEER)",
+      "Verify disconnect switch operation and proper grounding; measure incoming voltage: {volts|V}",
+      "Confirm outdoor unit clearances and area free of debris, snow, or vegetation",
+      "Inspect accessible refrigerant lines and insulation for damage, oil stains, or missing insulation",
+    ]},
+    { title: "Indoor Unit (Air Handler / Coil)", items: [
+      "Inspect and replace air filter (size / MERV): {filter||wide}",
+      "Inspect indoor coil for dirt, mold, frost, or damage; clean as needed",
+      "Inspect and clean condensate drain pan; flush condensate drain line",
+      "Test condensate overflow / float switch operation",
+      "Inspect blower wheel and housing; clean if dirty; check motor amp draw: {blower_amps|A} (FLA: {blower_fla|A})",
+      "Measure temperature split in cooling mode: {split_cool|°F} and heating mode: {split_heat|°F}",
+    ]},
+    { title: "Outdoor Unit & Heat Pump Specifics", items: [
+      "Clean outdoor coil (inside-out preferred); straighten bent fins as needed",
+      "Inspect outdoor fan blade/motor and measure amp draw: {fan_amps|A}",
+      "Inspect compressor for unusual noise/vibration/oil stains; measure amp draw: {comp_amps|A}",
+      "Check contactor and capacitor(s) microfarad reading vs. rating: {cap|µF} (rated: {cap_rated|µF})",
+      "Test reversing valve operation (heating ↔ cooling changeover)",
+      "Test defrost control board, sensors, and defrost cycle initiation/termination",
+      "Inspect and test auxiliary / emergency heat strips (if present) and staging",
+    ]},
+    { title: "Refrigerant System & Performance", items: [
+      "Check for refrigerant leaks (electronic detector or UV); note any oil residue",
+      "Measure pressures / superheat / subcooling in COOLING mode:\nSuction: {c_suction|psig} Liquid: {c_liquid|psig} SH: {c_sh|°F} SC: {c_sc|°F}",
+      "Measure pressures / superheat / subcooling in HEATING mode (or note equivalent method):\nSuction: {h_suction|psig} Liquid: {h_liquid|psig} SH: {h_sh|°F} SC: {h_sc|°F}",
+      "Compare readings to manufacturer charts for current conditions",
+    ]},
+    { title: "Electrical, Controls & Final Operation", items: [
+      "Inspect and tighten all electrical connections; check for burned or overheated wiring",
+      "Test thermostat calibration, mode switching, and auxiliary-heat lockout settings",
+      "Verify safety controls and proper heat/cool changeover sequence",
+      "Run complete cooling cycle and complete heating cycle; observe start-up and shutdown",
+      "Record any fault codes or unusual observations: {fault_codes||wide}",
+    ]},
+  ],
+  guide: "General professional guide — always follow manufacturer procedures, local codes, and EPA refrigerant regulations. Heat pumps should ideally be checked before both cooling and heating seasons.",
+  tips: "Homeowner tips: Change filter every 1–3 months • Keep outdoor unit clear year-round • Watch for abnormal icing in winter • Schedule service before peak seasons",
+};
