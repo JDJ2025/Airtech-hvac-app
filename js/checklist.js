@@ -6,16 +6,29 @@
    - Fill-in boxes for every blank on the paper form
    - Progress bar, automatic draft saving on this device
    - Signature pads, summary of issues, Save as PDF (print)
+   - Job timer (starts on the first answer, stops when the last
+     item is answered; the last item is required). Not printed.
+   - Copy All Info (plain text) and Delete Document (asks twice)
    ========================================================= */
 (function () {
   "use strict";
 
   var C = window.CHECKLIST;
+  // Company contact details shown on every PDF heading (edit here)
+  window.COMPANY = window.COMPANY || {
+    website: "4402520018.com",
+    email: "info@airtechohio.com"
+  };
   var root = document.getElementById("checklist-root");
   if (!C || !root) return;
 
   var KEY = "airtech_draft_" + C.id;
   var state = load() || { fields: {}, status: {}, notes: {}, sigs: {} };
+  state.timer = state.timer || {};
+  var TARGET_MIN = C.targetMinutes || 45;
+  var lastSec = C.sections.length - 1;
+  var HAS_ITEMS = lastSec >= 0;
+  var LAST_KEY = HAS_ITEMS ? "s" + lastSec + "i" + (C.sections[lastSec].items.length - 1) : null;
 
   /* ---------- helpers ---------- */
   function esc(s) {
@@ -71,14 +84,19 @@
   var html = "";
 
   // Print-only header (shows on the PDF)
-  html += '<div class="print-head"><img src="../assets/logo.svg" alt=""><div><strong>AIRTECH HVAC</strong><span>' +
-    esc(C.title) + " — " + esc(C.subtitle.split("•")[0]) + "</span></div></div>";
+  var CO = window.COMPANY || {};
+  html += '<div class="print-head"><img class="print-head-logo" src="../assets/airtech-logo-navy.svg" alt="AIRTECH HVAC logo"><div class="print-head-main"><strong>AIRTECH HVAC</strong><span>' +
+    esc(C.title) + " — " + esc(C.subtitle.split("•")[0]) + '</span></div><div class="print-head-contact">' +
+    (CO.website ? '<span><em>Visit us online:</em> ' + esc(CO.website) + "</span>" : "") + (CO.email ? "<span>" + esc(CO.email) + "</span>" : "") + "</div></div>";
 
   // Sticky progress bar
   html += '<div class="cl-progress" role="status" aria-live="polite">' +
     '<div class="cl-progress-bar"><span id="cl-bar"></span></div>' +
-    '<div class="cl-progress-text"><span id="cl-count"></span><span id="cl-saved" class="cl-saved">Saved</span></div></div>';
+    '<div class="cl-progress-text"><span id="cl-count"></span><span id="cl-saved" class="cl-saved">Saved</span>' +
+    '<span id="cl-timer" class="cl-timer" title="Job timer: starts on your first answer, stops when the last item is answered">' +
+    '<span class="cl-timer-ico">⏱</span> <span id="cl-timer-val">00:00</span> <span class="cl-timer-goal">/ ' + TARGET_MIN + ':00</span></span></div></div>';
 
+  if (!HAS_ITEMS) html = html.replace('<div class="cl-progress-bar"><span id="cl-bar"></span></div>', "");
   if (C.subtitle) html += '<p class="cl-subtitle">' + esc(C.subtitle) + "</p>";
 
   // Job information
@@ -110,13 +128,16 @@
       var key = "s" + si + "i" + ii;
       var st = state.status[key] || "";
       totalItems++;
-      html += '<li class="cl-item' + (st ? " is-" + st : "") + '" data-key="' + key + '">' +
-        '<div class="cl-text">' + renderText(text) + "</div>" +
+      var req = key === LAST_KEY;
+      html += '<li class="cl-item' + (st ? " is-" + st : "") + (req ? " required" : "") + '" data-key="' + key + '">' +
+        '<div class="cl-text">' + renderText(text) +
+        (req ? '<span class="cl-required">Required: answer this item to finish and stop the timer</span>' : "") + "</div>" +
         '<div class="cl-status" role="radiogroup" aria-label="Result">' +
         btn(key, "ok", "✓ Done", st) + btn(key, "issue", "⚠ Issue", st) + btn(key, "na", "N/A", st) +
         "</div>" +
         '<textarea class="cl-note" data-note="' + key + '" placeholder="Describe the issue…"' +
-        (st === "issue" ? "" : " hidden") + ">" + esc(state.notes[key] || "") + "</textarea></li>";
+        (st === "issue" ? "" : " hidden") + ">" + esc(state.notes[key] || "") + "</textarea>" +
+        '<div class="cl-print-text" data-mirror="' + key + '">' + esc(state.notes[key] || "") + "</div></li>";
     });
     html += "</ol>";
     if (sec.note) html += '<p class="cl-section-note">' + esc(sec.note) + "</p>";
@@ -128,17 +149,25 @@
       '" role="radio" aria-checked="' + (cur === val) + '">' + label + "</button>";
   }
 
+  // Placeholder while a form's items haven't been added yet
+  if (!HAS_ITEMS) {
+    html += '<section class="cl-card cl-coming"><h2 class="cl-h">Checklist Items</h2>' +
+      '<div class="cl-coming-body"><strong>Checklist items coming soon.</strong>' +
+      "<span>The steps for this form will be added here. Job information, notes and signatures already work.</span></div></section>";
+  }
+
   // Issues summary (filled in live)
   html += '<section class="cl-card cl-issues" id="cl-issues" hidden><h2 class="cl-h">Items Needing Attention</h2><ul id="cl-issue-list"></ul></section>';
 
   // Notes
   html += '<section class="cl-card"><h2 class="cl-h">Notes / Recommendations / Parts Needed</h2>' +
     '<textarea class="cl-notes" data-field="notes" rows="5" placeholder="Notes, recommendations, parts needed…">' +
-    esc(state.fields.notes || "") + "</textarea></section>";
+    esc(state.fields.notes || "") + '</textarea><div class="cl-print-text cl-print-notes" data-mirror="notes">' +
+    esc(state.fields.notes || "") + "</div></section>";
 
   // Sign-off
   html += '<section class="cl-card cl-signoff"><h2 class="cl-h">Sign-Off</h2><div class="cl-sig-grid">' +
-    sigBox("sig_tech", "Technician Signature") + sigBox("sig_customer", "Customer Signature (optional)") +
+    sigBox("sig_tech", "Technician Signature") + sigBox("sig_customer", "Customer Signature") +
     '</div><div class="cl-grid cl-dates">' +
     '<label class="cl-lbl"><span>Date Completed</span><input type="date" data-field="date_completed" value="' + esc(state.fields.date_completed || "") + '"></label>' +
     '<label class="cl-lbl"><span>Next Service Due</span><input type="date" data-field="next_service" value="' + esc(state.fields.next_service || "") + '"></label>' +
@@ -152,7 +181,9 @@
   // Actions + footer
   html += '<div class="cl-actions">' +
     '<button type="button" class="cl-action primary" id="cl-pdf">Save as PDF / Print</button>' +
-    '<button type="button" class="cl-action danger" id="cl-clear">Clear Form</button></div>';
+    '<button type="button" class="cl-action secondary" id="cl-copy">Copy All Info</button>' +
+    '<button type="button" class="cl-action danger" id="cl-delete">Delete Document</button></div>' +
+    '<p class="cl-action-msg" id="cl-msg" role="status"></p>';
   if (C.guide) html += '<p class="cl-guide">' + esc(C.guide) + "</p>";
   if (C.tips) html += '<p class="cl-tips">' + esc(C.tips) + "</p>";
 
@@ -163,7 +194,8 @@
   root.addEventListener("input", function (e) {
     var t = e.target;
     if (t.dataset.field) { state.fields[t.dataset.field] = t.value; save(); }
-    if (t.dataset.note) { state.notes[t.dataset.note] = t.value; save(); updateIssues(); }
+    if (t.dataset.note) { state.notes[t.dataset.note] = t.value; save(); updateIssues(); mirror(t.dataset.note, t.value); }
+    if (t.dataset.field === "notes") mirror("notes", t.value);
   });
   root.addEventListener("change", function (e) {
     var t = e.target;
@@ -182,10 +214,37 @@
     var note = li.querySelector(".cl-note");
     note.hidden = val !== "issue";
     if (val === "issue") note.focus();
-    save(); updateProgress(); updateIssues();
+    // job timer: start on the first answer, stop when the last item is answered
+    if (val && !state.timer.start) state.timer.start = Date.now();
+    if (key === LAST_KEY) {
+      if (val) { state.timer.end = state.timer.end || Date.now(); li.classList.remove("needs-answer"); }
+      else delete state.timer.end;
+    }
+    save(); updateProgress(); updateIssues(); tick();
   });
 
+  function mirror(key, text) {
+    var el = root.querySelector('[data-mirror="' + key + '"]');
+    if (el) el.textContent = text;
+  }
+
+  /* ---------- job timer ---------- */
+  var timerEl = document.getElementById("cl-timer"), timerVal = document.getElementById("cl-timer-val");
+  function fmt(ms) {
+    var t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(sec).padStart(2, "0");
+  }
+  function tick() {
+    var T = state.timer, ms = T.start ? (T.end || Date.now()) - T.start : 0, min = ms / 60000;
+    timerVal.textContent = fmt(ms);
+    if (!HAS_ITEMS) timerEl.hidden = true;
+    timerEl.className = "cl-timer" + (!T.start ? " idle" : T.end ? " done" : "") +
+      (min >= TARGET_MIN ? " over" : min >= TARGET_MIN - 5 ? " warn" : "");
+  }
+  setInterval(function () { if (state.timer.start && !state.timer.end) tick(); }, 1000);
+
   function updateProgress() {
+    if (!HAS_ITEMS) { document.getElementById("cl-count").textContent = "Checklist items coming soon"; return; }
     var done = Object.keys(state.status).length;
     var issues = Object.keys(state.status).filter(function (k) { return state.status[k] === "issue"; }).length;
     document.getElementById("cl-bar").style.width = Math.round((done / totalItems) * 100) + "%";
@@ -262,7 +321,24 @@
     root.querySelectorAll("textarea").forEach(function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; });
   }
   window.addEventListener("beforeprint", prepPrint);
+  var msgEl = document.getElementById("cl-msg"), msgTimer;
+  function say(text, ok) {
+    msgEl.textContent = text;
+    msgEl.className = "cl-action-msg show" + (ok ? " ok" : "");
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(function () { msgEl.className = "cl-action-msg"; }, 4000);
+  }
+  function requireLast() {
+    if (!HAS_ITEMS || state.status[LAST_KEY]) return true;
+    var li = root.querySelector('[data-key="' + LAST_KEY + '"].cl-item');
+    li.classList.add("needs-answer");
+    li.scrollIntoView({ behavior: "smooth", block: "center" });
+    say("Please answer the last item (Done, Issue or N/A) to finish the checklist.");
+    return false;
+  }
+
   document.getElementById("cl-pdf").addEventListener("click", function () {
+    if (!requireLast()) return;
     var old = document.title;
     var who = (state.fields.customer || "").split(/[,\n]/)[0].trim();
     document.title = "AIRTECH " + C.title.split(" with ")[0] + (who ? " - " + who : "") + " - " + (state.fields.date || today());
@@ -271,22 +347,91 @@
     setTimeout(function () { document.title = old; }, 1000);
   });
 
-  /* ---------- clear form (tap twice) ---------- */
-  var clearBtn = document.getElementById("cl-clear"), armed = false, armTimer;
-  clearBtn.addEventListener("click", function () {
-    if (!armed) {
-      armed = true;
-      clearBtn.textContent = "Tap again to erase everything";
-      clearBtn.classList.add("armed");
-      armTimer = setTimeout(function () { armed = false; clearBtn.textContent = "Clear Form"; clearBtn.classList.remove("armed"); }, 4000);
-      return;
-    }
-    clearTimeout(armTimer);
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    window.scrollTo(0, 0);
-    location.reload();
+  /* ---------- copy all info (plain text) ---------- */
+  function fillText(text) {
+    return text.replace(FIELD, function (_, id, unit, wide) {
+      var v = (state.fields[id] || "").trim();
+      return v ? v + (unit && wide !== "wide" ? " " + unit : unit && wide === "wide" ? " (" + unit + ")" : "") : "___";
+    }).replace(/\n/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function buildText() {
+    var L = [], mark = { ok: "[✓ Done]", issue: "[⚠ Issue]", na: "[N/A]" };
+    L.push("AIRTECH HVAC — " + C.title, C.subtitle);
+    var co = window.COMPANY || {};
+    if (co.website || co.email) L.push([co.website ? "Visit us online: " + co.website : "", co.email].filter(Boolean).join(" • "));
+    L.push("");
+    C.header.forEach(function (f) { L.push(f.label + ": " + (state.fields[f.id] || "")); });
+    L.push("");
+    C.sections.forEach(function (sec, si) {
+      L.push((si + 1) + ". " + sec.title.toUpperCase());
+      sec.items.forEach(function (text, ii) {
+        var k = "s" + si + "i" + ii, st = state.status[k];
+        L.push("  " + (mark[st] || "[ ]") + " " + fillText(text) + (st === "issue" && state.notes[k] ? "\n      Issue note: " + state.notes[k] : ""));
+      });
+      L.push("");
+    });
+    if (!HAS_ITEMS) L.push("(Checklist items coming soon)", "");
+    L.push("NOTES / RECOMMENDATIONS / PARTS NEEDED:", state.fields.notes || "(none)", "");
+    L.push("Technician signature: " + (state.sigs.sig_tech ? "signed" : "not signed"));
+    L.push("Customer signature: " + (state.sigs.sig_customer ? "signed" : "not signed"));
+    L.push("Date completed: " + (state.fields.date_completed || ""), "Next service due: " + (state.fields.next_service || ""));
+    if (state.timer.start) L.push("Time on checklist: " + fmt((state.timer.end || Date.now()) - state.timer.start));
+    return L.join("\n");
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta); ok ? resolve() : reject();
+    });
+  }
+  document.getElementById("cl-copy").addEventListener("click", function () {
+    copyText(buildText()).then(function () {
+      say("Copied! Paste it into Notes, a text, an email or any other app.", true);
+    }, function () { say("Couldn't copy on this device. Use Save as PDF instead."); });
+  });
+
+  /* ---------- delete document (asks twice) ---------- */
+  var modal = document.createElement("div");
+  modal.className = "cl-modal"; modal.hidden = true;
+  modal.innerHTML = '<div class="cl-modal-card" role="alertdialog" aria-modal="true" aria-labelledby="cl-modal-title">' +
+    '<div class="cl-modal-icon">!</div><h3 id="cl-modal-title"></h3><p id="cl-modal-text"></p>' +
+    '<div class="cl-modal-btns"><button type="button" class="cl-action secondary" data-ans="no">Cancel</button>' +
+    '<button type="button" class="cl-action danger-solid" data-ans="yes"></button></div></div>';
+  document.body.appendChild(modal);
+  function ask(title, text, yes) {
+    return new Promise(function (resolve) {
+      modal.querySelector("h3").textContent = title;
+      modal.querySelector("#cl-modal-text").textContent = text;
+      modal.querySelector('[data-ans="yes"]').textContent = yes;
+      modal.hidden = false;
+      modal.querySelector('[data-ans="no"]').focus();
+      modal.onclick = function (e) {
+        var b = e.target.closest("[data-ans]");
+        if (!b && e.target !== modal) return;
+        modal.hidden = true;
+        resolve(!!b && b.dataset.ans === "yes");
+      };
+    });
+  }
+  document.getElementById("cl-delete").addEventListener("click", function () {
+    ask("Delete this checklist?", "This removes everything entered on this form from this device, including signatures.", "Yes, delete")
+      .then(function (yes) {
+        if (!yes) return false;
+        return ask("Are you absolutely sure?", "This cannot be undone. The checklist will be permanently erased.", "Delete permanently");
+      })
+      .then(function (yes) {
+        if (!yes) return;
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        window.scrollTo(0, 0);
+        location.reload();
+      });
   });
 
   updateProgress();
   updateIssues();
+  tick();
 })();
