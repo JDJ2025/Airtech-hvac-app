@@ -1,5 +1,6 @@
 /* =========================================================
-   AIRTECH HVAC: State of Ohio Backflow Test Report
+   BackFlowServ.com: State of Ohio Backflow Test Report
+   (The BackFlow tab is branded BackFlowServ.com, not AIRTECH HVAC.)
    "Annual Test & Maintenance Report for Backflow Prevention Assemblies"
    ---------------------------------------------------------
    Every field on the State form is here. Taps instead of typing:
@@ -17,7 +18,14 @@
 
   var KEY = "airtech_draft_backflow-testing";
   var TESTER_KEY = "airtech_tester_profile";
-  var CO = { website: "4402520018.com", email: "info@airtechohio.com", name: "AIRTECH HVAC" };
+  // BackFlowServ.com branding (BackFlow tab only). Add the email and logo file here.
+  var CO = {
+    name: "BackFlowServ.com",
+    website: "BackFlowServ.com",
+    email: "info@backflowserv.com",
+    phone: "440.252.0018",
+    logo: "../assets/backflowserv-logo.png"
+  };
   var TARGET_MIN = 30;   // backflow goal: 30 minutes
 
   /* ---------- the State form's assemblies and tests ---------- */
@@ -252,7 +260,7 @@
         "Remove screws on top of hood then remove hood.",
         "Connect high hose of test gauge to test cock.",
         "Open test cock and high valve on test gauge.",
-        "Open high pressure bleed valve on test gauge to bleed air from hose then close high pressure bleed valve on test gauge.",
+        "Open the vent (bypass) valve on the test gauge to bleed air from hose then close the vent (bypass) valve on the test gauge.",
         "Close shut-off valve #2 then close shut-off valve #1 on backflow assembly.",
         "Slowly unscrew bleed screw on spill proof vacuum breaker body to relieve pressure down stream of check and remove screw completely.",
         "When dripping from bleed screw stops elevate gauge about 1-2 feet above device to remove loop in high hose. While gauge is elevated observe and record the differential pressure."],
@@ -275,7 +283,7 @@
     asse1013: { type: "rp", label: "ASSE 1013 Reduced Pressure Principle Assembly", steps: ASSE1013, preGroups: [0, 1, 2, 3] },
     asse1015: { type: "dc", label: "ASSE 1015 Double Check Valve Assembly", steps: ASSE1015, preGroups: [0, 1, 2] },
     asse1020: { type: "pvb", variant: "ASSE 1020 Pressure Vacuum Breaker", label: "ASSE 1020 Pressure Vacuum Breaker", steps: ASSE1020, preGroups: [0, 1, 2] },
-    asse1056: { type: "pvb", variant: "ASSE 1056 Backsiphonage Vacuum Breaker", label: "ASSE 1056 Backsiphonage Vacuum Breaker", gauge: "Five Valve Gauge", steps: ASSE1056, preGroups: [0, 1, 2] },
+    asse1056: { type: "pvb", variant: "ASSE 1056 Backsiphonage Vacuum Breaker", label: "ASSE 1056 Backsiphonage Vacuum Breaker", steps: ASSE1056, preGroups: [0, 1, 2] },
   };
 
   var TESTER_CERT = "I hereby certify that the above data is correct and that the backflow prevention device is in proper working condition.";
@@ -292,7 +300,7 @@
   ["tester_name", "company", "ohio_cert", "contractor_no"].forEach(function (k) {
     if (!S.f[k] && tester[k]) S.f[k] = tester[k];
   });
-  if (!S.f.company) S.f.company = CO.name;
+  if (!S.f.company || /^AIRTECH HVAC$/i.test(S.f.company)) S.f.company = CO.name;
 
   var saveT;
   function save() {
@@ -354,8 +362,10 @@
   function render() {
     var t = TYPES[v("type")];
     var h = "";
-    h += '<div class="print-head"><img class="print-head-logo" src="../assets/airtech-logo-navy.svg" alt="AIRTECH HVAC logo"><div class="print-head-main"><strong>AIRTECH HVAC</strong><span>Backflow Prevention Assembly Test Report</span></div>' +
-      '<div class="print-head-contact"><span><em>Visit us online:</em> ' + CO.website + "</span><span>" + CO.email + "</span></div></div>";
+    h += '<div class="print-head bfs-head"><div class="print-head-main">' +
+      (CO.logo ? '<img class="bfs-logo" src="' + CO.logo + '" alt="' + CO.name + ' logo">' : "<strong>" + CO.name + "</strong>") +
+      "<span>Backflow Prevention Assembly Test Report</span></div>" +
+      '<div class="print-head-contact"><span><em>Visit us online:</em> ' + CO.website + "</span>" + (CO.email ? "<span>" + CO.email + "</span>" : "") + (CO.phone ? "<span>" + CO.phone + "</span>" : "") + "</div></div>";
 
     h += '<div class="cl-progress" role="status"><div class="cl-progress-bar"><span id="cl-bar"></span></div><div class="cl-progress-text"><span id="cl-count"></span><span id="cl-saved" class="cl-saved">Saved</span>' +
       '<span id="cl-timer" class="cl-timer"><span class="cl-timer-ico">⏱</span> <span id="cl-timer-val">00:00</span> <span class="cl-timer-goal">/ ' + TARGET_MIN + ':00</span></span></div></div>';
@@ -723,7 +733,7 @@
     if (m.length) { say("Still needed for the State form: " + m.join(", ") + "."); return; }
     buildPrint();
     var old = document.title;
-    document.title = "AIRTECH Backflow Test - " + (v("facility") || "Report") + " - " + v("date");
+    document.title = "BackFlowServ Backflow Test - " + (v("facility") || "Report") + " - " + v("date");
     window.print();
     setTimeout(function () { document.title = old; }, 1000);
   }
@@ -731,7 +741,7 @@
   /* ---------- copy ---------- */
   function doCopy() {
     var t = TYPES[v("type")], L = [];
-    L.push("AIRTECH HVAC — State of Ohio Backflow Test Report", "Visit us online: " + CO.website + " • " + CO.email, "");
+    L.push(CO.name + " — State of Ohio Backflow Test Report", "Visit us online: " + CO.website + (CO.email ? " • " + CO.email : "") + (CO.phone ? " • " + CO.phone : ""), "");
     L.push("Test Date: " + v("date"), "Facility Name: " + v("facility"), "Contact Person: " + v("contact"), "Complete Address: " + v("address"), "");
     L.push("ASSEMBLY: Make: " + txt("make") + " | Model: " + v("model") + " | Size: " + txt("size") + " | Serial: " + v("serial"));
     L.push("INSTALLATION: " + [v("protection_type"), v("location"), v("floor") ? "Floor " + v("floor") : "", v("room") ? "Room " + v("room") : ""].filter(Boolean).join(" | ") + (txt("protection") ? " | Protection: " + txt("protection") : ""), "");

@@ -17,7 +17,12 @@ const SETTINGS = {
   faceColor: 0xffffff,   // front of the A
   sideColor: 0xc9dcef,   // edges/thickness (soft light blue)
   letterColor: 0x0b2a4a, // HVAC letters (navy)
-  airColor: "127, 179, 224", // light blue (R, G, B)
+  // Air colors by height: warm air rises (red), cool air sinks (blue),
+  // and they mix around the middle of the logo.
+  warmDeep: [226, 58, 64],    // red (top)
+  warmLight: [255, 150, 150], // light red
+  coolLight: [150, 200, 245], // light blue
+  coolDeep: [60, 140, 230],   // blue (bottom)
   airParticles: 900,
 };
 
@@ -168,6 +173,8 @@ export function createAirflow(canvas) {
     p.max = 200 + Math.random() * 400;
     p.speed = 0.6 + Math.random() * 1.1;
     p.size = 0.6 + Math.random() * 1.6;
+    p.mix = Math.random();   // decides warm vs cool where the two meet
+    p.shade = Math.random(); // slight color variation per particle
     p.px = p.x; p.py = p.y;
   }
 
@@ -198,6 +205,24 @@ export function createAirflow(canvas) {
     return [u, v, near * near * (3 - 2 * near), r2 < R2 * 0.75];
   }
 
+  // Color from height: top = red, bottom = blue, middle = a mix of light red & light blue
+  function lerp(a, b, k) { return [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * k)); }
+  function smooth(e0, e1, x) { const k = Math.min(Math.max((x - e0) / (e1 - e0), 0), 1); return k * k * (3 - 2 * k); }
+  function airColor(p) {
+    const y = p.y / H;                       // 0 = top, 1 = bottom
+    const warmChance = 1 - smooth(0.28, 0.72, y);
+    const warm = p.mix < warmChance;
+    let c;
+    if (warm) {
+      const deep = 1 - smooth(0.05, 0.45, y); // deeper red higher up
+      c = lerp(SETTINGS.warmLight, SETTINGS.warmDeep, Math.min(1, deep * (0.6 + p.shade * 0.6)));
+    } else {
+      const deep = smooth(0.55, 0.95, y);     // deeper blue lower down
+      c = lerp(SETTINGS.coolLight, SETTINGS.coolDeep, Math.min(1, deep * (0.6 + p.shade * 0.6)));
+    }
+    return c.join(", ");
+  }
+
   let t = 0;
   function step(spin) {
     t += 0.016;
@@ -216,7 +241,7 @@ export function createAirflow(canvas) {
       p.y += v * p.speed * 1.6;
       p.life++;
       const fade = Math.sin(Math.min(p.life / p.max, 1) * Math.PI);
-      ctx.strokeStyle = `rgba(${SETTINGS.airColor}, ${0.38 * fade * vis})`;
+      ctx.strokeStyle = `rgba(${airColor(p)}, ${0.42 * fade * vis})`;
       ctx.lineWidth = p.size;
       ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
       if (p.x > W + 20 || p.y < -20 || p.y > H + 20 || p.life > p.max) reset(p, false);

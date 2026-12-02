@@ -862,3 +862,10 @@ body {
 .bf-step:has(.bf-step-l.wide) { grid-template-columns: 28px 58px 1fr; }
 @media screen and (max-width: 680px) { .bf-tab { flex: 1 1 45%; } }
 @media print { .bf-pvariant { font-weight: 700; font-size: 8pt; margin-bottom: 3px; color: var(--navy); } }
+/* BackFlowServ.com branding (BackFlow tab only) */
+.backflowserv .brand-logo { object-fit: contain; background: #fff; }
+@media print {
+  .bfs-head .print-head-main { display: flex; flex-direction: column; gap: 4px; }
+  .bfs-head .bfs-logo { height: 52px; width: auto; align-self: flex-start; }
+  .bfs-head .print-head-main span { font-size: 9.5pt; }
+}
