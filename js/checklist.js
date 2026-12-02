@@ -79,6 +79,41 @@
     }).join('<br class="cl-br">');
   }
 
+
+  /* ---------- barcode / QR scan buttons (scanner loads only when tapped) ---------- */
+  var SCAN_RE = /(^|_)(model|serial|serials|outdoor_unit|indoor_heads)$/;
+  function scanBtn(id, label) {
+    return '<button type="button" class="scan-btn" data-scan="' + id + '" data-scan-label="' + esc(label) + '" aria-label="Scan ' + esc(label) + ' with camera">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Scan</button>';
+  }
+  function loadScanner(cb) {
+    if (window.AirScan) return cb();
+    var s = document.createElement("script");
+    s.src = "../js/scanner.bundle.js?v=1";
+    s.onload = cb;
+    s.onerror = function () { alertScan("The scanner couldn't load. Check your internet connection and try again."); };
+    document.head.appendChild(s);
+  }
+  function alertScan(t) { if (typeof say === "function") say(t); }
+  // put the scanned code in the box (adds to Make/Model or multi-serial boxes instead of replacing)
+  function fillScan(input, code) {
+    var id = input.dataset.field || input.dataset.f, cur = input.value.trim();
+    if (cur && /make_model/.test(id)) input.value = cur + " " + code;
+    else if (cur && /(serials|indoor_heads)$/.test(id)) input.value = cur + ", " + code;
+    else input.value = code;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.classList.add("scan-filled");
+    setTimeout(function () { input.classList.remove("scan-filled"); }, 1500);
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest(".scan-btn");
+    if (!b) return;
+    var input = b.parentNode.querySelector("input");
+    loadScanner(function () {
+      window.AirScan.open({ label: b.dataset.scanLabel, onResult: function (code) { fillScan(input, code); } });
+    });
+  });
+
   /* ---------- build the page ---------- */
   var totalItems = 0;
   var html = "";
@@ -113,7 +148,9 @@
     } else {
       input = '<input id="f-' + f.id + '" data-field="' + f.id + '" type="' + (f.type || "text") + '" value="' + esc(v) + '">';
     }
-    html += '<label class="cl-lbl' + (f.wide ? " wide" : "") + '"><span>' + esc(f.label) + "</span>" + input + "</label>";
+    var canScan = f.type !== "select" && f.type !== "date" && (f.scan || SCAN_RE.test(f.id));
+    html += '<label class="cl-lbl' + (f.wide ? " wide" : "") + '"><span>' + esc(f.label) + "</span>" +
+      (canScan ? '<span class="scan-wrap">' + input + scanBtn(f.id, f.label) + "</span>" : input) + "</label>";
   });
   html += "</div></section>";
 

@@ -321,9 +321,10 @@
   /* ---------- small builders ---------- */
   function input(id, label, opts) {
     opts = opts || {};
-    return '<label class="cl-lbl' + (opts.wide ? " wide" : "") + '"><span>' + esc(label) + (opts.req ? ' <b class="bf-req">*</b>' : "") + '</span>' +
-      '<input data-f="' + id + '" type="' + (opts.type || "text") + '"' + (opts.mode ? ' inputmode="' + opts.mode + '"' : "") +
-      ' value="' + esc(v(id)) + '"' + (opts.ph ? ' placeholder="' + esc(opts.ph) + '"' : "") + "></label>";
+    var el = '<input data-f="' + id + '" type="' + (opts.type || "text") + '"' + (opts.mode ? ' inputmode="' + opts.mode + '"' : "") +
+      ' value="' + esc(v(id)) + '"' + (opts.ph ? ' placeholder="' + esc(opts.ph) + '"' : "") + ">";
+    return '<label class="cl-lbl' + (opts.wide ? " wide" : "") + '"><span>' + esc(label) + (opts.req ? ' <b class="bf-req">*</b>' : "") + "</span>" +
+      (opts.scan ? '<span class="scan-wrap">' + el + scanBtn(id, label) + "</span>" : el) + "</label>";
   }
   function chips(id, label, options, opts) {
     opts = opts || {};
@@ -358,6 +359,41 @@
     }
   }
 
+
+  /* ---------- barcode / QR scan buttons (scanner loads only when tapped) ---------- */
+  var SCAN_RE = /(^|_)(model|serial|serials|outdoor_unit|indoor_heads)$/;
+  function scanBtn(id, label) {
+    return '<button type="button" class="scan-btn" data-scan="' + id + '" data-scan-label="' + esc(label) + '" aria-label="Scan ' + esc(label) + ' with camera">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Scan</button>';
+  }
+  function loadScanner(cb) {
+    if (window.AirScan) return cb();
+    var s = document.createElement("script");
+    s.src = "../js/scanner.bundle.js?v=1";
+    s.onload = cb;
+    s.onerror = function () { alertScan("The scanner couldn't load. Check your internet connection and try again."); };
+    document.head.appendChild(s);
+  }
+  function alertScan(t) { say(t); }
+  // put the scanned code in the box (adds to Make/Model or multi-serial boxes instead of replacing)
+  function fillScan(input, code) {
+    var id = input.dataset.field || input.dataset.f, cur = input.value.trim();
+    if (cur && /make_model/.test(id)) input.value = cur + " " + code;
+    else if (cur && /(serials|indoor_heads)$/.test(id)) input.value = cur + ", " + code;
+    else input.value = code;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.classList.add("scan-filled");
+    setTimeout(function () { input.classList.remove("scan-filled"); }, 1500);
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest(".scan-btn");
+    if (!b) return;
+    var input = b.parentNode.querySelector("input");
+    loadScanner(function () {
+      window.AirScan.open({ label: b.dataset.scanLabel, onResult: function (code) { fillScan(input, code); } });
+    });
+  });
+
   /* ---------- page ---------- */
   function render() {
     var t = TYPES[v("type")];
@@ -385,7 +421,7 @@
     // Assembly + installation info
     h += '<section class="cl-card bf-screen"><h2 class="cl-h">Assembly Information</h2><div class="bf-body">' +
       chips("make", "Make", MAKES, { other: true, otherPh: "Type the make", req: true }) +
-      '<div class="cl-grid bf-tight">' + input("model", "Model", { req: true }) + input("serial", "Serial Number", { req: true }) + "</div>" +
+      '<div class="cl-grid bf-tight">' + input("model", "Model", { req: true, scan: true }) + input("serial", "Serial Number", { req: true, scan: true }) + "</div>" +
       chips("size", "Size", SIZES, { other: true, otherPh: "Type the size", req: true }) + "</div></section>";
 
     h += '<section class="cl-card bf-screen"><h2 class="cl-h">Installation Information</h2><div class="bf-body">' +
