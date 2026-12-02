@@ -22,6 +22,7 @@
   --tab-blue: #1C5FB8;
   --tab-orange: #E8731A;
   --tab-yellow: #F2C230;
+  --tab-lightblue: #4CC2F7;   /* bright sky blue, like the light side of the Finder icon */
 
   --radius: 14px;
   --shadow: 0 10px 25px rgba(11, 42, 74, 0.15);
@@ -62,7 +63,8 @@ body {
 /* ---------- Main + watermark ---------- */
 .main { flex: 1; position: relative; padding-top: 48px; padding-bottom: 64px; }
 
-.home .main::before {
+.home .main::before,
+.form-page .main::before {
   content: "";
   position: absolute; inset: 0;
   background: url("../assets/logo-mark.svg") center 60% / min(70vw, 620px) no-repeat;
@@ -115,6 +117,7 @@ body {
 .tab-blue   { --tile: var(--tab-blue); }
 .tab-orange { --tile: var(--tab-orange); }
 .tab-yellow { --tile: var(--tab-yellow); --ink: var(--navy); } /* navy reads better on yellow */
+.tab-lightblue  { --tile: var(--tab-lightblue); --ink: var(--navy); }
 
 /* ---------- Footer ---------- */
 .site-footer {
@@ -350,3 +353,51 @@ body {
 .logo-stage { width: min(92vw, 620px, calc(54vh / 0.82)); width: min(92vw, 620px, calc(54dvh / 0.82)); }
 .welcome-main { padding-top: 24px; padding-bottom: 8px; }
 .welcome-footer { padding-top: 32px; padding-bottom: 18px; }
+
+/* ---------- 5 checklist tiles: rows stay centered ---------- */
+.tab-grid {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 24px; max-width: none; margin: 0 auto;
+}
+.tab-grid .logo-tab { flex: 0 0 calc((100% - 4 * 24px) / 5); }
+@media (max-width: 1000px) {
+  .tab-grid { max-width: 720px; }
+  .tab-grid .logo-tab { flex-basis: calc((100% - 2 * 24px) / 3); }
+}
+@media (max-width: 600px) {
+  .tab-grid { gap: 16px; }
+  .tab-grid .logo-tab { flex-basis: calc((100% - 16px) / 2); }
+}
+
+/* keep every tile's logo at the same height, whatever the label length */
+.tab-label { min-height: 3.75em; display: flex; align-items: flex-start; justify-content: center; }
+.tab-grid .logo-tab { gap: 12px; padding-bottom: 8px; }
+
+/* The "A" is white on every tab (labels on light tiles stay navy so they're easy to read) */
+.tab-grid .tab-mark { fill: #FFFFFF; filter: drop-shadow(0 2px 4px rgba(11, 42, 74, 0.18)); }
+
+/* Form pages: keep the A watermark a bit higher, behind the form card */
+.form-page .main::before { background-position: center 40%; opacity: 0.05; }
+
+/* =========================================================
+   Checklist tabs page: optional photo background
+   To turn on: put a licensed photo at assets/images/checklist-bg.jpg
+   and add class="home has-photo" to <body> in checklists.html.
+   ========================================================= */
+.home.has-photo { --photo-tint: rgba(238, 241, 245, 0.80); }
+.home.has-photo .main::before { display: none; }
+.home.has-photo .site-header, .home.has-photo .site-footer { position: relative; z-index: 2; }
+.home.has-photo::before {
+  content: "";
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    linear-gradient(var(--photo-tint), var(--photo-tint)),
+    url("../assets/images/checklist-bg.jpg") center 55% / cover no-repeat;
+  filter: blur(1.5px) saturate(0.85);
+  transform: scale(1.02);
+  pointer-events: none;
+}
+.home.has-photo .main { z-index: 1; }
+.home.has-photo.photo-navy { --photo-tint: rgba(11, 42, 74, 0.82); }
+.home.has-photo.photo-navy .intro h1 { color: var(--white); }
+.home.has-photo.photo-navy .intro p { color: rgba(255, 255, 255, 0.8); }
