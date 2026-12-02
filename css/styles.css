@@ -22,6 +22,10 @@
   --tab-blue: #1C5FB8;
   --tab-orange: #E8731A;
   --tab-yellow: #F2C230;
+  --tab-gray: #6B7785;        /* slate gray */
+  --tab-lightgreen: #5CC871;  /* light green */
+  --tab-black: #141A21;       /* near-black */
+  --tab-pink: #E8559A;        /* pink */
   --tab-lightblue: #4CC2F7;   /* bright sky blue, like the light side of the Finder icon */
 
   --radius: 14px;
@@ -118,6 +122,10 @@ body {
 .tab-orange { --tile: var(--tab-orange); }
 .tab-yellow { --tile: var(--tab-yellow); --ink: var(--navy); } /* navy reads better on yellow */
 .tab-lightblue  { --tile: var(--tab-lightblue); --ink: var(--navy); }
+.tab-gray  { --tile: var(--tab-gray); }
+.tab-lightgreen { --tile: var(--tab-lightgreen); --ink: var(--navy); }
+.tab-black { --tile: var(--tab-black); }
+.tab-pink { --tile: var(--tab-pink); }
 
 /* ---------- Footer ---------- */
 .site-footer {
@@ -401,3 +409,52 @@ body {
 .home.has-photo.photo-navy { --photo-tint: rgba(11, 42, 74, 0.82); }
 .home.has-photo.photo-navy .intro h1 { color: var(--white); }
 .home.has-photo.photo-navy .intro p { color: rgba(255, 255, 255, 0.8); }
+
+/* ---------- 6 tiles: 3 per row on computer/tablet, 2 per row on phone ---------- */
+.tab-grid { max-width: 780px; }
+.tab-grid .logo-tab { flex: 0 0 calc((100% - 2 * 22px) / 3); }
+@media (max-width: 600px) {
+  .tab-grid .logo-tab { flex-basis: calc((100% - 16px) / 2); }
+}
+
+/* ---------- 7 tiles: 4 per row on computer, 3 on tablet, 2 on phone (last row centered) ---------- */
+.tab-grid { max-width: 1040px; }
+.tab-grid .logo-tab { flex: 0 0 calc((100% - 3 * 24px) / 4); }
+@media (max-width: 1000px) {
+  .tab-grid { max-width: 780px; }
+  .tab-grid .logo-tab { flex-basis: calc((100% - 2 * 24px) / 3); }
+}
+@media (max-width: 600px) {
+  .tab-grid .logo-tab { flex-basis: calc((100% - 16px) / 2); }
+}
+
+/* ---------- 8 tiles: 4 per row on computer and tablet, 2 per row on phone ---------- */
+.tab-grid { max-width: 1040px; }
+.tab-grid .logo-tab { flex: 0 0 calc((100% - 3 * 24px) / 4); }
+@media (max-width: 1000px) {
+  .tab-grid { max-width: 820px; gap: 18px; }
+  .tab-grid .logo-tab { flex-basis: calc((100% - 3 * 18px) / 4); }
+  .tab-label { font-size: 0.9rem; }
+}
+@media (max-width: 640px) {
+  .tab-grid { gap: 16px; }
+  .tab-grid .logo-tab { flex-basis: calc((100% - 16px) / 2); }
+  .tab-label { font-size: clamp(0.95rem, 4vw, 1.1rem); }
+}
+
+/* Header logo tile: a touch bigger so the HVAC letters are visible */
+.brand-logo { width: 46px; height: 46px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+
+/* ---------- 9 tiles: 3 per row on computer and tablet, 2 per row on phone ---------- */
+.tab-grid { max-width: 760px; gap: 22px; }
+.tab-grid .logo-tab { flex: 0 0 calc((100% - 2 * 22px) / 3); }
+@media (max-width: 1000px) {
+  .tab-grid { max-width: 760px; gap: 20px; }
+  .tab-grid .logo-tab { flex-basis: calc((100% - 2 * 20px) / 3); }
+  .tab-label { font-size: 1rem; }
+}
+@media (max-width: 640px) {
+  .tab-grid { gap: 16px; }
+  .tab-grid .logo-tab { flex-basis: calc((100% - 16px) / 2); }
+  .tab-label { font-size: clamp(0.95rem, 4vw, 1.1rem); }
+}
