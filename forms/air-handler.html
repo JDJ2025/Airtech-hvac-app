@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-protected data-home="../index.html">
 <head>
   <meta charset="UTF-8">
+  <script src="../js/auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Air Handler Checklist | AIRTECH HVAC</title>
   <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
@@ -15,12 +16,15 @@
         <img src="../assets/logo.svg" alt="" class="brand-logo">
         <span class="brand-name">AIRTECH HVAC</span>
       </a>
-      <span class="header-tag">Technician Portal</span>
+      <div class="header-right">
+        <span class="header-tag">Technician Portal</span>
+        <a href="../index.html" class="logout-link" data-logout>Log out</a>
+      </div>
     </div>
   </header>
 
   <main class="container main">
-    <a class="back-link" href="../index.html">&larr; All checklists</a>
+    <a class="back-link" href="../checklists.html">&larr; All checklists</a>
     <div class="page-head">
       <span class="color-bar" style="background: var(--tab-yellow);"></span>
       <h1>Air Handler Checklist</h1>
