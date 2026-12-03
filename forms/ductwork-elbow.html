@@ -170,6 +170,7 @@ table.pt{font-size:14px;margin:2px 0 8px}.g,b.g,td.g{color:#0f8a3c}.o{color:#c75
 ol.cl{padding-left:22px}ol.cl li{margin:4px 0;font-size:14.5px}
 .pd-w svg{display:block;width:100%;height:auto;max-height:230px}
 .scroll{overflow-x:auto}
+.stl{color:#0f6e56;font-weight:700}.stl input{border-color:#5dcaa5;border-width:2px;background:light-dark(#effaf6,#0d2a22)}.swt{display:inline-block;width:13px;height:13px;background:#9fe1cb;border:1.5px solid #0f6e56;border-radius:3px;margin-right:6px;vertical-align:-2px}.stl-h{color:#0f6e56}
 @media print{header,.form,.viewer,.warn,.figs,#air,.toast,.sitefoot{display:none!important}.app{display:block;padding:0}.sheet{break-inside:avoid;border:0}#sheets{gap:0}.sheet{break-after:page}}
 </style>
 </head><body>
@@ -192,8 +193,9 @@ ol.cl{padding-left:22px}ol.cl li{margin:4px 0;font-size:14.5px}
 <label>Heel (outside)<select id="heel"><option value="radius">Radius heel</option><option value="square">Square heel</option></select></label></div>
 <label id="rL">Throat radius<input id="r" inputmode="decimal"><span class="pv"></span></label>
 <p class="hint">Full radius: throat radius = width (centerline 1.5 &times; width). Short radius: throat radius = &frac12; width.</p>
-<div class="row"><label>Inlet straight<input id="ein" inputmode="decimal"><span class="pv"></span></label>
-<label>Outlet straight<input id="eout" inputmode="decimal"><span class="pv"></span></label></div>
+<div class="row"><label class="stl"><span class="swt" aria-hidden="true"></span>Inlet straight<input id="ein" inputmode="decimal"><span class="pv"></span></label>
+<label class="stl"><span class="swt" aria-hidden="true"></span>Outlet straight<input id="eout" inputmode="decimal"><span class="pv"></span></label></div>
+<p class="hint stl-h">Teal on the drawings and the 3D model = the straight legs.</p>
 </fieldset>
 <fieldset><legend>Ends</legend>
 <div class="row"><label>Inlet name<input id="aName" maxlength="30"></label><label>Outlet name<input id="bName" maxlength="30"></label></div>
@@ -351,6 +353,9 @@ function compute(j) {
   else { throatEdges = [{ pts: [Tend, P2(0, 0)], a: f, kind: 'male', name: 'throat' }, { pts: [P2(0, 0), At], a: f, kind: 'male', name: 'throat' }].filter(e => !same(e.pts[0], e.pts[1])); }
   const cheekEdges = [{ pts: [At, Ah], a: endA.size, kind: endA.type, name: 'inlet' }, ...heelEdges, { pts: [Hend, Tend], a: endB.size, kind: endB.type, name: 'outlet' }, ...throatEdges];
   const cheekNet = dedupe(cheekEdges.flatMap(e => e.pts)); if (same(cheekNet[0], cheekNet[cheekNet.length - 1])) cheekNet.pop();
+  const straightsRaw = [];
+  if (Ein > 1e-9) straightsRaw.push({ name: 'inlet', len: Ein, q: [P2(R, -Ein), P2(R + W1, -Ein), P2(R + W1, 0), P2(R, 0)] });
+  if (Eout > 1e-9) straightsRaw.push({ name: 'outlet', len: Eout, q: [mul2(nT, R), mul2(nT, R + W2), add2(mul2(nT, R + W2), mul2(tT, Eout)), add2(mul2(nT, R), mul2(tT, Eout))] });
   const co = buildOutline(cheekEdges);
   const bb = bbox(co.outline);
   const sh = p => [p[0] - bb.x0, p[1] - bb.y0];
@@ -358,7 +363,8 @@ function compute(j) {
     key: 'cheek', title: 'Cheeks (top & bottom)', qty: 2, W: up8(bb.x1 - bb.x0), H: up8(bb.y1 - bb.y0),
     outline: co.outline.map(sh), strips: co.strips.map(s => ({ kind: s.kind, q: s.q.map(sh) })),
     edges: cheekEdges.map(e => ({ ...e, pts: e.pts.map(sh) })), net: cheekNet.map(sh), pivot: sh([0, 0]), heelSq, R, W1, W2, T, f, Cpt: Cpt && sh(Cpt),
-    raw: { edges: cheekEdges, net: cheekNet }
+    straights: straightsRaw.map(st => ({ ...st, q: st.q.map(sh) })),
+    raw: { edges: cheekEdges, net: cheekNet, straights: straightsRaw }
   };
   /* wraps: flat strip, x along the duct from the inlet end, y across the depth (0..D) */
   const throatLen = R > 0 ? Ein + R * T + Eout : polyLen(throatEdges.flatMap((e, i) => i ? e.pts.slice(1) : e.pts));
@@ -381,7 +387,7 @@ function compute(j) {
 }
 
 /* ---------- SVG drawing ---------- */
-const INK = '#14202e', BEND = '#c8322b', GREEN = '#0f8a3c', ORT = '#c75400', ORF = '#ffc58a', NEON = '#39ff14', NEOT = '#0a8a0a', CLC = '#6a3fb5', COL = '#dcefe3', BLUE = '#1f5fa8';
+const INK = '#14202e', BEND = '#c8322b', GREEN = '#0f8a3c', ORT = '#c75400', ORF = '#ffc58a', NEON = '#39ff14', NEOT = '#0a8a0a', CLC = '#6a3fb5', COL = '#dcefe3', STF = '#9fe1cb', STT = '#0f6e56', BLUE = '#1f5fa8';
 function sheetSVG(p, opts = {}) {
   const pad = Math.max(p.W, p.H) * 0.09 + 1.2, W = p.W + pad * 2, H = p.H + pad * 2; const S = Math.min(900 / W, 620 / H, 60);
   const X = x => ((x + pad) * S).toFixed(1), Y = y => ((p.H - y + pad) * S).toFixed(1); const fs = Math.max(11, Math.min(16, 0.018 * Math.max(W, H) * S));
@@ -418,7 +424,15 @@ function cheekSVG(M) {
   lab('heel', `${fr(M.f)} flange · HEEL`, ORT); lab('throat', `${fr(M.f)} flange · THROAT`, ORT);
   lab('inlet', esc(M.j.aName || 'Inlet'), '#2f6b4a'); lab('outlet', esc(M.j.bName || 'Outlet'), '#2f6b4a');
   if (c.Cpt) dots.push({ p: c.Cpt, c: BEND, r: 4 });
-  return sheetSVG(c, { lines, dots, texts });
+  const fills = [];
+  c.straights.forEach(st => {
+    fills.push({ p: st.q, c: STF, o: 0.75 });
+    lines.push({ p: [st.q[2], st.q[3]], c: STT, d: '6 4', w: 1.8 });
+    const m = st.q.reduce((a, q) => [a[0] + q[0] / 4, a[1] + q[1] / 4], [0, 0]);
+    const nm = st.name === 'inlet' ? (M.j.aName || 'Inlet') : (M.j.bName || 'Outlet');
+    texts.push({ p: m, t: `${esc(nm).toUpperCase()} STRAIGHT ${fr(st.len)}`, c: STT, s: 0.85, rot: st.name === 'outlet' ? -deg(M.T) : 0 });
+  });
+  return sheetSVG(c, { lines, dots, texts, fills });
 }
 function wrapSVG(M, w) {
   const lines = [], fills = [], texts = [], dots = [];
@@ -430,7 +444,12 @@ function wrapSVG(M, w) {
     if (m.type === 'roll') { fills.push({ p: [[X(m.s0), y0], [X(m.s1), y0], [X(m.s1), y1], [X(m.s0), y1]], c: '#7fb2ea', o: 0.3 }); lines.push({ p: [[X(m.s0), y0 - 0.0], [X(m.s0), y1]], c: BLUE, d: '3 3', w: 1.6 }); lines.push({ p: [[X(m.s1), y0], [X(m.s1), y1]], c: BLUE, d: '3 3', w: 1.6 }); texts.push({ p: [X((m.s0 + m.s1) / 2), y0 + w.D * 0.5], t: m.how === 'in' ? 'ROLL · outside face IN' : 'ROLL · outside face OUT', c: BLUE }); }
     else { lines.push({ p: [[X(m.s), y0], [X(m.s), y1]], c: BLUE, d: '14 5 3 5', w: 2.2 }); texts.push({ p: [X(m.s), y1 + Math.min(1.2, w.D * 0.12)], t: `BEND ${m.ang}° ${m.dir}`, c: BLUE, s: 0.9 }); }
   });
-  texts.push({ p: [w.x0 + w.L * (w.marks[0] && w.marks[0].type === 'roll' && (w.marks[0].s0 > w.L * 0.2) ? 0.1 : 0.5), y0 + w.D * 0.22], t: 'outside face up', s: 0.75, w: 600, c: '#4b5a6b' });
+  [[0, M.Ein, M.j.aName || 'Inlet'], [w.L - M.Eout, M.Eout, M.j.bName || 'Outlet']].forEach(([s0, ln, nm]) => { if (ln <= 1e-9) return;
+    fills.push({ p: [[X(s0), y0], [X(s0 + ln), y0], [X(s0 + ln), y1], [X(s0), y1]], c: STF, o: 0.75 });
+    texts.push({ p: [X(s0 + ln / 2), y0 + w.D * 0.5], t: `${esc(nm).toUpperCase()} STRAIGHT`, c: STT, s: 0.72, rot: -90 });
+    texts.push({ p: [X(s0 + ln / 2), y1 + M.pk + Math.max(0.6, w.D * 0.09)], t: fr(ln), c: STT, s: 0.9 });
+  });
+  texts.push({ p: [w.x0 + w.L * 0.5, y0 + w.D * 0.22], t: 'outside face up', s: 0.75, w: 600, c: '#4b5a6b' });
   texts.push({ p: [w.x0 + w.L / 2, y0 - M.pk / 2 - 0.05], t: `${fr(M.pk)} POCKET`, c: NEOT, s: 0.8 });
   texts.push({ p: [w.x0 + w.L / 2, y1 + M.pk / 2 - 0.15], t: `${fr(M.pk)} POCKET`, c: NEOT, s: 0.8 });
   return sheetSVG(w, { lines, fills, texts, dots });
@@ -465,6 +484,8 @@ function wrapTable(M, w) {
   const rows = [];
   rows.push(['Net length (corner line to corner line)', `${fr(w.L)} (${dec(w.L)})`]);
   rows.push(['Net width (depth between cheeks)', `${fr(w.D)}`]);
+  if (M.Ein > 0) rows.push([`<span style="color:${STT};font-weight:700">${esc(M.j.aName || 'Inlet')} straight</span>`, `<span style="color:${STT}">${fr(M.Ein)} from the ${esc(M.j.aName || 'inlet')} corner line (teal)</span>`]);
+  if (M.Eout > 0) rows.push([`<span style="color:${STT};font-weight:700">${esc(M.j.bName || 'Outlet')} straight</span>`, `<span style="color:${STT}">last ${fr(M.Eout)} before the ${esc(M.j.bName || 'outlet')} corner line (teal)</span>`]);
   rows.push([`Pocket allowance, both long edges`, `${fr(M.pk)} each`]);
   if (M.endA.size > 0) rows.push([`${esc(M.j.aName || 'Inlet')} end`, endTxt(M.endA)]);
   if (M.endB.size > 0) rows.push([`${esc(M.j.bName || 'Outlet')} end`, endTxt(M.endB)]);
@@ -533,7 +554,7 @@ function airCard(M) {
 let M = null;
 function sheetHTML(M) {
   const c = M.cheek, A = esc(M.j.aName || 'Inlet'), B = esc(M.j.bName || 'Outlet');
-  const key = `<div class="key"><span><i class="sw" style="background:#fff"></i>Net piece</span><span><i class="sw" style="background:${ORF}"></i><b style="color:${ORT}">Flange</b></span><span><i class="sw" style="background:${NEON}"></i><b style="color:${NEOT}">Pittsburgh pocket</b></span><span><i class="sw" style="background:${COL}"></i>Collar</span><span><i class="sw" style="background:#fff;border:0;border-top:2px dashed ${BEND};height:2px;vertical-align:3px"></i>Bend / flange line</span><span><i class="sw" style="background:#7fb2ea;opacity:.6"></i>Roll zone</span><span><b style="color:${GREEN}">Green = blank</b></span></div>`;
+  const key = `<div class="key"><span><i class="sw" style="background:#fff"></i>Net piece</span><span><i class="sw" style="background:${ORF}"></i><b style="color:${ORT}">Flange</b></span><span><i class="sw" style="background:${NEON}"></i><b style="color:${NEOT}">Pittsburgh pocket</b></span><span><i class="sw" style="background:${COL}"></i>Collar</span><span><i class="sw" style="background:#fff;border:0;border-top:2px dashed ${BEND};height:2px;vertical-align:3px"></i>Bend / flange line</span><span><i class="sw" style="background:#7fb2ea;opacity:.6"></i>Roll zone</span><span><i class="sw" style="background:${STF}"></i><b style="color:${STT}">Straight leg</b></span><span><b style="color:${GREEN}">Green = blank</b></span></div>`;
   let h = `<section class="sheet"><h2>Overall: ${fr(M.W1)}${M.W2 !== M.W1 ? ` → ${fr(M.W2)}` : ''} × ${fr(M.D)}, ${M.ang}° ${M.R > 0 ? 'radius throat' : 'square throat'}, ${M.heelSq ? 'square heel' : 'radius heel'}</h2>
   <p class="lead">${A}: ${fr(M.W1)} × ${fr(M.D)}, ${endTxt(M.endA)}${M.Ein ? `, ${fr(M.Ein)} straight` : ''}. ${B}: ${fr(M.W2)} × ${fr(M.D)}, ${endTxt(M.endB)}${M.Eout ? `, ${fr(M.Eout)} straight` : ''}. ${M.R > 0 ? `Throat radius ${fr(M.R)}, centerline radius ${fr(M.R + (M.W1 + M.W2) / 4)}.` : ''} Seams: ${fr(M.pk)} Pittsburgh pockets on the heel and throat wraps, ${fr(M.f)} flanges on the cheeks (top & bottom).${M.j.notes ? ' Notes: ' + esc(M.j.notes) : ''}</p>
   <div class="body"><table class="pt"><thead><tr><th>Part</th><th class="n">Qty</th><th class="n">Blank (shear first)</th><th>Gets</th></tr></thead><tbody>
@@ -611,6 +632,11 @@ function draw3D(M) {
   const outN = pts => { const m = pts[Math.floor(pts.length / 2)]; const v = sub2(m, ctr2), l = len2(v) || 1; return new THREE.Vector3(v[0] / l, 0, -v[1] / l); };
   const gh = mkGroup(outN(heelPts)), gt = mkGroup(outN(throatPts));
   strip(heelPts, gh, metal); strip(throatPts, gt, metal);
+  const stM = new THREE.MeshStandardMaterial({ color: 0x5dcaa5, metalness: .25, roughness: .5, side: THREE.DoubleSide });
+  (raw.straights || []).forEach(st => {
+    [[0, -1], [D, 1]].forEach(([y, sgn]) => { const g = T3.root.children.find(x => x.userData.n && Math.abs(x.userData.n.y - sgn) < 1e-9) || T3.root; const pos = []; const q = st.q.map(p => V3(p, y)); [q[0], q[1], q[2], q[0], q[2], q[3]].forEach(v => pos.push(v.x, v.y, v.z)); const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, stM)); });
+    strip([st.q[0], st.q[3]], gt, stM); strip([st.q[1], st.q[2]], gh, stM);
+  });
   // neon seam beads on the wraps' edges (pockets)
   const bead = (pts, g, y, s) => { const pos = []; for (let i = 0; i < pts.length - 1; i++) { const a0 = V3(pts[i], y), a1 = V3(pts[i + 1], y), b0 = V3(pts[i], y + s), b1 = V3(pts[i + 1], y + s); [a0, a1, b1, a0, b1, b0].forEach(v => pos.push(v.x, v.y, v.z)); } const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.add(new THREE.Mesh(geo, seam)); };
   const bs = Math.min(0.32, M.pk * 0.4); [[heelPts, gh], [throatPts, gt]].forEach(([p, g]) => { bead(p, g, D, bs); bead(p, g, -bs, bs); });
