@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en" data-protected data-home="../index.html">
+<head><meta charset="utf-8">
+<script src="../js/auth.js?v=47"></script>
+<!-- Keep this private portal out of Google and other search engines -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rectangular elbows | Ductwork Design Tool | AIRTECH HVAC</title>
+<link rel="icon" href="../assets/logo.svg?v=47" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shop tool — fast to fill in on a phone at the job, exact on paper.
+   IDEA: a blueprint folder that redraws itself as you type the job sizes.
+   PICTURE: the live galvanized 3D model beside the form, then dimensioned flat patterns.
+   COLOUR and TYPE: blueprint navy, paper white, bend-line red, dimension blue; IBM Plex Sans / Condensed.
+   LAYOUT: form left (sticky), model + sheets right; stacks form, model, sheets on a phone. */
+:root{color-scheme:light dark;--bg:light-dark(#e9edf1,#0a1421);--ink:light-dark(#14202e,#e6ecf2);--card:light-dark(#fff,#111e2e);--line:light-dark(#d3dae2,#26384c);--mut:light-dark(#4b5a6b,#9fb0c2);--navy:#0e2a4a;--red:#c8322b;--blue:light-dark(#1f5fa8,#7fb2ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#eaf1f8;padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px}
+header h1{font:600 26px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0}
+header p{margin:0;color:#b9cbe0;font-size:14px}
+.app{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:20px;padding:20px max(3vw,16px);max-width:1500px;margin:0 auto}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.form{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;align-self:start}
+@media(min-width:901px){.form{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 4px}
+fieldset:first-of-type{border-top:0;padding-top:0}
+legend{font:600 15px "IBM Plex Sans Condensed",sans-serif;padding:0;margin-bottom:6px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+input,select,textarea{display:block;width:100%;margin-top:3px;font:16px "IBM Plex Sans",sans-serif;color:var(--ink);background:light-dark(#fff,#0b1726);border:1px solid var(--line);border-radius:4px;padding:9px 10px;min-height:44px}
+textarea{min-height:60px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #ff8a7a;outline-offset:1px}
+input.bad{border-color:var(--red);background:light-dark(#fff3f2,#2a1414)}
+.pv{display:block;font-size:12px;color:var(--blue);min-height:16px}
+.hint{font-size:13px;color:var(--mut);margin:2px 0 8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button{min-height:44px;padding:0 14px;font:500 15px "IBM Plex Sans",sans-serif;border-radius:4px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.jobs{list-style:none;padding:0;margin:6px 0 0}
+.jobs li{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:4px 0}
+.jobs li button:first-child{flex:1;text-align:left;border:0;background:none;padding:0 4px;color:var(--blue);font-weight:600}
+.jobs li button.x{border:0;background:none;color:var(--mut);min-width:44px}
+.out{display:flex;flex-direction:column;gap:20px}
+.viewer{position:relative;height:clamp(320px,52vh,560px);border-radius:6px;overflow:hidden;background:#0b223d}
+.viewer canvas{display:block;width:100%;height:100%}
+.lbl.pk{background:rgba(232,22,139,.92);border-color:#ffb3d9}
+.lbl{position:absolute;transform:translate(-50%,-50%);font:600 13px "IBM Plex Sans Condensed",sans-serif;color:#fff;background:rgba(14,42,74,.85);border:1px solid #7fb2ea;padding:1px 6px;border-radius:3px;white-space:nowrap;pointer-events:none}
+.vctl{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px}
+.vctl button{min-height:38px;padding:0 10px;font-size:14px;background:rgba(14,42,74,.82);color:#eaf1f8;border-color:rgba(255,255,255,.3)}
+.vctl button[aria-pressed=true]{background:#eaf1f8;color:var(--navy)}
+.err{position:absolute;inset:0;display:none;place-items:center;color:#cfe0f2;padding:20px;text-align:center}
+.warn{background:light-dark(#fff6e0,#2e2410);border:1px solid light-dark(#e8c46a,#6b5520);border-radius:4px;padding:8px 12px;font-size:14px}
+.warn:empty{display:none}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fig1{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:4px;padding:10px 12px}
+.fig1 b{display:block;color:light-dark(#0f8a3c,#4cc77a);font:700 22px/1.1 "IBM Plex Sans Condensed",sans-serif;white-space:nowrap}
+.fig1 span{font-size:13px;color:var(--mut)}
+.sheet{background:#fff;color:#14202e;border:1px solid #c9d2dc;border-radius:4px}
+.sheet h2{font:600 21px/1.15 "IBM Plex Sans Condensed",sans-serif;margin:0;padding:14px 18px 2px}
+.sheet .lead{margin:0;padding:0 18px 6px;color:#4b5a6b;font-size:15px;max-width:85ch}
+.sheet svg{display:block;width:100%;height:auto}
+.sheet svg.tall{max-height:78vh;width:auto;max-width:100%;margin:0 auto}
+.halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.body{padding:6px 18px 14px}
+.split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.ga{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1.1fr);gap:10px;align-items:end}
+@media(max-width:700px){.split,.ga{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 7px;border-bottom:1px solid #e1e6ec;vertical-align:top}
+th{font-weight:600;color:#4b5a6b;font-size:12px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.d{color:#6b7a8b}
+h3{font:600 16px "IBM Plex Sans Condensed",sans-serif;margin:12px 0 4px}
+ol,ul{padding-left:20px;margin:4px 0}li{margin:3px 0}
+.tb{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;border-top:2px solid #14202e;padding:7px 18px;font:500 12px "IBM Plex Sans Condensed",sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#4b5a6b;padding:0 18px 4px}
+.sw{display:inline-block;width:20px;height:11px;vertical-align:-1px;margin-right:5px;border:1px solid #14202e}
+.ov{position:fixed;inset:0;background:rgba(10,20,33,.55);display:grid;place-items:center;padding:16px;z-index:8}.ov[hidden]{display:none}
+.dlg{background:var(--card);color:var(--ink);border-radius:8px;padding:18px;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.dlg h2{font:600 22px "IBM Plex Sans Condensed",sans-serif;margin:0 0 10px}
+.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;font-size:16px;margin-top:8px}
+.lnk{border:1px solid var(--navy);border-radius:4px;color:var(--ink);text-decoration:none;font-weight:500;background:light-dark(#eef3f8,#16283d)}
+.viewonly .form{display:none}.viewonly .app{grid-template-columns:minmax(0,1fr);max-width:1300px}
+.howto{background:#f4f8f5;border:1px solid #cfe3d6;border-left:4px solid #0f8a3c;border-radius:4px;padding:12px 14px;margin:10px 0}.howto p{margin:6px 0;font-size:14px}.howto ul{font-size:14px}.hsplit{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:center}@media(max-width:700px){.hsplit{grid-template-columns:minmax(0,1fr)}}
+.pgw{position:relative;margin:0 auto 18px}
+.pg{width:1056px;height:816px;transform-origin:0 0;background:#fff;color:#14202e;position:absolute;left:0;top:0;box-shadow:0 2px 12px rgba(0,0,0,.14);display:flex;flex-direction:column;padding:24px 24px 18px;font:13px/1.4 "IBM Plex Sans",Arial,sans-serif}
+.pgin{flex:1;min-height:0;border:1.5px solid #003886;border-bottom:0;position:relative;padding:12px 16px 10px;overflow:hidden;display:flex;flex-direction:column}
+.tblk{display:grid;grid-template-columns:58px 2.1fr 1.7fr 2.3fr .9fr .55fr .8fr .6fr;border:1.5px solid #003886;height:52px;flex:none}
+.tblk>div{border-left:1px solid #003886;padding:3px 7px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.tblk small{font:600 8px "IBM Plex Sans Condensed",Arial,sans-serif;letter-spacing:.06em;color:#5b6b80}
+.tblk b{font:600 12px/1.15 "IBM Plex Sans Condensed",Arial,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#0b1f3a}
+.tblk .tb-logo{border-left:0;margin:4px}
+.wmark{position:absolute;left:0;right:0;top:40px;bottom:0;margin:auto;width:420px;height:340px;opacity:.06;pointer-events:none;z-index:0}
+.pg .ph,.pg .pb{position:relative;z-index:1}
+.ph{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid #003886;padding-bottom:6px;margin-bottom:10px;flex:none}
+.pnum{background:#003886;color:#fff;font:700 13px "IBM Plex Sans Condensed",sans-serif;padding:2px 8px;border-radius:2px}
+.ph h2{font:600 22px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0;color:#0b1f3a}
+.ph p{margin:0 0 0 auto;font-size:12.5px;color:#4b5a6b;text-align:right}
+.pb{flex:1;min-height:0}
+.pg h3{font:600 15px "IBM Plex Sans Condensed",sans-serif;margin:10px 0 4px;color:#0b1f3a}
+.pg .small{font-size:12.5px}
+.pg table{font-size:12px}.pg th,.pg td{padding:2px 6px}
+.g{color:#0f8a3c;font-weight:700}.o{color:#c75400;font-weight:700}
+.ck{display:inline-block;width:12px;height:12px;border:1.5px solid #003886;border-radius:2px;vertical-align:-1px;margin-right:5px;flex:none;background:#fff}
+.cover{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;height:100%}
+.cv-kicker{font:600 12px "IBM Plex Sans Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#003886}
+.cover h1{font:600 30px/1.08 "IBM Plex Sans Condensed",sans-serif;margin:4px 0 6px;color:#0b1f3a}
+.cv-sub{margin:0 0 8px;font-size:14px}
+.idx{columns:2;column-gap:14px;font-size:12px}.idx span{display:block;break-inside:avoid;margin:1px 0}.idx b{display:inline-block;width:18px;color:#003886}
+.kv td:first-child{color:#5b6b80;width:90px}
+.cv-r{display:flex;flex-direction:column;justify-content:center}
+.v3d{display:block;width:100%;border:1px solid #c9d2dc;border-radius:3px;background:#eef2f6;aspect-ratio:4/3;object-fit:contain}
+.cap{font-size:12px;color:#5b6b80;margin-top:4px;text-align:center}
+.g3{display:grid;grid-template-columns:.9fr 1.15fr 1.15fr;gap:12px;height:100%}
+.card{border:1px solid #d6dde5;border-radius:3px;padding:8px 12px;background:rgba(255,255,255,.85)}
+.card h3:first-child{margin-top:0}.card ul,.card ol{padding-left:18px;margin:4px 0}
+.cl{list-style:none;padding:0!important;margin:4px 0;font-size:12.5px}.cl li{margin:2px 0}
+.mini svg{width:100%;height:auto;max-height:150px}
+.gl{margin:0;font-size:12px}.gl dt{font-weight:700;margin-top:4px}.gl dd{margin:0 0 0 0;color:#33414f}
+.gaw{display:grid;grid-template-columns:.8fr 1.5fr 1.1fr;gap:12px;align-items:end;height:88%}.gaw svg{width:100%;height:auto;max-height:560px}
+.note{border-left:4px solid #003886;background:#f3f6fa;padding:6px 10px;font-size:13px;margin-top:8px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;height:100%}
+.st{border:1px solid #d6dde5;border-radius:3px;padding:7px 10px;display:flex;flex-direction:column;min-height:0;background:rgba(255,255,255,.9)}
+.st-h{display:flex;align-items:center;gap:6px;font:600 15px "IBM Plex Sans Condensed",sans-serif;color:#0b1f3a}
+.sn{background:#003886;color:#fff;border-radius:50%;width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;flex:none}
+.st-p{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 0}
+.st-p svg{width:100%;height:100%;max-height:150px}
+.st p{margin:4px 0 0;font-size:12.3px;line-height:1.35}
+.fp svg{display:block;width:100%;height:auto;max-height:330px}
+.fpt{margin-top:4px}.lead2{font-size:12.5px;margin:2px 0 6px}
+.cols{display:flex;gap:18px;align-items:flex-start}.cols>table{flex:1}
+.pt td.n,.pt th.n{text-align:right;white-space:nowrap}
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;height:100%}
+.fm-p{display:grid;grid-template-columns:1.45fr 1fr;gap:8px;align-items:center;height:118px}
+.fm-p svg{width:100%;height:100%;max-height:118px}
+.ang-na{font:600 13px "IBM Plex Sans Condensed",sans-serif;color:#1f5fa8;text-align:center;border:1px dashed #9db4d6;padding:16px 6px;border-radius:3px}
+.pd-w svg{display:block;width:100%;height:auto;max-height:190px}.pd-w.sm2 svg{max-height:160px}
+.asm{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;height:100%}
+ol.asl{list-style:none;padding:0;margin:0;font-size:15px;line-height:1.45}ol.asl li{margin:0 0 12px}
+.fin{display:grid;grid-template-columns:1fr;gap:10px}.pt.ptb{font-size:14px}.pt.ptb td{padding:5px 8px}
+.blank{display:inline-block;width:110px;border-bottom:1px solid #14202e;height:14px}.blank.w{width:220px}
+.sign{display:flex;gap:30px;margin-top:14px}.sign small{display:block;color:#5b6b80;font-size:11px}
+.dlg.wide{width:min(640px,100%)}.plprev{border:1px solid var(--line);border-radius:4px;background:#fff;margin:6px 0;padding:4px}.plprev svg{display:block;width:100%;height:auto;max-height:240px}
+.dlg.sim{width:min(980px,100%)}.simh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.simh h2{margin:0}
+.simtabs{display:flex;gap:6px;flex-wrap:wrap}.simtabs button{min-height:36px}.simtabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+.simsvg{background:#fff;border:1px solid var(--line);border-radius:4px;padding:4px}.simsvg svg{display:block;width:100%;height:auto;max-height:58vh}
+#sim_bar{width:100%;margin:8px 0 2px;min-height:28px}.siminfo{font-size:14px;margin:4px 0;min-height:20px}.spd{display:flex;align-items:center;gap:6px;margin:0}.spd select{margin:0;width:auto}
+.simlist table{font-size:13px}.simlist td.n,.simlist th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}.tcard h3{margin:0 0 6px;font:600 17px "IBM Plex Sans Condensed",sans-serif}
+.tt{font-size:14px;min-width:640px}.tt td,.tt th{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.tt th{font-size:12px;color:var(--mut)}.tt .tot td{border-top:2px solid var(--ink);border-bottom:0}
+.tt td.n,.tt th.n{text-align:right;white-space:nowrap}.tt .d{color:var(--mut);font-size:12px}.tnote{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#14202e;color:#fff;padding:10px 16px;border-radius:4px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@page{size:11in 8.5in;margin:0}@media print{body{background:#fff}header,.form,.viewer,.warn,.figs,.toast,.ov{display:none!important}.app{display:block;padding:0;margin:0;max-width:none}.out{display:block}#sheets .pgw{width:auto!important;height:auto!important;margin:0;break-after:page}#sheets .pg{position:relative;transform:none!important;box-shadow:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:#4b5a6b}.stack td:empty{display:none}}
+
+header{align-items:flex-start}.hb{display:flex;flex-direction:column;gap:6px}.hrow{display:flex;gap:14px;align-items:center}
+.hlogo{width:52px;height:52px;flex:none;border-radius:8px}.hco{display:block;font:700 12px "IBM Plex Sans",sans-serif;letter-spacing:.12em;color:#9fc3ea}
+.hback,.hout{color:#cfe0f2;font-size:14px;text-decoration:none;font-weight:600}.hback:hover,.hout:hover{color:#fff;text-decoration:underline}
+.hout{border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:6px 12px;align-self:center}
+.sitefoot{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 24px}
+#sheets{display:flex;flex-direction:column;gap:20px}
+.sheet svg.fp{display:block;width:100%;height:auto;max-height:78vh;margin:0 auto}
+table.pt{font-size:14px;margin:2px 0 8px}.g,b.g,td.g{color:#0f8a3c}.o{color:#c75400}.small{font-size:13px;color:#4b5a6b}
+ol.cl{padding-left:22px}ol.cl li{margin:4px 0;font-size:14.5px}
+.pd-w svg{display:block;width:100%;height:auto;max-height:230px}
+.scroll{overflow-x:auto}
+@media print{header,.form,.viewer,.warn,.figs,#air,.toast,.sitefoot{display:none!important}.app{display:block;padding:0}.sheet{break-inside:avoid;border:0}#sheets{gap:0}.sheet{break-after:page}}
+</style>
+</head><body>
+<header><div class="hb"><a class="hback" href="ductwork-design.html">&larr; All fittings</a>
+<div class="hrow"><img class="hlogo" src="../assets/logo.svg?v=47" alt="AIRTECH HVAC"><div><span class="hco">AIRTECH HVAC &middot; DUCTWORK DESIGN TOOL</span><h1>Rectangular elbows</h1><p>Radius or square throat and heel, reducing, any angle to 90&deg;: cheek layout, wrap lengths, roll and bend marks.</p></div></div></div>
+<a class="hout" href="../index.html" data-logout>Log out</a></header>
+<div class="app">
+<form class="form" id="f" autocomplete="off">
+<fieldset><legend>Job</legend>
+<label>Job name<input id="name" maxlength="80"></label>
+<label>Notes (gauge, location&hellip;)<textarea id="notes" maxlength="600"></textarea></label>
+</fieldset>
+<fieldset><legend>Elbow</legend>
+<p class="hint">Lay the elbow flat: the cheeks are the top and bottom. Width is measured across the cheek (in the turn); depth is the height of the wraps.</p>
+<div class="row"><label>Angle (degrees)<input id="ang" inputmode="decimal"></label>
+<label>Depth (wrap height)<input id="d" inputmode="decimal"><span class="pv"></span></label></div>
+<div class="row"><label>Inlet width<input id="w1" inputmode="decimal"><span class="pv"></span></label>
+<label>Outlet width (if reducing)<input id="w2" inputmode="decimal" placeholder="same"><span class="pv"></span></label></div>
+<div class="row"><label>Throat (inside)<select id="throat"><option value="radius">Radius throat</option><option value="square">Square throat</option></select></label>
+<label>Heel (outside)<select id="heel"><option value="radius">Radius heel</option><option value="square">Square heel</option></select></label></div>
+<label id="rL">Throat radius<input id="r" inputmode="decimal"><span class="pv"></span></label>
+<p class="hint">Full radius: throat radius = width (centerline 1.5 &times; width). Short radius: throat radius = &frac12; width.</p>
+<div class="row"><label>Inlet straight<input id="ein" inputmode="decimal"><span class="pv"></span></label>
+<label>Outlet straight<input id="eout" inputmode="decimal"><span class="pv"></span></label></div>
+</fieldset>
+<fieldset><legend>Ends</legend>
+<div class="row"><label>Inlet name<input id="aName" maxlength="30"></label><label>Outlet name<input id="bName" maxlength="30"></label></div>
+<div class="row"><label>Inlet connection<select id="aEnd"><option value="collar">Straight collar</option><option value="flange">Flange (screws)</option><option value="raw">Raw edge</option></select></label>
+<label>Size<input id="aSize" inputmode="decimal"><span class="pv"></span></label></div>
+<div class="row"><label>Outlet connection<select id="bEnd"><option value="collar">Straight collar</option><option value="flange">Flange (screws)</option><option value="raw">Raw edge</option></select></label>
+<label>Size<input id="bSize" inputmode="decimal"><span class="pv"></span></label></div>
+</fieldset>
+<fieldset><legend>Airflow estimate</legend>
+<div class="row"><label>Duct is<select id="afType"><option value="supply">Supply trunk (900 fpm max)</option><option value="return">Return (700 fpm max)</option><option value="branch">Branch (600 fpm max)</option></select></label>
+<label>Friction rate<select id="afFR"><option value="0.05">0.05" per 100 ft</option><option value="0.06">0.06" per 100 ft</option><option value="0.08">0.08" per 100 ft</option><option value="0.1">0.10" per 100 ft</option></select></label></div>
+<label>Design airflow, CFM (optional)<input id="afCFM" inputmode="numeric" placeholder="e.g. 800"></label>
+</fieldset>
+<fieldset><legend>Seams</legend>
+<p class="hint">Pittsburgh pockets go on the heel and throat wraps (the round sides). The cheeks (top &amp; bottom) get the male flange.</p>
+<div class="row"><label>Pocket allowance<input id="pocket" inputmode="decimal"><span class="pv"></span></label>
+<label>Male flange<input id="male" inputmode="decimal"><span class="pv"></span></label></div>
+</fieldset>
+<fieldset><legend>Save and share</legend>
+<div class="btns"><button type="button" class="pri" id="save">Save job</button><button type="button" id="newj">New job</button><button type="button" id="ex">Load example</button></div>
+<div class="btns"><button type="button" id="pdf">Download PDF</button><button type="button" id="copy">Copy cut list</button><button type="button" id="pr">Print drawings</button></div>
+<p class="hint">Saved jobs (on this device):</p><ul class="jobs" id="jobs"></ul>
+</fieldset>
+</form>
+<div class="out">
+<div class="viewer" id="vw"><div class="err" id="err">The 3D view needs WebGL. Every dimension is in the sheets below.</div>
+<div class="vctl" role="toolbar" aria-label="3D view"><button data-v="iso" aria-pressed="true">Iso</button><button data-v="top">Top</button><button data-v="a">Inlet</button><button data-v="b">Outlet</button><button id="bx" aria-pressed="false">Exploded</button></div></div>
+<div class="warn" id="warn" role="status"></div>
+<div class="figs" id="figs"></div>
+<div id="air"></div>
+<div id="sheets"></div>
+</div>
+</div>
+<footer class="sitefoot">&copy; <span id="year"></span> AIRTECH HVAC. All rights reserved.</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="../js/vendor/three.min.js?v=47"></script>
+<script src="../js/vendor/OrbitControls.js?v=47"></script>
+<script src="../js/vendor/jspdf.umd.min.js?v=47"></script>
+<script>document.getElementById("year").textContent=new Date().getFullYear()</script>
+<script>
+'use strict';
+/* =========================================================
+   AIRTECH HVAC — Ductwork Design Tool: Rectangular elbows
+   Cheeks (top & bottom): flat, 1/4" male flange on the throat and heel edges (bent IN).
+   Throat & heel wraps (the two round sides): female Pittsburgh pocket on both long edges.
+   All sizes to the outside corner lines. Inches. Layout rounded to 1/8".
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+const DEN = 8;
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function fr(x, den = DEN) { const neg = x < -1e-9; x = Math.abs(x); let n = Math.round(x * den); const w = Math.floor(n / den), r = n % den; let s; if (r === 0) s = String(w); else { const g = gcd(r, den); s = (w ? w + ' ' : '') + (r / g) + '/' + (den / g); } return (neg ? '-' : '') + s + '"'; }
+const dec = x => x.toFixed(3);
+const deg = r => r * 180 / Math.PI, rad = d => d * Math.PI / 180;
+function parseIn(s) {
+  s = String(s ?? '').trim().replace(/[″"”]/g, '').replace(/in(ches)?$/i, '').trim(); if (!s) return null;
+  let neg = false; if (s[0] === '-') { neg = true; s = s.slice(1).trim(); }
+  s = s.replace(/(\d)-(\d)/g, '$1 $2'); let t = 0;
+  for (const p of s.split(/\s+/)) { if (p.includes('/')) { const [n, d] = p.split('/').map(Number); if (!isFinite(n) || !isFinite(d) || d === 0) return null; t += n / d; } else { const v = Number(p); if (!isFinite(v)) return null; t += v; } }
+  return neg ? -t : t;
+}
+const E8 = 1 / 8;
+const r8 = x => Math.round(x / E8) * E8;
+const up8 = x => Math.ceil(x / E8 - 1e-9) * E8;
+
+/* ---------- form ---------- */
+const FIELDS = ['name', 'notes', 'ang', 'w1', 'w2', 'd', 'throat', 'r', 'heel', 'ein', 'eout', 'aName', 'aEnd', 'aSize', 'bName', 'bEnd', 'bSize', 'pocket', 'male', 'afType', 'afFR', 'afCFM'];
+const NUMF = ['w1', 'w2', 'd', 'r', 'ein', 'eout', 'aSize', 'bSize', 'pocket', 'male'];
+const EXAMPLE = { name: '12 x 8 radius elbow (example)', notes: '', ang: '90', w1: '12', w2: '', d: '8', throat: 'radius', r: '6', heel: 'radius', ein: '2', eout: '2', aName: 'Inlet', aEnd: 'collar', aSize: '1', bName: 'Outlet', bEnd: 'collar', bSize: '1', pocket: '1', male: '1/4', afType: 'supply', afFR: '0.08', afCFM: '' };
+const BLANK = { name: '', notes: '', ang: '90', w1: '', w2: '', d: '', throat: 'radius', r: '', heel: 'radius', ein: '0', eout: '0', aName: 'Inlet', aEnd: 'collar', aSize: '1', bName: 'Outlet', bEnd: 'collar', bSize: '1', pocket: '1', male: '1/4', afType: 'supply', afFR: '0.08', afCFM: '' };
+function readForm() { const j = {}; FIELDS.forEach(k => { const e = $(k); j[k] = e ? e.value : ''; }); return j; }
+function fillForm(j) { FIELDS.forEach(k => { const e = $(k); if (e && j[k] !== undefined) e.value = j[k]; }); }
+
+/* ---------- geometry helpers (2D) ---------- */
+const P2 = (x, y) => [x, y];
+const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]], sub2 = (a, b) => [a[0] - b[0], a[1] - b[1]], mul2 = (a, k) => [a[0] * k, a[1] * k];
+const len2 = a => Math.hypot(a[0], a[1]);
+const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-7;
+function dedupe(pts) { const o = []; pts.forEach(p => { if (!o.length || !same(o[o.length - 1], p)) o.push(p); }); return o; }
+function polyLen(pts) { let s = 0; for (let i = 1; i < pts.length; i++) s += len2(sub2(pts[i], pts[i - 1])); return s; }
+// offset an open polyline to the right of its direction (outward for a CCW polygon) by d, mitered
+function offsetLine(pts, d) {
+  const n = pts.length, nr = (a, b) => { const v = sub2(b, a), l = len2(v) || 1; return [v[1] / l, -v[0] / l]; };
+  return pts.map((p, i) => {
+    let m;
+    if (i === 0) m = nr(pts[0], pts[1]); else if (i === n - 1) m = nr(pts[n - 2], pts[n - 1]);
+    else { const a = nr(pts[i - 1], pts[i]), b = nr(pts[i], pts[i + 1]); const s = [a[0] + b[0], a[1] + b[1]]; const ls = len2(s); if (ls < 1e-9) m = a; else { const u = [s[0] / ls, s[1] / ls]; const c = u[0] * a[0] + u[1] * a[1]; m = mul2(u, 1 / Math.max(c, 0.25)); } }
+    return add2(p, mul2(m, d));
+  });
+}
+// Build outline + allowance strips from a CCW list of edges [{pts, a, kind}]; strips stop at the net corners (notched).
+function buildOutline(edges) {
+  const out = [edges[0].pts[0]], strips = [];
+  edges.forEach(e => {
+    if (e.a > 1e-9 && e.pts.length > 1) { const o = offsetLine(e.pts, e.a); out.push(...o, e.pts[e.pts.length - 1]); strips.push({ kind: e.kind, q: e.pts.concat(o.slice().reverse()) }); }
+    else out.push(...e.pts.slice(1));
+  });
+  let o = dedupe(out); if (same(o[0], o[o.length - 1])) o.pop();
+  return { outline: o, strips };
+}
+function bbox(pts) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }; }
+
+/* ---------- compute ---------- */
+const FNAME = { w1: 'Inlet width', w2: 'Outlet width', d: 'Depth', r: 'Throat radius', ein: 'Inlet straight', eout: 'Outlet straight', aSize: 'Inlet connection size', bSize: 'Outlet connection size', pocket: 'Pocket allowance', male: 'Male flange' };
+function compute(j) {
+  const v = {}, rnd = [], warn = [];
+  const used = k => !((k === 'aSize' && j.aEnd === 'raw') || (k === 'bSize' && j.bEnd === 'raw') || (k === 'r' && j.throat !== 'radius') || (k === 'w2' && !String(j.w2).trim()));
+  for (const k of NUMF) {
+    const raw = parseIn(j[k]); let x = raw;
+    const opt = k === 'w2' || k === 'ein' || k === 'eout' || (k === 'r' && j.throat !== 'radius');
+    const el = $(k); if (el) el.classList.toggle('bad', raw === null && !opt && used(k));
+    if (x !== null) { let rr = r8(x); let why = ''; if (Math.abs(x) > 1e-9 && Math.abs(rr) < E8 && !['ein', 'eout'].includes(k)) { rr = E8; why = 'min'; } else if (Math.abs(rr - x) > 1e-9) why = 'round';
+      if (why && used(k)) rnd.push(why === 'min' ? `${FNAME[k]}: ${dec(x)}" is smaller than 1/8", so it was set to 1/8".` : `${FNAME[k]}: ${String(j[k]).trim()}" was rounded to ${fr(rr)}.`);
+      x = rr; }
+    v[k] = x;
+    const pv = el && el.parentElement.querySelector('.pv'); if (pv) pv.textContent = x === null ? '' : `= ${dec(x)}"`;
+  }
+  const ang = parseFloat(j.ang);
+  if (!v.w1 || !v.d) return { err: 'Enter the inlet width and the depth to see the elbow.' };
+  if (!isFinite(ang) || ang < 5 || ang > 90) return { err: 'Angle must be between 5° and 90°.' };
+  const W1 = v.w1, W2 = v.w2 || v.w1, D = v.d, T = rad(ang);
+  const R = j.throat === 'radius' ? (v.r ?? 0) : 0;
+  if (j.throat === 'radius' && !(R > 0)) return { err: 'Enter the throat radius, or pick "Square throat".' };
+  const Ein = Math.max(0, v.ein || 0), Eout = Math.max(0, v.eout || 0);
+  const pk = v.pocket || 0, f = v.male || 0;
+  const endA = { type: j.aEnd, size: j.aEnd === 'raw' ? 0 : (v.aSize || 0) }, endB = { type: j.bEnd, size: j.bEnd === 'raw' ? 0 : (v.bSize || 0) };
+  const heelSq = j.heel === 'square';
+  if (R === 0 && Ein + Eout < 1e-9) return { err: 'A square throat needs a straight leg on at least one end (inlet or outlet straight), so the throat has something to bend.' };
+  if (rnd.length) warn.push('Rounded to the nearest 1/8": ' + rnd.join(' '));
+  if (W1 > 36 || W2 > 36 || D > 36) warn.push('Over 36": check your brake, rolls and flanger capacity, and the duct gauge for this size.');
+  if (R > 0 && R < 2) warn.push(`Throat radius ${fr(R)} is very tight to roll. Most slip rolls need about 2" or more.`);
+  const clr = R + Math.min(W1, W2) / 2;
+  if (clr < 0.75 * Math.min(W1, W2) && R > 0) warn.push(`Short radius: centerline radius ${fr(clr)} is under 3/4 of the width. Expect more pressure drop than a full-radius elbow.`);
+  if (R === 0 && heelSq) warn.push('Square throat and square heel: consider turning vanes for airflow (not drawn here).');
+  if (W1 !== W2 && !heelSq) warn.push(`Reducing elbow: the heel curve is not a true arc (width changes ${fr(W1)} → ${fr(W2)} along the turn). Lay it out from the heel point table, not a trammel.`);
+
+  /* cheek net, cheek plane: center O = (0,0); inlet runs +y at x in [R, R+W1]; turn is counter-clockwise by T */
+  const nT = [Math.cos(T), Math.sin(T)], tT = [-Math.sin(T), Math.cos(T)];
+  const N = Math.max(8, Math.ceil(ang / 3));
+  const At = P2(R, -Ein), Ah = P2(R + W1, -Ein);
+  const heelR = th => R + W1 + (W2 - W1) * th / T;
+  const Tend = add2(mul2(nT, R), mul2(tT, Eout));
+  const Hend = add2(mul2(nT, R + W2), mul2(tT, Eout));
+  let heelEdges, Cpt = null;
+  if (!heelSq) {
+    const pts = [Ah, P2(R + W1, 0)]; for (let i = 1; i <= N; i++) { const th = T * i / N; pts.push(mul2([Math.cos(th), Math.sin(th)], heelR(th))); } pts.push(Hend);
+    heelEdges = [{ pts: dedupe(pts), a: f, kind: 'male', name: 'heel' }];
+  } else {
+    Cpt = P2(R + W1, (R + W2 - (R + W1) * Math.cos(T)) / Math.sin(T));
+    heelEdges = [{ pts: [Ah, Cpt], a: f, kind: 'male', name: 'heel' }, { pts: dedupe([Cpt, mul2(nT, R + W2), Hend]), a: f, kind: 'male', name: 'heel' }];
+  }
+  let throatEdges;
+  if (R > 0) { const pts = [Tend, mul2(nT, R)]; for (let i = N - 1; i >= 0; i--) { const th = T * i / N; pts.push([R * Math.cos(th), R * Math.sin(th)]); } pts.push(At); throatEdges = [{ pts: dedupe(pts), a: f, kind: 'male', name: 'throat' }]; }
+  else { throatEdges = [{ pts: [Tend, P2(0, 0)], a: f, kind: 'male', name: 'throat' }, { pts: [P2(0, 0), At], a: f, kind: 'male', name: 'throat' }].filter(e => !same(e.pts[0], e.pts[1])); }
+  const cheekEdges = [{ pts: [At, Ah], a: endA.size, kind: endA.type, name: 'inlet' }, ...heelEdges, { pts: [Hend, Tend], a: endB.size, kind: endB.type, name: 'outlet' }, ...throatEdges];
+  const cheekNet = dedupe(cheekEdges.flatMap(e => e.pts)); if (same(cheekNet[0], cheekNet[cheekNet.length - 1])) cheekNet.pop();
+  const co = buildOutline(cheekEdges);
+  const bb = bbox(co.outline);
+  const sh = p => [p[0] - bb.x0, p[1] - bb.y0];
+  const cheek = {
+    key: 'cheek', title: 'Cheeks (top & bottom)', qty: 2, W: up8(bb.x1 - bb.x0), H: up8(bb.y1 - bb.y0),
+    outline: co.outline.map(sh), strips: co.strips.map(s => ({ kind: s.kind, q: s.q.map(sh) })),
+    edges: cheekEdges.map(e => ({ ...e, pts: e.pts.map(sh) })), net: cheekNet.map(sh), pivot: sh([0, 0]), heelSq, R, W1, W2, T, f, Cpt: Cpt && sh(Cpt),
+    raw: { edges: cheekEdges, net: cheekNet }
+  };
+  /* wraps: flat strip, x along the duct from the inlet end, y across the depth (0..D) */
+  const throatLen = R > 0 ? Ein + R * T + Eout : polyLen(throatEdges.flatMap((e, i) => i ? e.pts.slice(1) : e.pts));
+  let spiral = 0; if (!heelSq) { const K = 2000; let prev = [R + W1, 0]; for (let i = 1; i <= K; i++) { const th = T * i / K, q = mul2([Math.cos(th), Math.sin(th)], heelR(th)); spiral += len2(sub2(q, prev)); prev = q; } }
+  const heelLen = heelSq ? polyLen(heelEdges.flatMap((e, i) => i ? e.pts.slice(1) : e.pts)) : Ein + spiral + Eout;
+  const mkWrap = (key, title, L, marks) => {
+    const net = [[0, 0], [L, 0], [L, D], [0, D]];
+    const edges = [{ pts: [[0, 0], [L, 0]], a: pk, kind: 'pocket' }, { pts: [[L, 0], [L, D]], a: endB.size, kind: endB.type }, { pts: [[L, D], [0, D]], a: pk, kind: 'pocket' }, { pts: [[0, D], [0, 0]], a: endA.size, kind: endA.type }];
+    const o = buildOutline(edges); const b = bbox(o.outline); const s2 = p => [p[0] - b.x0, p[1] - b.y0];
+    return { key, title, qty: 1, L, D, W: up8(b.x1 - b.x0), H: up8(b.y1 - b.y0), outline: o.outline.map(s2), strips: o.strips.map(s => ({ kind: s.kind, q: s.q.map(s2) })), net: net.map(s2), x0: -b.x0, y0: -b.y0, marks };
+  };
+  const tMarks = R > 0 ? [{ type: 'roll', s0: Ein, s1: Ein + R * T, r: R, how: 'in' }] : [{ type: 'bend', s: Ein, ang, dir: 'UP' }];
+  let hMarks;
+  if (!heelSq) hMarks = [{ type: 'roll', s0: Ein, s1: heelLen - Eout, r: W1 === W2 ? R + W1 : null, how: 'out' }];
+  else hMarks = [{ type: 'bend', s: len2(sub2(Cpt, Ah)), ang, dir: 'DOWN' }];
+  const throat = mkWrap('throat', R > 0 ? 'Throat wrap (inside round side)' : 'Throat (square, inside side)', throatLen, tMarks);
+  const heel = mkWrap('heel', heelSq ? 'Heel (square, outside side)' : 'Heel wrap (outside round side)', heelLen, hMarks);
+  if (throatLen < 1e-6) return { err: 'The throat has no length. Add a straight leg or a throat radius.' };
+  return { j, W1, W2, D, R, T, ang, Ein, Eout, pk, f, endA, endB, heelSq, cheek, throat, heel, pieces: [cheek, heel, throat], warn, throatLen, heelLen };
+}
+
+/* ---------- SVG drawing ---------- */
+const INK = '#14202e', BEND = '#c8322b', GREEN = '#0f8a3c', ORT = '#c75400', ORF = '#ffc58a', NEON = '#39ff14', NEOT = '#0a8a0a', CLC = '#6a3fb5', COL = '#dcefe3', BLUE = '#1f5fa8';
+function sheetSVG(p, opts = {}) {
+  const pad = Math.max(p.W, p.H) * 0.09 + 1.2, W = p.W + pad * 2, H = p.H + pad * 2; const S = Math.min(900 / W, 620 / H, 60);
+  const X = x => ((x + pad) * S).toFixed(1), Y = y => ((p.H - y + pad) * S).toFixed(1); const fs = Math.max(11, Math.min(16, 0.018 * Math.max(W, H) * S));
+  const pts = a => a.map(q => X(q[0]) + ',' + Y(q[1])).join(' ');
+  const el = [];
+  el.push(`<rect x="${X(0)}" y="${Y(p.H)}" width="${(p.W * S).toFixed(1)}" height="${(p.H * S).toFixed(1)}" fill="#f6faf7" stroke="${GREEN}" stroke-width="1.4" stroke-dasharray="7 4"/>`);
+  el.push(`<polygon points="${pts(p.outline)}" fill="#fff"/>`);
+  p.strips.forEach(s => el.push(`<polygon points="${pts(s.q)}" fill="${s.kind === 'pocket' ? NEON : s.kind === 'male' || s.kind === 'flange' ? ORF : COL}" stroke="none" opacity="${s.kind === 'pocket' ? 0.8 : 1}"/>`));
+  (opts.lines || []).forEach(l => el.push(`<polyline points="${pts(l.p)}" fill="none" stroke="${l.c || BEND}" stroke-width="${l.w || 2}" ${l.d ? `stroke-dasharray="${l.d}"` : ''} stroke-linejoin="round"/>`));
+  (opts.fills || []).forEach(l => el.push(`<polygon points="${pts(l.p)}" fill="${l.c}" opacity="${l.o || 0.35}"/>`));
+  el.push(`<polygon points="${pts(p.outline)}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`);
+  (opts.dots || []).forEach(d => { el.push(`<circle cx="${X(d.p[0])}" cy="${Y(d.p[1])}" r="${d.r || 4}" fill="${d.c || INK}"/>`); if (d.t) el.push(`<text x="${(+X(d.p[0]) + (d.dx || 8)).toFixed(1)}" y="${(+Y(d.p[1]) + (d.dy || -8)).toFixed(1)}" font-size="${fs * 0.9}" font-weight="700" fill="${d.c || INK}" text-anchor="${d.a || 'start'}" class="halo">${d.t}</text>`); });
+  (opts.texts || []).forEach(t => el.push(`<text x="${X(t.p[0])}" y="${Y(t.p[1])}" font-size="${fs * (t.s || 1)}" font-weight="${t.w || 700}" fill="${t.c || INK}" text-anchor="${t.a || 'middle'}" class="halo"${t.rot ? ` transform="rotate(${t.rot} ${X(t.p[0])} ${Y(t.p[1])})"` : ''}>${t.t}</text>`));
+  // blank dims
+  el.push(`<text x="${X(p.W / 2)}" y="${(+Y(0) + fs * 2.1).toFixed(1)}" font-size="${fs}" font-weight="700" fill="${GREEN}" text-anchor="middle">BLANK ${fr(p.W)} (${dec(p.W)})</text>`);
+  el.push(`<text x="${(+X(p.W) + fs * 1.4).toFixed(1)}" y="${Y(p.H / 2)}" font-size="${fs}" font-weight="700" fill="${GREEN}" text-anchor="middle" transform="rotate(-90 ${(+X(p.W) + fs * 1.4).toFixed(1)} ${Y(p.H / 2)})">BLANK ${fr(p.H)} (${dec(p.H)})</text>`);
+  return `<svg viewBox="0 0 ${(W * S).toFixed(0)} ${(H * S).toFixed(0)}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Condensed, Arial Narrow, Arial, sans-serif" class="fp">${el.join('')}</svg>`;
+}
+function cheekSVG(M) {
+  const c = M.cheek, lines = [], dots = [], texts = [];
+  c.edges.forEach(e => { if (e.kind === 'male') lines.push({ p: e.pts, c: BEND, d: '9 5', w: 2 }); else if (e.a > 0 && e.kind === 'flange') lines.push({ p: e.pts, c: BEND, d: '9 5', w: 2 }); else if (e.a > 0) lines.push({ p: e.pts, c: '#2f8f5b', d: '3 4', w: 1.6 }); });
+  dots.push({ p: c.pivot, c: CLC, r: 6, t: 'PIVOT', dx: 10, dy: 18 });
+  // radius guide lines from the pivot
+  const th = c.T / 2, cs = [Math.cos(th), Math.sin(th)];
+  const onB = c.pivot[0] >= -1e-6 && c.pivot[1] >= -1e-6 && c.pivot[0] <= c.W + 1e-6 && c.pivot[1] <= c.H + 1e-6;
+  if (!onB) dots.pop();
+  if (c.R > 0 && onB) lines.push({ p: [c.pivot, add2(c.pivot, mul2(cs, c.R))], c: CLC, d: '4 4', w: 1.3 });
+  if (!c.heelSq && onB) { const rh = c.R + (c.W1 + c.W2) / 2; lines.push({ p: [add2(c.pivot, mul2(cs, c.R)), add2(c.pivot, mul2(cs, rh))], c: CLC, d: '4 4', w: 1.3 }); }
+  const ctr = c.net.reduce((a, q) => [a[0] + q[0] / c.net.length, a[1] + q[1] / c.net.length], [0, 0]);
+  const mid = add2(c.pivot, mul2(cs, c.R + (c.W1 + c.W2) / 4));
+  texts.push({ p: mid, t: 'CHEEK · cut 2', s: 1.1 });
+  texts.push({ p: [mid[0], mid[1] - Math.max(c.W, c.H) * 0.05], t: '(flip one over)', s: 0.8, w: 600, c: '#4b5a6b' });
+  const lab = (name, t, col) => { const e = c.edges.find(x => x.name === name); if (!e) return; const q = e.pts[Math.floor(e.pts.length / 2)], q2 = e.pts[Math.min(e.pts.length - 1, Math.floor(e.pts.length / 2) + 1)]; const m = [(q[0] + q2[0]) / 2, (q[1] + q2[1]) / 2]; texts.push({ p: add2(m, mul2(sub2(m, ctr), 0.12 / Math.max(0.2, len2(sub2(m, ctr)) / Math.max(c.W, c.H)) * 0.6)), t, c: col, s: 0.85 }); };
+  lab('heel', `${fr(M.f)} flange · HEEL`, ORT); lab('throat', `${fr(M.f)} flange · THROAT`, ORT);
+  lab('inlet', esc(M.j.aName || 'Inlet'), '#2f6b4a'); lab('outlet', esc(M.j.bName || 'Outlet'), '#2f6b4a');
+  if (c.Cpt) dots.push({ p: c.Cpt, c: BEND, r: 4 });
+  return sheetSVG(c, { lines, dots, texts });
+}
+function wrapSVG(M, w) {
+  const lines = [], fills = [], texts = [], dots = [];
+  const X = s => w.x0 + s, y0 = w.y0, y1 = w.y0 + w.D;
+  lines.push({ p: [[w.x0, y0], [w.x0 + w.L, y0]], c: NEOT, d: '9 5', w: 1.6 }); lines.push({ p: [[w.x0, y1], [w.x0 + w.L, y1]], c: NEOT, d: '9 5', w: 1.6 });
+  if (M.endA.size > 0) lines.push({ p: [[w.x0, y0], [w.x0, y1]], c: M.endA.type === 'flange' ? BEND : '#2f8f5b', d: '9 5', w: 1.8 });
+  if (M.endB.size > 0) lines.push({ p: [[w.x0 + w.L, y0], [w.x0 + w.L, y1]], c: M.endB.type === 'flange' ? BEND : '#2f8f5b', d: '9 5', w: 1.8 });
+  w.marks.forEach(m => {
+    if (m.type === 'roll') { fills.push({ p: [[X(m.s0), y0], [X(m.s1), y0], [X(m.s1), y1], [X(m.s0), y1]], c: '#7fb2ea', o: 0.3 }); lines.push({ p: [[X(m.s0), y0 - 0.0], [X(m.s0), y1]], c: BLUE, d: '3 3', w: 1.6 }); lines.push({ p: [[X(m.s1), y0], [X(m.s1), y1]], c: BLUE, d: '3 3', w: 1.6 }); texts.push({ p: [X((m.s0 + m.s1) / 2), y0 + w.D * 0.5], t: m.how === 'in' ? 'ROLL · outside face IN' : 'ROLL · outside face OUT', c: BLUE }); }
+    else { lines.push({ p: [[X(m.s), y0], [X(m.s), y1]], c: BLUE, d: '14 5 3 5', w: 2.2 }); texts.push({ p: [X(m.s), y1 + Math.min(1.2, w.D * 0.12)], t: `BEND ${m.ang}° ${m.dir}`, c: BLUE, s: 0.9 }); }
+  });
+  texts.push({ p: [w.x0 + w.L * (w.marks[0] && w.marks[0].type === 'roll' && (w.marks[0].s0 > w.L * 0.2) ? 0.1 : 0.5), y0 + w.D * 0.22], t: 'outside face up', s: 0.75, w: 600, c: '#4b5a6b' });
+  texts.push({ p: [w.x0 + w.L / 2, y0 - M.pk / 2 - 0.05], t: `${fr(M.pk)} POCKET`, c: NEOT, s: 0.8 });
+  texts.push({ p: [w.x0 + w.L / 2, y1 + M.pk / 2 - 0.15], t: `${fr(M.pk)} POCKET`, c: NEOT, s: 0.8 });
+  return sheetSVG(w, { lines, fills, texts, dots });
+}
+
+/* ---------- tables & text ---------- */
+const endTxt = e => e.type === 'raw' ? 'raw edge' : `${fr(e.size)} ${e.type === 'flange' ? 'screw flange' : 'straight collar'}`;
+function cheekTable(M) {
+  const c = M.cheek; const rows = [];
+  const off = c.pivot[0] < -1e-6 || c.pivot[1] < -1e-6 || c.pivot[0] > c.W + 1e-6 || c.pivot[1] > c.H + 1e-6;
+  rows.push(['Pivot point (center of the turn)', `${fr(c.pivot[0])}`, `${fr(c.pivot[1])}`, off ? 'Off the blank (negative = left of / below the corner). Clamp a scrap there for the trammel, or use the curve points below.' : 'Mark it first. All arcs swing from here.']);
+  const corner = (nm, p) => rows.push([nm, fr(p[0]), fr(p[1]), '']);
+  const e0 = c.edges[0];
+  corner('Inlet edge, throat end', e0.pts[0]); corner('Inlet edge, heel end', e0.pts[1]);
+  const eo = c.edges.find(e => e.name === 'outlet'); corner('Outlet edge, heel end', eo.pts[0]); corner('Outlet edge, throat end', eo.pts[1]);
+  if (c.Cpt) corner('Square heel corner', c.Cpt);
+  if (M.R === 0) corner('Square throat corner', c.pivot);
+  const arcs = [];
+  if (M.R > 0) { arcs.push(['Throat bend line (flange fold)', fr(M.R)]); arcs.push(['Throat cut line', fr(M.R - M.f)]); }
+  if (!M.heelSq && M.W1 === M.W2) { arcs.push(['Heel bend line (flange fold)', fr(M.R + M.W1)]); arcs.push(['Heel cut line', fr(M.R + M.W1 + M.f)]); }
+  let heelPts = '';
+  if (M.R > 0 || !M.heelSq) {
+    const hp = []; const n = Math.max(2, Math.ceil(M.ang / 15));
+    for (let i = 0; i <= n; i++) { const th = M.T * i / n; const tp = add2(c.pivot, mul2([Math.cos(th), Math.sin(th)], M.R)); const r = M.R + M.W1 + (M.W2 - M.W1) * th / M.T; const hq = add2(c.pivot, mul2([Math.cos(th), Math.sin(th)], r));
+      hp.push(`<tr><td>${(M.ang * i / n).toFixed(1).replace(/\.0$/, '')}°</td>${M.R > 0 ? `<td class="n">${fr(tp[0])}</td><td class="n">${fr(tp[1])}</td>` : ''}${!M.heelSq ? `<td class="n">${fr(hq[0])}</td><td class="n">${fr(hq[1])}</td>` : ''}</tr>`); }
+    heelPts = `<h3>Curve points (bend lines), from the blank edges</h3><table class="pt"><thead><tr><th>Angle from ${esc(M.j.aName || 'inlet')}</th>${M.R > 0 ? '<th class="n">Throat: from left</th><th class="n">up</th>' : ''}${!M.heelSq ? '<th class="n">Heel: from left</th><th class="n">up</th>' : ''}</tr></thead><tbody>${hp.join('')}</tbody></table><p class="small">Use these when the pivot is off the blank or you have no trammel: mark the points and bend a batten through them. The cut line is ${fr(M.f)} outside each bend line (toward the edge of the blank).</p>`;
+  }
+  return `<table class="pt"><thead><tr><th>Point</th><th class="n">From left edge</th><th class="n">Up from bottom</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="n"><b>${r[1]}</b></td><td class="n"><b>${r[2]}</b></td><td class="d">${r[3]}</td></tr>`).join('')}</tbody></table>
+  ${arcs.length ? `<h3>Arcs to swing from the pivot (trammel points)</h3><table class="pt"><tbody>${arcs.map(a => `<tr><td>${a[0]}</td><td class="n"><b>${a[1]}</b> radius</td></tr>`).join('')}</tbody></table>` : ''}${heelPts}`;
+}
+function wrapTable(M, w) {
+  const rows = [];
+  rows.push(['Net length (corner line to corner line)', `${fr(w.L)} (${dec(w.L)})`]);
+  rows.push(['Net width (depth between cheeks)', `${fr(w.D)}`]);
+  rows.push([`Pocket allowance, both long edges`, `${fr(M.pk)} each`]);
+  if (M.endA.size > 0) rows.push([`${esc(M.j.aName || 'Inlet')} end`, endTxt(M.endA)]);
+  if (M.endB.size > 0) rows.push([`${esc(M.j.bName || 'Outlet')} end`, endTxt(M.endB)]);
+  w.marks.forEach(m => {
+    if (m.type === 'roll') { rows.push(['Start rolling at', `${fr(m.s0)} from the ${esc(M.j.aName || 'inlet')} corner line`]); rows.push(['Stop rolling at', `${fr(m.s1)} from the ${esc(M.j.aName || 'inlet')} corner line`]); rows.push(['Roll to', m.r ? `${fr(m.r)} radius, outside face ${m.how === 'in' ? 'on the inside of the curve' : 'on the outside of the curve'}` : `fit to the cheek's heel line, outside face on the outside of the curve`]); }
+    else rows.push(['Bend line', `${fr(m.s)} from the ${esc(M.j.aName || 'inlet')} corner line: ${m.ang}° ${m.dir} (${m.dir === 'UP' ? 'toward you' : 'away from you'})`]);
+  });
+  return `<table class="pt"><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>`;
+}
+function pittDetail(M) {
+  const T = 5; const st = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w || T}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const Y = 104, W1 = Y - 9, W2 = Y - 27;
+  const wrap = (o, closed) => { const L = o + 6, C = o + 122, pk = C - 46; const lp = `M${L},${Y} L${C},${Y} A4.5,4.5 0 0 0 ${C},${W1} L${pk},${W1} A9,9 0 0 1 ${pk},${W2} L${C},${W2}`; const tl = closed ? `M${C},${W2} L${C + 16},${W2} Q${C + 23},${W2} ${C + 23},${W2 + 7} L${C + 23},${W2 + 38}` : `M${C},${W2} L${C + 34},${W2}`; return st(lp, '#6f7d8b') + st(lp, NEON, T - 1.6) + st(tl, '#6f7d8b') + st(tl, NEON, T - 1.6); };
+  const cheek = o => { const C = o + 122, X = C + 14, Yf = Y - 18; return st(`M${X},206 L${X},${Yf} L${C - 34},${Yf}`, '#8d99a6') + st(`M${X},${Yf + 16} L${X},${Yf} L${C - 34},${Yf}`, ORT); };
+  const mk = c => `<marker id="pe_${c.replace('#', '')}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`;
+  const ar = (x1, y1, x2, y2, c) => `<path d="M${x1},${y1} L${x2},${y2}" stroke="${c}" stroke-width="2.2" marker-end="url(#pe_${c.replace('#', '')})"/>`;
+  const tx = (x, y, t, c, w, a, fs) => `<text x="${x}" y="${y}" font-size="${fs || 13}" font-weight="${w || 700}" fill="${c || INK}"${a ? ` text-anchor="${a}"` : ''}>${t}</text>`;
+  const o2 = 248;
+  return `<svg viewBox="0 0 486 212" class="pdet" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Condensed, Arial Narrow, Arial, sans-serif"><defs>${mk(NEOT)}${mk('#4b5a6b')}</defs>
+  ${tx(2, 17, '① Hook the flange in', INK, 800, '', 14)}${tx(o2, 17, '② Hammer the tail down', INK, 800, '', 14)}<line x1="238" y1="6" x2="238" y2="208" stroke="#d3dae2" stroke-width="1.5"/>
+  ${wrap(0, false)}${cheek(0)}${tx(84, 46, `${fr(M.f)} cheek flange`, ORT, 700, 'middle')}${ar(84, 51, 92, 80, '#4b5a6b')}${tx(160, 62, 'tail', NEOT, 700, 'middle')}
+  ${tx(8, 126, 'WRAP', '#4b5a6b')}${tx(8, 141, 'pocket on the wrap', NEOT, 600, '', 12)}${tx(146, 150, 'CHEEK', ORT, 700)}${tx(146, 165, 'flange', ORT, 600, '', 12)}${tx(146, 179, 'bent IN', ORT, 600, '', 12)}
+  ${wrap(o2, true)}${cheek(o2)}${tx(o2 + 170, 46, 'hammer', NEOT, 700, 'middle')}${ar(o2 + 170, 51, o2 + 150, 76, NEOT)}${tx(o2 + 8, 126, 'WRAP', '#4b5a6b')}${tx(o2 + 8, 141, 'locked: tail flat', NEOT, 600, '', 12)}${tx(o2 + 8, 155, 'on the cheek', NEOT, 600, '', 12)}</svg>`;
+}
+function stepsHTML(M) {
+  const A = esc(M.j.aName || 'Inlet'), B = esc(M.j.bName || 'Outlet');
+  const endStep = (who) => { const s = []; [[M.endA, A], [M.endB, B]].forEach(([e, n]) => { if (e.type === 'flange') s.push(`Brake the ${fr(e.size)} screw flange on the ${n} end 90° UP (toward you, away from the duct).`); else if (e.type === 'collar') s.push(`The ${fr(e.size)} collar on the ${n} end stays straight, in line with the ${who}.`); }); return s; };
+  const ch = [
+    `Shear 2 blanks <b class="g">${fr(M.cheek.W)} × ${fr(M.cheek.H)}</b>.`,
+    `Mark the <b style="color:${CLC}">pivot point</b> and the corner points from the table (measure from the left edge, then up from the bottom edge).`,
+    M.R > 0 ? `From the pivot, swing the throat arcs: bend line <b>${fr(M.R)}</b>, cut line <b>${fr(M.R - M.f)}</b>.` : `Square throat: the throat corner is the pivot point. Draw the two throat lines from it.`,
+    !M.heelSq && M.W1 === M.W2 ? `Swing the heel arcs: bend line <b>${fr(M.R + M.W1)}</b>, cut line <b>${fr(M.R + M.W1 + M.f)}</b>.` : (M.heelSq ? `Square heel: draw the two heel lines to the heel corner point.` : `Reducing heel: plot the heel points from the table and bend a batten through them.`),
+    `Cut out, including the notches at the corners. <b>Cut 2, then flip one over</b> so you have a top and a bottom (mirror images).`,
+    `With the outside face up, turn the <b class="o">${fr(M.f)} flange</b> on the throat and heel edges <b>DOWN, away from you</b> (toward the inside of the elbow), 90°. Use a power flanger or Easy Edger on curved edges${M.R === 0 || M.heelSq ? ', and a cheek bender or brake on straight (square) edges' : ''}.`,
+    ...endStep('cheek')];
+  const wr = (w) => { const m = w.marks[0]; return [
+    `Shear the blank <b class="g">${fr(w.W)} × ${fr(w.H)}</b>.`,
+    `Run the <b style="color:${NEOT}">${fr(M.pk)} Pittsburgh</b> on both long edges (pocket on the outside face).`,
+    ...endStep('wrap'),
+    m.type === 'roll' ? `Mark the roll lines at <b>${fr(m.s0)}</b> and <b>${fr(m.s1)}</b> from the ${A} end. Roll between them${m.r ? ` to a <b>${fr(m.r)}</b> radius` : ''}, outside face <b>${m.how === 'in' ? 'on the inside of the curve' : 'on the outside of the curve'}</b>. Use rolls with grooves that clear the pockets.` : `Mark the bend line at <b>${fr(m.s)}</b> from the ${A} end and brake it <b>${m.ang}° ${m.dir}</b> (${m.dir === 'UP' ? 'toward you' : 'away from you'}, outside face up).`]; };
+  const li = a => `<ol class="cl">${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  return `<div class="split"><div><h3>Cheeks (top & bottom), cut 2</h3>${li(ch)}<h3>${esc(M.heel.title)}</h3>${li(wr(M.heel))}<h3>${esc(M.throat.title)}</h3>${li(wr(M.throat))}</div>
+  <div><h3>Assembly</h3>${li([`Set a cheek flat, flanges up. Hook the heel and throat wrap pockets onto its flanges.`, `Set the second cheek on top and hook its flanges into the other pockets.`, `Check both openings: ${A} <b>${fr(M.W1)} × ${fr(M.D)}</b>, ${B} <b>${fr(M.W2)} × ${fr(M.D)}</b>, and the ${M.ang}° turn.`, `Close the Pittsburghs: hammer each tail down flat against the cheek, all four seams.`, `Seal the seams and the corner notches.`])}
+  <h3>How the Pittsburgh goes together</h3><div class="pd-w">${pittDetail(M)}</div></div></div>`;
+}
+
+/* ---------- airflow (same ductulator method as the transition tool) ---------- */
+const AF_MAX = 36, AF_VEL = { supply: 900, return: 700, branch: 600 };
+const afDe = (a, b) => 1.30 * Math.pow(a * b, 0.625) / Math.pow(a + b, 0.25);
+const afCFMatFR = (de, fr_) => Math.pow(fr_ * Math.pow(de, 5.02) / 0.109136, 1 / 1.9);
+const afFRatCFM = (de, q) => 0.109136 * Math.pow(q, 1.9) / Math.pow(de, 5.02);
+function airCalc(M) {
+  const j = M.j, frr = parseFloat(j.afFR) || 0.08, vmax = AF_VEL[j.afType] || 900, q = parseFloat(String(j.afCFM || '').replace(/[^\d.]/g, '')) || 0;
+  const one = (name, w, h) => { if (w > AF_MAX || h > AF_MAX) return { name, w, h, big: true }; const area = w * h / 144, de = afDe(w, h), qF = afCFMatFR(de, frr), qV = area * vmax, cap = Math.min(qF, qV); const r = { name, w, h, area, de, qF, qV, cap, by: qF <= qV ? 'friction' : 'velocity' }; if (q > 0) { r.v = q / area; r.f = afFRatCFM(de, q); r.ok = r.v <= vmax * 1.0001 && r.f <= frr * 1.0001; r.close = !r.ok && r.v <= vmax * 1.1 && r.f <= frr * 1.1; } return r; };
+  return { fr: frr, vmax, q, type: j.afType || 'supply', rows: [one(j.aName || 'Inlet', M.W1, M.D), one(j.bName || 'Outlet', M.W2, M.D)] };
+}
+function airCard(M) {
+  const A = airCalc(M), c0 = n => Math.round(n).toLocaleString(); const tl = { supply: 'supply trunk', return: 'return', branch: 'branch' }[A.type];
+  const rows = A.rows.map(r => r.big ? `<tr><td><b>${esc(r.name)}</b><br><span class="d">${fr(r.w)} × ${fr(r.h)}</span></td><td colspan="${A.q > 0 ? 6 : 5}" class="d">Over 36" × 36": no estimate for this opening.</td></tr>` :
+    `<tr><td><b>${esc(r.name)}</b><br><span class="d">${fr(r.w)} × ${fr(r.h)}</span></td><td class="n">${r.area.toFixed(2)} sq ft</td><td class="n">${r.de.toFixed(1)}"</td><td class="n">${c0(r.qF)}</td><td class="n">${c0(r.qV)}</td><td class="n"><b style="font-size:17px">${c0(r.cap)} CFM</b><br><span class="d">${r.by === 'friction' ? 'limited by friction' : 'limited by velocity'}</span></td>${A.q > 0 ? `<td class="n" style="color:${r.ok ? '#0f8a3c' : r.close ? '#b26b00' : '#c8322b'}"><b>${r.ok ? 'OK' : r.close ? 'Borderline' : 'Too small'}</b><br><span class="d" style="color:inherit">${c0(r.v)} fpm · ${r.f.toFixed(3)}"/100 ft</span></td>` : ''}</tr>`).join('');
+  return `<div class="tcard"><h3>Airflow estimate (${tl}, ${A.fr.toFixed(2)}" per 100 ft, ${A.vmax} fpm max)</h3><div class="scroll"><table class="tt"><thead><tr><th>Opening</th><th class="n">Free area</th><th class="n">Equal round</th><th class="n">CFM at ${A.fr.toFixed(2)}"</th><th class="n">CFM at ${A.vmax} fpm</th><th class="n">Carries up to</th>${A.q > 0 ? `<th class="n">At ${c0(A.q)} CFM</th>` : ''}</tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="tnote">"Carries up to" is the lower of the friction-rate airflow and the ${A.vmax} fpm velocity limit for a ${tl} (ACCA Manual D maximums: 900 supply, 700 return), same basis as a paper ductulator. It sizes the openings only; the elbow's own turning loss is extra.${A.q > 0 ? '' : ' Enter a design airflow to check it against each opening.'}</p></div>`;
+}
+
+/* ---------- render ---------- */
+let M = null;
+function sheetHTML(M) {
+  const c = M.cheek, A = esc(M.j.aName || 'Inlet'), B = esc(M.j.bName || 'Outlet');
+  const key = `<div class="key"><span><i class="sw" style="background:#fff"></i>Net piece</span><span><i class="sw" style="background:${ORF}"></i><b style="color:${ORT}">Flange</b></span><span><i class="sw" style="background:${NEON}"></i><b style="color:${NEOT}">Pittsburgh pocket</b></span><span><i class="sw" style="background:${COL}"></i>Collar</span><span><i class="sw" style="background:#fff;border:0;border-top:2px dashed ${BEND};height:2px;vertical-align:3px"></i>Bend / flange line</span><span><i class="sw" style="background:#7fb2ea;opacity:.6"></i>Roll zone</span><span><b style="color:${GREEN}">Green = blank</b></span></div>`;
+  let h = `<section class="sheet"><h2>Overall: ${fr(M.W1)}${M.W2 !== M.W1 ? ` → ${fr(M.W2)}` : ''} × ${fr(M.D)}, ${M.ang}° ${M.R > 0 ? 'radius throat' : 'square throat'}, ${M.heelSq ? 'square heel' : 'radius heel'}</h2>
+  <p class="lead">${A}: ${fr(M.W1)} × ${fr(M.D)}, ${endTxt(M.endA)}${M.Ein ? `, ${fr(M.Ein)} straight` : ''}. ${B}: ${fr(M.W2)} × ${fr(M.D)}, ${endTxt(M.endB)}${M.Eout ? `, ${fr(M.Eout)} straight` : ''}. ${M.R > 0 ? `Throat radius ${fr(M.R)}, centerline radius ${fr(M.R + (M.W1 + M.W2) / 4)}.` : ''} Seams: ${fr(M.pk)} Pittsburgh pockets on the heel and throat wraps, ${fr(M.f)} flanges on the cheeks (top & bottom).${M.j.notes ? ' Notes: ' + esc(M.j.notes) : ''}</p>
+  <div class="body"><table class="pt"><thead><tr><th>Part</th><th class="n">Qty</th><th class="n">Blank (shear first)</th><th>Gets</th></tr></thead><tbody>
+  <tr><td><b>${c.title}</b></td><td class="n">2</td><td class="n g"><b>${fr(c.W)} × ${fr(c.H)}</b></td><td>${fr(M.f)} flange on throat & heel edges (bent in)</td></tr>
+  <tr><td><b>${esc(M.heel.title)}</b></td><td class="n">1</td><td class="n g"><b>${fr(M.heel.W)} × ${fr(M.heel.H)}</b></td><td>${fr(M.pk)} Pittsburgh both long edges, ${M.heelSq ? 'bent' : 'rolled'}</td></tr>
+  <tr><td><b>${esc(M.throat.title)}</b></td><td class="n">1</td><td class="n g"><b>${fr(M.throat.W)} × ${fr(M.throat.H)}</b></td><td>${fr(M.pk)} Pittsburgh both long edges, ${M.R > 0 ? 'rolled' : 'bent'}</td></tr></tbody></table></div></section>`;
+  h += `<section class="sheet"><h2>Cheeks (top & bottom): cut 2</h2><p class="lead">Blank <b class="g">${fr(c.W)} × ${fr(c.H)}</b>. Shown outside face up, ${A} at the bottom. Measure every point from the blank's <b>left edge</b> and <b>bottom edge</b>. Flanges on the throat and heel bend <b>down, away from you</b>.</p>${key}${cheekSVG(M)}
+  <div class="body split"><div><h3>Layout</h3>${cheekTable(M)}</div><div><h3>Checks</h3><ul><li>${A} edge: <b>${fr(M.W1)}</b> between the flange lines.</li><li>${B} edge: <b>${fr(M.W2)}</b> between the flange lines, at <b>${M.ang}°</b> to the ${A} edge.</li><li>Throat flange line length: <b>${fr(M.throatLen)}</b> (must match the throat wrap).</li><li>Heel flange line length: <b>${fr(M.heelLen)}</b> (must match the heel wrap).</li></ul></div></div></section>`;
+  [M.heel, M.throat].forEach(w => { h += `<section class="sheet"><h2>${esc(w.title)}: cut 1</h2><p class="lead">Blank <b class="g">${fr(w.W)} × ${fr(w.H)}</b>. Shown flat, outside face up, ${A} end on the left. Measure along the strip from the ${A} corner line.</p>${key}${wrapSVG(M, w)}<div class="body">${wrapTable(M, w)}</div></section>`; });
+  h += `<section class="sheet"><h2>Forming and assembly</h2><div class="body">${stepsHTML(M)}</div><div class="body"><h3>Basis</h3><ul class="small"><li>Sizes are to the outside corner lines; Pittsburgh beads stand just proud of the corners.</li><li>No bend deduction for metal thickness (light gauge).</li><li>Layout rounded to 1/8"; blanks rounded up to the next 1/8".</li><li>End flanges and collars stop at the corner lines, so the corners are notched. Seal them.</li></ul></div></section>`;
+  return h;
+}
+function render() {
+  const j = readForm();
+  $('rL').style.display = j.throat === 'radius' ? '' : 'none';
+  $('aSize').disabled = j.aEnd === 'raw'; $('bSize').disabled = j.bEnd === 'raw';
+  const m = compute(j);
+  if (m.err) { M = null; $('warn').textContent = m.err; $('figs').innerHTML = ''; $('air').innerHTML = ''; $('sheets').innerHTML = ''; clear3D(); return; }
+  M = m;
+  $('warn').innerHTML = m.warn.map(esc).join('<br>');
+  $('figs').innerHTML = m.pieces.map(p => `<div class="fig1"><b>${fr(p.W)} × ${fr(p.H)}</b><span>${esc(p.title)} blank, cut ${p.qty} (${dec(p.W)} × ${dec(p.H)})</span></div>`).join('');
+  try { $('air').innerHTML = airCard(m); } catch (e) { $('air').innerHTML = ''; }
+  $('sheets').innerHTML = sheetHTML(m);
+  draw3D(m);
+  try { localStorage.setItem('airtech_elbow_draft', JSON.stringify(j)); } catch (e) { }
+}
+let tm = null; $('f').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(render, 180); });
+$('f').addEventListener('change', render); $('f').addEventListener('submit', e => e.preventDefault());
+$('throat').addEventListener('change', () => { const j = readForm(); if (j.throat === 'radius' && !String(j.r).trim()) { const w = parseIn(j.w1); if (w) $('r').value = fr(r8(w / 2)).replace('"', ''); } render(); });
+
+/* ---------- 3D ---------- */
+let T3 = null;
+function init3D() {
+  const vw = $('vw'); let ok = !!window.THREE;
+  if (ok) { try { const c = document.createElement('canvas'); ok = !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { ok = false; } }
+  if (!ok) { $('err').style.display = 'grid'; return; }
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); vw.prepend(r.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b223d);
+  const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 3000); const ctl = new THREE.OrbitControls(cam, r.domElement); ctl.enableDamping = true;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x3a4a5c, .85)); const d1 = new THREE.DirectionalLight(0xffffff, .75); d1.position.set(30, 45, 40); scene.add(d1); const d2 = new THREE.DirectionalLight(0xbfd6ff, .35); d2.position.set(-35, 10, -30); scene.add(d2);
+  const grid = new THREE.GridHelper(300, 150, 0x2f5d8f, 0x1c4370); scene.add(grid);
+  const root = new THREE.Group(); scene.add(root);
+  T3 = { r, scene, cam, ctl, grid, root, goal: null, center: new THREE.Vector3(), size: 20, labels: [], ex: 0, exGoal: 0 };
+  const size = () => { const w = vw.clientWidth, h = vw.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  new ResizeObserver(() => requestAnimationFrame(size)).observe(vw); size();
+  const tmp = new THREE.Vector3();
+  const loop = () => { requestAnimationFrame(loop); if (T3.goal) { cam.position.lerp(T3.goal, .12); if (cam.position.distanceTo(T3.goal) < .05) T3.goal = null; }
+    T3.ex += (T3.exGoal - T3.ex) * .12; root.children.forEach(g => { if (g.userData.n) g.position.copy(g.userData.n).multiplyScalar(T3.ex); });
+    ctl.update(); r.render(scene, cam); const w = vw.clientWidth, h = vw.clientHeight;
+    for (const l of T3.labels) { tmp.copy(l.p).project(cam); l.el.style.left = ((tmp.x + 1) / 2 * w) + 'px'; l.el.style.top = ((1 - tmp.y) / 2 * h) + 'px'; l.el.style.visibility = tmp.z < 1 ? 'visible' : 'hidden'; } };
+  loop();
+  document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+  $('bx').addEventListener('click', () => { const v = $('bx').getAttribute('aria-pressed') !== 'true'; $('bx').setAttribute('aria-pressed', v); T3.exGoal = v ? T3.size * 0.12 : 0; });
+}
+function setView(k) { if (!T3) return; const c = T3.center, s = T3.size * 2.6; const dirs = { iso: [0.9, 0.85, 1.0], top: [0.001, 1, 0.02], a: [0.05, 0.25, -1], b: [-1, 0.25, 0.3] }; const d = new THREE.Vector3(...dirs[k]).normalize().multiplyScalar(s); T3.goal = c.clone().add(d); T3.ctl.target.copy(c); document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === k)); }
+function clear3D() { if (!T3) return; while (T3.root.children.length) { const g = T3.root.children.pop(); g.traverse(o => { o.geometry && o.geometry.dispose(); }); } T3.labels.forEach(l => l.el.remove()); T3.labels = []; }
+function draw3D(M) {
+  if (!T3) return; clear3D();
+  // elbow lies flat: cheek plane = x/z (3D), depth = y. 2D (u,v) -> (u, y, -v)
+  const D = M.D, V3 = (p, y) => new THREE.Vector3(p[0], y, -p[1]);
+  const metal = new THREE.MeshStandardMaterial({ color: 0xd3d9df, metalness: .35, roughness: .42, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const seam = new THREE.MeshStandardMaterial({ color: 0x39ff14, emissive: 0x1a7a0a, roughness: .5, side: THREE.DoubleSide });
+  const colM = new THREE.MeshStandardMaterial({ color: 0xa9d8b8, metalness: .3, roughness: .45, side: THREE.DoubleSide });
+  const flM = new THREE.MeshStandardMaterial({ color: 0xff9a3c, metalness: .35, roughness: .45, side: THREE.DoubleSide });
+  const edge = new THREE.LineBasicMaterial({ color: 0x0b1a2b });
+  const raw = M.cheek.raw;
+  const mkGroup = n => { const g = new THREE.Group(); g.userData.n = n; T3.root.add(g); return g; };
+  // cheeks
+  [0, D].forEach((y, i) => { const g = mkGroup(new THREE.Vector3(0, i ? 1 : -1, 0)); const shp = new THREE.Shape(raw.net.map(p => new THREE.Vector2(p[0], p[1]))); const geo = new THREE.ShapeGeometry(shp, 1); geo.rotateX(-Math.PI / 2); geo.translate(0, y, 0); g.add(new THREE.Mesh(geo, metal)); const pts = raw.net.concat([raw.net[0]]).map(p => V3(p, y)); g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), edge)); });
+  // wraps (heel & throat): extrude the cheek edge lines through the depth
+  const strip = (pts, g, mat) => { const pos = []; for (let i = 0; i < pts.length - 1; i++) { const a0 = V3(pts[i], 0), a1 = V3(pts[i + 1], 0), b0 = V3(pts[i], D), b1 = V3(pts[i + 1], D); [a0, a1, b1, a0, b1, b0].forEach(v => pos.push(v.x, v.y, v.z)); } const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, mat)); };
+  const heelPts = raw.edges.filter(e => e.name === 'heel').flatMap((e, i) => i ? e.pts.slice(1) : e.pts);
+  const throatPts = raw.edges.filter(e => e.name === 'throat').flatMap((e, i) => i ? e.pts.slice(1) : e.pts);
+  const ctr2 = raw.net.reduce((a, q) => [a[0] + q[0] / raw.net.length, a[1] + q[1] / raw.net.length], [0, 0]);
+  const outN = pts => { const m = pts[Math.floor(pts.length / 2)]; const v = sub2(m, ctr2), l = len2(v) || 1; return new THREE.Vector3(v[0] / l, 0, -v[1] / l); };
+  const gh = mkGroup(outN(heelPts)), gt = mkGroup(outN(throatPts));
+  strip(heelPts, gh, metal); strip(throatPts, gt, metal);
+  // neon seam beads on the wraps' edges (pockets)
+  const bead = (pts, g, y, s) => { const pos = []; for (let i = 0; i < pts.length - 1; i++) { const a0 = V3(pts[i], y), a1 = V3(pts[i + 1], y), b0 = V3(pts[i], y + s), b1 = V3(pts[i + 1], y + s); [a0, a1, b1, a0, b1, b0].forEach(v => pos.push(v.x, v.y, v.z)); } const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.add(new THREE.Mesh(geo, seam)); };
+  const bs = Math.min(0.32, M.pk * 0.4); [[heelPts, gh], [throatPts, gt]].forEach(([p, g]) => { bead(p, g, D, bs); bead(p, g, -bs, bs); });
+  // end connections
+  const endQ = (e, a, b, axis) => { if (e.type === 'raw' || !(e.size > 0)) return; const g = T3.root; const c3 = [V3(a, 0), V3(b, 0), V3(b, D), V3(a, D)]; const cen = c3.reduce((s, v) => s.add(v.clone().multiplyScalar(.25)), new THREE.Vector3());
+    for (let i = 0; i < 4; i++) { const p0 = c3[i], p1 = c3[(i + 1) % 4]; let dir; if (e.type === 'collar') dir = axis.clone(); else { const m = p0.clone().add(p1).multiplyScalar(.5); dir = m.sub(cen); dir.sub(axis.clone().multiplyScalar(dir.dot(axis))).normalize(); }
+      const q = [p0, p1, p1.clone().add(dir.clone().multiplyScalar(e.size)), p0.clone().add(dir.clone().multiplyScalar(e.size))]; const geo = new THREE.BufferGeometry(); const pos = []; [q[0], q[1], q[2], q[0], q[2], q[3]].forEach(v => pos.push(v.x, v.y, v.z)); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, e.type === 'flange' ? flM : colM)); } };
+  const inl = raw.edges.find(x => x.name === 'inlet'), outl = raw.edges.find(x => x.name === 'outlet');
+  endQ(M.endA, inl.pts[0], inl.pts[1], new THREE.Vector3(0, 0, 1)); endQ(M.endB, outl.pts[0], outl.pts[1], new THREE.Vector3(-Math.sin(M.T), 0, -Math.cos(M.T)));
+  // labels
+  const vw = $('vw'); const lab = (p, t) => { const el = document.createElement('div'); el.className = 'lbl'; el.textContent = t; vw.appendChild(el); T3.labels.push({ el, p }); };
+  const im = add2(inl.pts[0], inl.pts[1]).map(x => x / 2), om = add2(outl.pts[0], outl.pts[1]).map(x => x / 2);
+  lab(V3(im, D + 0.6), `${M.j.aName || 'Inlet'} ${fr(M.W1)} × ${fr(M.D)}`); lab(V3(om, D + 0.6), `${M.j.bName || 'Outlet'} ${fr(M.W2)} × ${fr(M.D)}`);
+  const b = bbox(raw.net); T3.center.set((b.x0 + b.x1) / 2, D / 2, -(b.y0 + b.y1) / 2); T3.size = Math.max(b.x1 - b.x0, b.y1 - b.y0, D); T3.grid.position.y = -Math.max(.6, T3.size * .03);
+  if (T3.exGoal) T3.exGoal = T3.size * .12;
+  if (!T3.drawn) { T3.drawn = true; setView('iso'); T3.cam.position.copy(T3.goal); T3.goal = null; } else T3.ctl.target.copy(T3.center);
+}
+
+/* ---------- saved jobs ---------- */
+const LS = 'airtech_elbow_jobs';
+const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { return []; } };
+const lsSet = a => { try { localStorage.setItem(LS, JSON.stringify(a)); } catch (e) { } };
+let jobs = lsGet();
+function showJobs() { $('jobs').innerHTML = jobs.length ? jobs.map((jb, i) => `<li><button type="button" data-i="${i}">${esc(jb.job.name || 'Untitled')}</button><button type="button" class="x" data-d="${i}" aria-label="Delete ${esc(jb.job.name || 'job')}">✕</button></li>`).join('') : '<li style="color:var(--mut);font-size:14px;border:0">None yet. Saved jobs appear here.</li>'; }
+$('jobs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.i) { fillForm(Object.assign({}, BLANK, jobs[+b.dataset.i].job)); render(); toast('Loaded ' + (jobs[+b.dataset.i].job.name || 'job')); window.scrollTo({ top: 0 }); }
+  if (b.dataset.d) { if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Delete?'; setTimeout(() => { b.dataset.armed = ''; b.textContent = '✕'; }, 3000); return; } jobs.splice(+b.dataset.d, 1); lsSet(jobs); showJobs(); } });
+$('save').addEventListener('click', () => { const j = readForm(); if (!j.name.trim()) { $('name').focus(); toast('Give the job a name first'); return; } const ex = jobs.find(x => x.job.name === j.name); if (ex) { ex.job = j; ex.t = Date.now(); } else jobs.unshift({ id: 'e' + Date.now().toString(36), job: j, t: Date.now() }); lsSet(jobs); showJobs(); toast('Saved on this device'); });
+$('newj').addEventListener('click', () => { fillForm(BLANK); render(); $('w1').focus(); });
+$('ex').addEventListener('click', () => { fillForm(EXAMPLE); render(); });
+
+/* ---------- copy / print / PDF ---------- */
+function cutText() { if (!M) return ''; const j = M.j; let t = `${j.name || 'Elbow'}\n${fr(M.W1)}${M.W2 !== M.W1 ? ' -> ' + fr(M.W2) : ''} x ${fr(M.D)}, ${M.ang} deg, ${M.R > 0 ? 'throat radius ' + fr(M.R) : 'square throat'}, ${M.heelSq ? 'square heel' : 'radius heel'}\n`;
+  t += `${j.aName || 'Inlet'}: ${endTxt(M.endA)}${M.Ein ? ', ' + fr(M.Ein) + ' straight' : ''}. ${j.bName || 'Outlet'}: ${endTxt(M.endB)}${M.Eout ? ', ' + fr(M.Eout) + ' straight' : ''}.\n\nCUT LIST\n`;
+  M.pieces.forEach(p => { t += `- ${p.title} x${p.qty}: blank ${fr(p.W)} x ${fr(p.H)} (${dec(p.W)} x ${dec(p.H)})\n`; });
+  const c = M.cheek; t += `\nCHEEKS: pivot ${fr(c.pivot[0])} from left, ${fr(c.pivot[1])} up.${M.R > 0 ? ` Throat bend R ${fr(M.R)}, cut R ${fr(M.R - M.f)}.` : ''}${!M.heelSq && M.W1 === M.W2 ? ` Heel bend R ${fr(M.R + M.W1)}, cut R ${fr(M.R + M.W1 + M.f)}.` : ''} ${fr(M.f)} flanges DOWN (in) on throat & heel.\n`;
+  [M.heel, M.throat].forEach(w => { const m = w.marks[0]; t += `${w.title.toUpperCase()}: net ${fr(w.L)} x ${fr(w.D)}, ${fr(M.pk)} Pittsburgh both edges. ${m.type === 'roll' ? `Roll from ${fr(m.s0)} to ${fr(m.s1)}${m.r ? ' to ' + fr(m.r) + ' radius' : ''}, outside face ${m.how === 'in' ? 'in' : 'out'}.` : `Bend ${m.ang} deg ${m.dir} at ${fr(m.s)}.`}\n`; });
+  return t; }
+$('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(cutText()); toast('Cut list copied'); } catch (e) { toast('Copy was blocked by the browser'); } });
+$('pr').addEventListener('click', () => window.print());
+async function svgToPng(svg) { const m = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/); const w = +m[1], h = +m[2]; const k = Math.min(3, 2400 / w, 2400 / h); const W = Math.round(w * k), H = Math.round(h * k);
+  const url = URL.createObjectURL(new Blob([svg.replace('<svg ', `<svg width="${W}" height="${H}" `)], { type: 'image/svg+xml' }));
+  try { const img = new Image(); await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; }); const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H); return { d: c.toDataURL('image/png'), w: W, h: H }; } finally { URL.revokeObjectURL(url); } }
+const strip = s => String(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/[①②]/g, '').replace(/[→]/g, '->').replace(/[×]/g, 'x').replace(/[°]/g, ' deg').replace(/[·]/g, '-');
+$('pdf').addEventListener('click', async () => {
+  if (!M) { toast('Enter the elbow sizes first'); return; } if (!window.jspdf) { toast('PDF maker did not load. Use Print instead.'); return; }
+  toast('Making the PDF…');
+  const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' }); const PW = 792, PH = 612, m = 30, j = M.j, date = new Date().toLocaleDateString();
+  const jl = `${j.name || 'Elbow'} - ${fr(M.W1)}${M.W2 !== M.W1 ? '->' + fr(M.W2) : ''} x ${fr(M.D)} - ${M.ang} deg`;
+  let SN = 0; const tot = 5;
+  const head = (t, sub) => { doc.setTextColor(20, 32, 46); doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(strip(t), m, m + 12); let y = m + 22; if (sub) { doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(75, 90, 107); const L = doc.splitTextToSize(strip(sub), PW - 2 * m); doc.text(L, m, m + 30); y = m + 30 + L.length * 11; doc.setTextColor(20, 32, 46); } return y; };
+  const foot = name => { SN++; doc.setDrawColor(20, 32, 46); doc.setLineWidth(1.2); doc.line(m, PH - m - 11, PW - m, PH - m - 11); doc.setFontSize(8); doc.setFont('helvetica', 'bold'); doc.text(`Sheet ${SN} of ${tot}`, m, PH - m); doc.setFont('helvetica', 'normal'); doc.text(strip(name), m + 60, PH - m); doc.text(strip(jl), PW / 2 + 40, PH - m, { align: 'center' }); doc.text('AIRTECH HVAC - Inches - ' + date, PW - m, PH - m, { align: 'right' }); };
+  const pic = async (svg, x, y, W, H) => { const p = await svgToPng(svg); const k = Math.min(W / p.w, H / p.h); doc.addImage(p.d, 'PNG', x + (W - p.w * k) / 2, y, p.w * k, p.h * k); return p.h * k; };
+  const table = (x, y, w, rows, head2) => { doc.setFontSize(9); if (head2) { doc.setFont('helvetica', 'bold'); doc.setTextColor(75, 90, 107); let cx = x; head2.forEach((h, i) => { doc.text(h, cx + 3, y); cx += w[i]; }); y += 5; doc.setTextColor(20, 32, 46); }
+    const W = w.reduce((a, b) => a + b, 0); doc.setDrawColor(200, 208, 216); doc.setLineWidth(.6); doc.line(x, y, x + W, y);
+    rows.forEach(r => { const cells = r.map((c, i) => doc.splitTextToSize(strip(c), w[i] - 6)); const n = Math.max(...cells.map(c => c.length)); let cx = x; cells.forEach((c, i) => { doc.setFont('helvetica', i === 0 ? 'normal' : 'bold'); doc.text(c, cx + 3, y + 10); cx += w[i]; }); y += n * 10 + 3; doc.line(x, y, x + W, y); }); return y; };
+  // 1 overview
+  let y = head(`${j.name || 'Rectangular elbow'}`, `${fr(M.W1)}${M.W2 !== M.W1 ? ' -> ' + fr(M.W2) : ''} x ${fr(M.D)}, ${M.ang} deg, ${M.R > 0 ? 'throat radius ' + fr(M.R) : 'square throat'}, ${M.heelSq ? 'square heel' : 'radius heel'}. ${j.aName || 'Inlet'}: ${endTxt(M.endA)}. ${j.bName || 'Outlet'}: ${endTxt(M.endB)}. Seams: ${fr(M.pk)} Pittsburgh pockets on the wraps, ${fr(M.f)} flanges on the cheeks.${j.notes ? ' Notes: ' + j.notes : ''}`);
+  if (T3 && T3.drawn) { try { const img = T3.r.domElement.toDataURL('image/png'); const cw = T3.r.domElement.width, ch = T3.r.domElement.height; const k = Math.min(360 / cw, 300 / ch); doc.addImage(img, 'PNG', PW - m - cw * k, y + 6, cw * k, ch * k); } catch (e) { } }
+  table(m, y + 20, [190, 40, 150], M.pieces.map(p => [p.title, String(p.qty), `${fr(p.W)} x ${fr(p.H)}`]), ['Part', 'Qty', 'Blank']);
+  foot('Overview and cut list');
+  // 2 cheek
+  doc.addPage(); y = head('Cheeks (top & bottom): cut 2', `Blank ${fr(M.cheek.W)} x ${fr(M.cheek.H)}. Outside face up. Measure from the left edge and the bottom edge. Flip one cheek over. Throat & heel flanges bend DOWN (in).`);
+  const hh = await pic(cheekSVG(M), m, y + 4, 430, PH - m - 30 - y);
+  { const c = M.cheek; const rows = [['Pivot point', fr(c.pivot[0]), fr(c.pivot[1])]]; const e0 = c.edges[0], eo = c.edges.find(e => e.name === 'outlet'); rows.push(['Inlet, throat end', fr(e0.pts[0][0]), fr(e0.pts[0][1])], ['Inlet, heel end', fr(e0.pts[1][0]), fr(e0.pts[1][1])], ['Outlet, heel end', fr(eo.pts[0][0]), fr(eo.pts[0][1])], ['Outlet, throat end', fr(eo.pts[1][0]), fr(eo.pts[1][1])]); if (c.Cpt) rows.push(['Square heel corner', fr(c.Cpt[0]), fr(c.Cpt[1])]);
+    let yy = table(m + 450, y + 16, [140, 80, 80], rows, ['Point', 'From left', 'Up']);
+    const arcs = []; if (M.R > 0) arcs.push(['Throat bend R', fr(M.R)], ['Throat cut R', fr(M.R - M.f)]); if (!M.heelSq && M.W1 === M.W2) arcs.push(['Heel bend R', fr(M.R + M.W1)], ['Heel cut R', fr(M.R + M.W1 + M.f)]);
+    if (arcs.length) yy = table(m + 450, yy + 22, [140, 160], arcs, ['Arc from pivot', 'Radius']);
+    table(m + 450, yy + 22, [300], [[`Throat flange line ${fr(M.throatLen)}, heel flange line ${fr(M.heelLen)}: must match the wraps.`]]); }
+  foot('Cheek flat pattern');
+  for (const w of [M.heel, M.throat]) { doc.addPage(); y = head(`${w.title}: cut 1`, `Blank ${fr(w.W)} x ${fr(w.H)}. Outside face up, inlet end on the left. Measure along the strip from the inlet corner line.`); const ph = await pic(wrapSVG(M, w), m, y + 4, PW - 2 * m, 260); const tmpDiv = document.createElement('div'); tmpDiv.innerHTML = wrapTable(M, w); const rows = [...tmpDiv.querySelectorAll('tr')].map(tr => [...tr.children].map(td => td.textContent)); table(m, y + ph + 22, [260, 470], rows); foot(w.title); }
+  doc.addPage(); y = head('Forming and assembly'); { const tmpDiv = document.createElement('div'); tmpDiv.innerHTML = stepsHTML(M); let yy = y + 6; doc.setFontSize(9.5); tmpDiv.querySelectorAll('h3,li').forEach(el => { if (el.closest('.pd-w')) return; const isH = el.tagName === 'H3'; doc.setFont('helvetica', isH ? 'bold' : 'normal'); doc.setFontSize(isH ? 11 : 9.2); const L = doc.splitTextToSize((isH ? '' : '- ') + strip(el.textContent), PW / 2 - m - 10); if (yy + L.length * 11 > PH - m - 20) yy = y + 6; doc.text(L, isH || yy < PH ? m : m, yy + (isH ? 8 : 0)); yy += L.length * 11 + (isH ? 8 : 2); }); await pic(pittDetail(M), PW / 2 + 10, y + 10, PW / 2 - m - 10, 200); }
+  foot('Forming and assembly');
+  const fn = (j.name || 'elbow').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '-elbow-shop-drawings.pdf';
+  const blob = doc.output('blob'); const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); toast('PDF downloaded');
+});
+
+/* ---------- start ---------- */
+let start = EXAMPLE; try { const d = JSON.parse(localStorage.getItem('airtech_elbow_draft') || 'null'); if (d && d.w1) start = Object.assign({}, BLANK, d); } catch (e) { }
+fillForm(start); init3D(); render(); showJobs();
+window.__E = () => M;
+
+</script>
+</body></html>
