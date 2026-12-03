@@ -27,6 +27,7 @@
   /* ---------- helpers ---------- */
   function $(s, el) { return (el || root).querySelector(s); }
   function $$(s, el) { return Array.prototype.slice.call((el || root).querySelectorAll(s)); }
+  function IMG(k, f) { return (window.EST_IMG && window.EST_IMG[k]) || f; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function isoToday() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -314,8 +315,8 @@
   function letterHTML(s) {
     var e = equipOf(s); if (!e) return "";
     var act = activeTiers(s), c = chosen(s), free = isFree(s);
-    var h = '<div class="ep">' + (free ? '<img class="ep-stamp" src="../assets/est/stamp-included.png" alt="">' : "") +
-      '<div class="ep-lh"><img src="../assets/airtech-logo-navy.png" alt=""><div class="n"><b>' + esc(CO.name) + "</b><span>" + esc(TAGLINE) + '</span><span class="l">' + esc(CO.license || "") + '</span></div><div class="c">' +
+    var h = '<div class="ep">' + (free ? '<img class="ep-stamp" src="' + IMG("stamp", "../assets/est/stamp-included.png") + '" alt="">' : "") +
+      '<div class="ep-lh"><img src="' + IMG("logo", "../assets/airtech-logo-navy.png") + '" alt=""><div class="n"><b>' + esc(CO.name) + "</b><span>" + esc(TAGLINE) + '</span><span class="l">' + esc(CO.license || "") + '</span></div><div class="c">' +
       [CO.phone, CO.email, CO.website].map(esc).join("<br>") + "</div></div>" +
       '<div class="ep-bar"><span>ESTIMATE</span>' + esc(barTitle(s)) + "</div>" +
       '<div class="ep-meta"><div>' + esc(longDate(letterDate(s))) + "<br><br><b>" + esc(s.f.customer || "Customer name") + "</b><br>" + esc(s.f.address || "Service address") + (s.f.email ? "<br>" + esc(s.f.email) : "") +
@@ -326,7 +327,7 @@
       var mark = isC ? "check" : (other && !free ? "x" : "");
       h += '<div class="ep-card ep-' + t.id + '">' + (t.badge ? '<span class="ep-pop">' + t.badge + "</span>" : "") +
         (mark ? '<div class="ep-wmk ' + mark + '"></div>' : "") +
-        '<img class="ep-wm" src="../assets/est/wm-' + t.id + '.png" alt="' + esc(t.name) + '"><div class="ep-meter">' + [0, 1, 2].map(function (i) { return '<span style="background:' + (i < t.level ? col.bar[Math.min(i, col.bar.length - 1)] : "#E3E8EF") + '"></span>'; }).join("") +
+        '<img class="ep-wm" src="' + IMG(t.id, "../assets/est/wm-" + t.id + ".png") + '" alt="' + esc(t.name) + '"><div class="ep-meter">' + [0, 1, 2].map(function (i) { return '<span style="background:' + (i < t.level ? col.bar[Math.min(i, col.bar.length - 1)] : "#E3E8EF") + '"></span>'; }).join("") +
         '</div><div class="ep-lvl" style="color:' + (t.id === "advanced" ? col.text : "#5A6878") + '">PROTECTION LEVEL ' + t.level + ' OF 3</div><div class="ep-sub">' + esc(s.tiers[t.id].title) + "</div><ul>" + bulletsOf(s, t.id).map(bulletHTML).join("") + '</ul><div class="ep-p">';
       if (free && isC) h += '<span class="ep-incl">INCLUDED</span><div class="ep-gu">Value <s>' + money(p) + "</s> · Included with your package</div>";
       else if (free && !isC) h += '<span class="ep-nsel">NOT SELECTED</span>';
@@ -441,15 +442,59 @@
         var c = document.createElement("canvas"); c.width = i.width; c.height = i.height; var x = c.getContext("2d");
         if (asJpeg) { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); }
         x.drawImage(i, 0, 0);
-        imgCache[src] = { d: c.toDataURL(asJpeg ? "image/jpeg" : "image/png", 0.9), w: i.width, h: i.height }; res(imgCache[src]);
+        try { imgCache[src] = { d: c.toDataURL(asJpeg ? "image/jpeg" : "image/png", 0.9), w: i.width, h: i.height }; res(imgCache[src]); } catch (err) { res(null); }
       };
       i.onerror = function () { res(null); }; i.src = src;
     });
   }
+  /* PDF = a picture of the on-screen preview page, so it looks exactly like the screen. */
+  function waitImgs(el) {
+    return Promise.all(Array.prototype.map.call(el.querySelectorAll("img"), function (im) {
+      return im.complete ? null : new Promise(function (r) { im.onload = im.onerror = r; });
+    }));
+  }
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, ms); })]);
+  }
   function buildPDF() {
     if (!window.jspdf) return Promise.reject(new Error("no pdf"));
+    if (!window.html2canvas) return buildVectorPDF();
+    var host = document.createElement("div");
+    host.setAttribute("aria-hidden", "true");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;width:816px;background:#fff;pointer-events:none";
+    host.innerHTML = letterHTML(state);
+    document.body.appendChild(host);
+    var page = host.firstChild; page.style.boxShadow = "none";
+    var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    return Promise.all([fonts, waitImgs(host)]).then(function () {
+      return window.html2canvas(page, { scale: 2, backgroundColor: "#ffffff", logging: false, useCORS: true, width: 816, windowWidth: 816, scrollX: 0, scrollY: 0 });
+    }).then(function (cv) {
+      host.remove();
+      var doc = new window.jspdf.jsPDF({ unit: "pt", format: "letter", compress: true });
+      doc.setProperties({ title: "Estimate " + estNo(state), author: CO.name, subject: barTitle(state) });
+      var PW = 612, PH = 792, pagePx = Math.round(cv.width * PH / PW);
+      if (cv.height <= pagePx * 1.12) {
+        // one page: fit the whole letter on it
+        var h = PW * cv.height / cv.width, w = PW;
+        if (h > PH) { w = PW * PH / h; h = PH; }
+        doc.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", (PW - w) / 2, 0, w, h, undefined, "FAST");
+      } else {
+        // long estimate: cut into letter-size pages
+        for (var y0 = 0, n = 0; y0 < cv.height; y0 += pagePx, n++) {
+          var sh = Math.min(pagePx, cv.height - y0), sl = document.createElement("canvas");
+          sl.width = cv.width; sl.height = sh;
+          var g = sl.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, sl.width, sh); g.drawImage(cv, 0, y0, cv.width, sh, 0, 0, cv.width, sh);
+          if (n) doc.addPage();
+          doc.addImage(sl.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, PW, PW * sh / cv.width, undefined, "FAST");
+        }
+      }
+      return doc;
+    }, function () { host.remove(); return buildVectorPDF(); });
+  }
+  function buildVectorPDF() {
+    if (!window.jspdf) return Promise.reject(new Error("no pdf"));
     var s = state, e = equipOf(s);
-    return Promise.all([loadImg("../assets/airtech-logo-navy.png", true), loadImg("../assets/est/wm-standard.png"), loadImg("../assets/est/wm-plus.png"), loadImg("../assets/est/wm-advanced.png"), loadImg("../assets/est/stamp-included.png")]).then(function (im) {
+    return Promise.all([loadImg(IMG("logo", "../assets/airtech-logo-navy.png"), true), loadImg(IMG("standard", "../assets/est/wm-standard.png")), loadImg(IMG("plus", "../assets/est/wm-plus.png")), loadImg(IMG("advanced", "../assets/est/wm-advanced.png")), loadImg(IMG("stamp", "../assets/est/stamp-included.png"))]).then(function (im) {
       var logo = im[0], wm = { standard: im[1], plus: im[2], advanced: im[3] }, stamp = im[4];
       var doc = new window.jspdf.jsPDF({ unit: "pt", format: "letter" });
       var PW = 612, PH = 792, M = 40, W = PW - 2 * M, y = 0, BOT = PH - 30, NAVY = [11, 42, 74], INK = [30, 41, 55], GRAY = [90, 104, 120];
@@ -626,6 +671,26 @@
     L.push("", "Prepared by: Service Technician. " + signedAt(s));
     return L.join("\n");
   }
+  function mailSubject() { var e = equipOf(state); return CO.name + " Estimate " + estNo(state) + (e ? " - " + e.name : "") + (state.f.address ? " - " + state.f.address : ""); }
+  function coverNote(s) {
+    var e = equipOf(s), L = [];
+    L.push("Dear " + (s.f.customer || "Customer") + ",", "");
+    L.push("Thank you for choosing " + CO.name + ". Attached is your estimate " + estNo(s) + (e ? " for your " + e.name.toLowerCase() : "") + (s.f.address ? " at " + s.f.address : "") + ".", "");
+    L.push("It shows each option side by side, what is included, and the date each price is good until.", "");
+    L.push("When you are ready, reply to this email with the option you choose, or call us at " + CO.phone + " to schedule.", "");
+    L.push("Thank you,", CO.name, [CO.phone, CO.email, CO.website].join(" | "));
+    return L.join("\n");
+  }
+  function sharePDF(file, title, text, how) {
+    var data = { files: [file], title: title, text: text };
+    function done() { logSent(how); say("Sent. Saved in Estimate history.", true); }
+    function fail(err) { if (err && err.name !== "AbortError") say("Couldn’t open the share menu. Try Download PDF."); }
+    return navigator.share(data).then(done, function (err) {
+      // Safari needs a fresh tap when making the PDF took a moment
+      if (err && err.name === "NotAllowedError") return ask("Your PDF is ready", "Tap Send to choose Mail, Messages or another app.", "Send").then(function (y) { if (y) return navigator.share(data).then(done, fail); });
+      fail(err);
+    });
+  }
   function fileName() { var e = equipOf(state); return "AIRTECH Estimate " + estNo(state) + " - " + (e ? e.name : "Equipment") + " - " + (state.f.customer || "Customer").replace(/[^\w \-]/g, "") + ".pdf"; }
   function logSent(how) {
     if (!state.estNo) state.estNo = estNo(state);
@@ -645,17 +710,23 @@
       .then(function (y) { if (!y) return; write(HIST, read(HIST, []).filter(function (n) { return n.id !== state.id; })); state = blank(); write(DRAFT, state); render(); window.scrollTo(0, 0); });
     if (!missing(a === "mail")) return;
     if (a === "copy") return copyText(plainText(state)).then(function () { say("Estimate copied.", true); logSent("Copied"); }, function () { say("Couldn’t copy. Use Download PDF."); });
-    if (a === "mail") {
-      location.href = "mailto:" + encodeURIComponent(state.f.email.trim()) + "?subject=" + encodeURIComponent(CO.name + " — Estimate " + estNo(state) + " — " + (state.f.address || "")) + "&body=" + encodeURIComponent(plainText(state));
-      logSent("Emailed"); return say("Your email app should open with the estimate ready.", true);
-    }
+    var to = (state.f.email || "").trim();
+    if (a === "mail") copyText(to).catch(function () {}); // so the customer's email can be pasted into the To field
     say("Making the PDF…", true);
-    buildPDF().then(function (doc) {
+    withTimeout(buildPDF(), 25000).then(function (doc) {
       var name = fileName(), blob = doc.output("blob"), file = null; try { file = new File([blob], name, { type: "application/pdf" }); } catch (e) {}
-      if (a === "share" && file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: "Estimate " + estNo(state), text: "Your estimate from " + CO.name + "." }).then(function () { logSent("PDF sent"); say("Sent. Saved in Estimate history.", true); }, function (err) { if (err && err.name !== "AbortError") say("Couldn’t open the share menu. Try Download PDF."); });
-      } else { doc.save(name); logSent("PDF downloaded"); say(a === "share" ? "This device can’t attach files directly, so the PDF was downloaded." : "PDF downloaded.", true); }
-    }, function () { say("The PDF maker didn’t load. Reload the page."); });
+      var canShare = file && navigator.canShare && navigator.canShare({ files: [file] });
+      if (a === "share" && canShare) return sharePDF(file, "Estimate " + estNo(state), "Your estimate from " + CO.name + ".", "PDF sent");
+      if (a === "mail" && canShare) { say("Pick Mail. The PDF is attached; " + to + " is copied, paste it in To.", true); return sharePDF(file, mailSubject(), coverNote(state), "Emailed (PDF attached)"); }
+      doc.save(name);
+      if (a === "mail") {
+        logSent("Emailed (PDF downloaded)");
+        say("PDF saved to Downloads. Drag it into the email that just opened.", true);
+        setTimeout(function () { location.href = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(mailSubject()) + "&body=" + encodeURIComponent(coverNote(state)); }, 600);
+        return;
+      }
+      logSent("PDF downloaded"); say(a === "share" ? "This device can’t attach files directly, so the PDF was downloaded." : "PDF downloaded.", true);
+    }, function () { say("Couldn’t make the PDF. Reload the page and try again."); });
   }
 
   /* ---------- events ---------- */

@@ -18,7 +18,7 @@ window.EST_RULES = {
 
 window.EST_TIERS = [
   { id: "standard", name: "Standard", level: 1 },
-  { id: "plus",     name: "PLUS",     level: 2, badge: "POPULAR" },
+  { id: "plus",     name: "PLUS",     level: 2 },
   { id: "advanced", name: "Advanced", level: 3 }
 ];
 
