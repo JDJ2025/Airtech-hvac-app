@@ -15,7 +15,7 @@ const SETTINGS = {
   swayDegrees: 35,       // how far it turns in "sway" mode
   depth: 26,             // thickness of the 3D logo
   faceColor: 0xffffff,   // front of the A
-  sideColor: 0xc9dcef,   // edges/thickness (soft light blue)
+  sideColor: 0x2a78c8,   // edges, bevels and thickness (crisp AIRTECH blue)
   letterColor: 0x0b2a4a, // HVAC letters (navy)
   // Air colors by height: warm air rises (red), cool air sinks (blue),
   // and they mix around the middle of the logo.
@@ -79,8 +79,8 @@ export function startLogo3D({ mount, fallback, air }) {
     clearcoat: 1, clearcoatRoughness: 0.12,
   });
   const sideMat = new THREE.MeshPhysicalMaterial({
-    color: SETTINGS.sideColor, roughness: 0.35, metalness: 0.25,
-    clearcoat: 0.8, clearcoatRoughness: 0.2,
+    color: SETTINGS.sideColor, roughness: 0.3, metalness: 0.15,
+    clearcoat: 1, clearcoatRoughness: 0.15,
   });
   const letterMat = new THREE.MeshPhysicalMaterial({
     color: SETTINGS.letterColor, roughness: 0.3, metalness: 0.2,
@@ -167,8 +167,9 @@ export function createAirflow(canvas) {
   const ps = [];
 
   function reset(p, anywhere) {
-    p.x = anywhere ? Math.random() * W : -20 - Math.random() * W * 0.3;
-    p.y = Math.random() * H;
+    // air enters from the top of the screen and blows downward
+    p.x = Math.random() * W;
+    p.y = anywhere ? Math.random() * H : -20 - Math.random() * H * 0.3;
     p.life = 0;
     p.max = 200 + Math.random() * 400;
     p.speed = 0.6 + Math.random() * 1.1;
@@ -190,37 +191,30 @@ export function createAirflow(canvas) {
     for (let i = 0; i < count; i++) { const p = {}; reset(p, true); ps.push(p); }
   }
 
-  // Air flowing past a round object (smooth curves around the logo)
+  // Air blowing DOWN past a round object (smooth curves around the logo)
   function velocity(x, y, t) {
     const dx = x - cx, dy = (y - cy) * 1.15;
     const r2 = Math.max(dx * dx + dy * dy, 1), R2 = R * R;
     const rr = Math.max(r2, R2);
     const r4 = rr * rr;
-    let u = 1 - (R2 * (dx * dx - dy * dy)) / r4;
-    let v = -(2 * R2 * dx * dy) / r4;
+    let v = 1 - (R2 * (dy * dy - dx * dx)) / r4;   // downward flow
+    let u = -(2 * R2 * dx * dy) / r4;               // sideways split around the A
     // soft swirling turbulence
-    v += Math.sin(x * 0.008 + t * 0.7) * 0.25 + Math.cos(y * 0.01 - t * 0.5) * 0.15;
+    u += Math.sin(y * 0.008 + t * 0.7) * 0.25 + Math.cos(x * 0.01 - t * 0.5) * 0.15;
     // how visible the air is here: fades out close to the logo (no hard ring)
     const near = Math.min(Math.max((r2 / R2 - 0.9) / 0.9, 0), 1);
     return [u, v, near * near * (3 - 2 * near), r2 < R2 * 0.75];
   }
 
-  // Color from height: top = red, bottom = blue, middle = a mix of light red & light blue
+  // Color from height, the same for every particle as it falls:
+  // top = red / light red, middle = light red turning light blue, bottom = light blue / darker blue.
   function lerp(a, b, k) { return [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * k)); }
   function smooth(e0, e1, x) { const k = Math.min(Math.max((x - e0) / (e1 - e0), 0), 1); return k * k * (3 - 2 * k); }
   function airColor(p) {
-    const y = p.y / H;                       // 0 = top, 1 = bottom
-    const warmChance = 1 - smooth(0.28, 0.72, y);
-    const warm = p.mix < warmChance;
-    let c;
-    if (warm) {
-      const deep = 1 - smooth(0.05, 0.45, y); // deeper red higher up
-      c = lerp(SETTINGS.warmLight, SETTINGS.warmDeep, Math.min(1, deep * (0.6 + p.shade * 0.6)));
-    } else {
-      const deep = smooth(0.55, 0.95, y);     // deeper blue lower down
-      c = lerp(SETTINGS.coolLight, SETTINGS.coolDeep, Math.min(1, deep * (0.6 + p.shade * 0.6)));
-    }
-    return c.join(", ");
+    const y = Math.min(Math.max(p.y / H, 0), 1);            // 0 = top, 1 = bottom
+    const warm = lerp(SETTINGS.warmLight, SETTINGS.warmDeep, p.shade * (1 - smooth(0.05, 0.4, y)) * 0.9 + 0.1 * p.shade);
+    const cool = lerp(SETTINGS.coolLight, SETTINGS.coolDeep, smooth(0.55, 0.95, y) * (0.55 + p.shade * 0.45));
+    return lerp(warm, cool, smooth(0.32, 0.62, y)).join(", ");   // red turns to blue on the way down
   }
 
   let t = 0;
@@ -241,10 +235,10 @@ export function createAirflow(canvas) {
       p.y += v * p.speed * 1.6;
       p.life++;
       const fade = Math.sin(Math.min(p.life / p.max, 1) * Math.PI);
-      ctx.strokeStyle = `rgba(${airColor(p)}, ${0.42 * fade * vis})`;
+      ctx.strokeStyle = `rgba(${airColor(p)}, ${0.5 * fade * vis})`;
       ctx.lineWidth = p.size;
       ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
-      if (p.x > W + 20 || p.y < -20 || p.y > H + 20 || p.life > p.max) reset(p, false);
+      if (p.y > H + 20 || p.x < -20 || p.x > W + 20 || p.life > p.max) reset(p, false);
     }
   }
 

@@ -124,6 +124,11 @@
     }
 
     enter.addEventListener("click", open);
+    // Any other sign-in link on the page (for example the top bar) opens the same window
+    var extra = document.querySelectorAll("[data-login]");
+    for (var k = 0; k < extra.length; k++) {
+      extra[k].addEventListener("click", function (ev) { ev.preventDefault(); open(); });
+    }
     modal.addEventListener("click", function (ev) {
       if (ev.target === modal || ev.target.hasAttribute("data-close")) close();
     });

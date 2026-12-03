@@ -908,3 +908,43 @@ html.scan-open, html.scan-open body { overflow: hidden; }
 .scan-help-note { margin: 18px 0; font-size: 0.85rem; color: rgba(255, 255, 255, 0.65); line-height: 1.5; }
 .scan-help-close { width: 100%; padding: 14px; border-radius: 12px; border: 0; background: var(--light-blue); color: var(--navy); font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; }
 @media print { .scan-btn, .scan-overlay { display: none !important; } .scan-wrap { display: block; } }
+
+
+/* =========================================================
+   Welcome page: full photo hero (Dec 2026 redesign)
+   ========================================================= */
+.landing { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; color: #fff;
+  background: linear-gradient(100deg, rgba(7,29,52,.94) 0%, rgba(11,42,74,.86) 45%, rgba(11,42,74,.55) 100%), url("../assets/images/landing-bg.jpg") 18% center / cover no-repeat; background-color: var(--navy); }
+.landing-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 48px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.landing-brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+.landing-brand img { width: 40px; height: 40px; border-radius: 8px; }
+.landing-brand span { font-family: "Inter Display Black", "Inter", sans-serif; font-size: 20px; letter-spacing: .04em; }
+.landing-signin { color: #fff; font: 600 15px "Inter", sans-serif; text-decoration: none; border: 1.5px solid rgba(255,255,255,.45); border-radius: 8px; padding: 9px 18px; transition: background .2s, border-color .2s; }
+.landing-signin:hover { background: rgba(255,255,255,.1); border-color: #fff; }
+.landing-main { flex: 1; display: flex; align-items: center; padding: 40px 48px; }
+.landing-box { max-width: 640px; animation: landingIn .7s ease both; }
+.landing-eyebrow { font: 600 12px "Inter", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #8fb6de; margin: 0; }
+.landing-title { font: 800 clamp(38px, 6vw, 60px)/1.04 "Inter", sans-serif; letter-spacing: -.02em; margin: 16px 0 18px; }
+.landing-title em { font-style: normal; color: #7fb2ea; display: block; }
+.landing-lead { color: #d4e1ef; font-size: 18px; line-height: 1.6; margin: 0 0 32px; max-width: 540px; }
+.landing-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.landing-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 30px; border-radius: 8px; font: 600 16px "Inter", sans-serif; text-decoration: none; cursor: pointer; transition: transform .15s, background .2s; }
+.landing-btn-primary { background: #fff; color: var(--navy); border: 0; }
+.landing-btn-primary:hover { background: #e3eef9; }
+.landing-btn-primary:active { transform: scale(.98); }
+.landing-btn-outline { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.5); }
+.landing-btn-outline:hover { background: rgba(255,255,255,.08); }
+.landing-btn:focus-visible, .landing-signin:focus-visible { outline: 3px solid #7fb2ea; outline-offset: 3px; }
+.landing-foot { padding: 18px 48px; border-top: 1px solid rgba(255,255,255,.12); font-size: 12px; line-height: 1.6; color: #8ea6c2; }
+.landing-foot p { margin: 0; }
+.landing-foot .footer-copy { color: rgba(255,255,255,.75); font-weight: 600; }
+.landing-foot .footer-credit { color: rgba(127,179,224,.9); }
+@keyframes landingIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .landing-box { animation: none; } }
+@media (max-width: 700px) {
+  .landing-nav { padding: 16px 20px; } .landing-brand span { font-size: 18px; }
+  .landing-main { padding: 32px 20px; } .landing-lead { font-size: 16.5px; }
+  .landing-foot { padding: 16px 20px; }
+  .landing { background: linear-gradient(180deg, rgba(7,29,52,.9) 0%, rgba(11,42,74,.85) 100%), url("../assets/images/landing-bg.jpg") 18% center / cover no-repeat; }
+}
+.landing-body { background: var(--navy); margin: 0; }

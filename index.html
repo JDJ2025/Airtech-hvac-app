@@ -5,38 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Keep this private portal out of Google and other search engines -->
   <meta name="robots" content="noindex, nofollow, noarchive">
-  <title>AIRTECH HVAC</title>
+  <title>AIRTECH HVAC | Portal</title>
   <meta name="description" content="AIRTECH HVAC technician portal.">
   <meta name="theme-color" content="#0B2A4A">
-  <link rel="icon" href="assets/logo.svg?v=44" type="image/svg+xml">
+  <link rel="icon" href="assets/logo.svg?v=50" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=44">
+  <link rel="stylesheet" href="css/styles.css?v=51">
 </head>
-<body class="welcome">
+<body class="landing-body">
+  <div class="landing">
+    <header class="landing-nav">
+      <a class="landing-brand" href="index.html" aria-label="AIRTECH HVAC home"><img src="assets/logo.svg?v=50" alt=""><span>AIRTECH HVAC</span></a>
+      <a class="landing-signin" href="#login" data-login>Sign in</a>
+    </header>
 
-  <!-- Air streams flowing across the whole screen -->
-  <canvas id="airflow" class="airflow" aria-hidden="true"></canvas>
+    <main class="landing-main">
+      <div class="landing-box">
+        <p class="landing-eyebrow">AIRTECH HVAC portal</p>
+        <h1 class="landing-title">Smart Systems.<em>Superior Service.</em></h1>
+        <p class="landing-lead">Installation checklists, backflow test reports and ductwork fabrication layouts for authorized AIRTECH technicians.</p>
+        <div class="landing-actions">
+          <button type="button" id="enter-btn" class="landing-btn landing-btn-primary" data-next="checklists.html">Sign in <span aria-hidden="true">&rarr;</span></button>
+          <a class="landing-btn landing-btn-outline" href="tel:+14402520018">440.252.0018</a>
+        </div>
+      </div>
+    </main>
 
-  <main class="welcome-main">
-    <h1 class="visually-hidden">AIRTECH HVAC</h1>
-
-    <!-- 3D logo. The flat logo shows first and stays if 3D isn't supported. -->
-    <div class="logo-stage">
-      <img class="welcome-logo" src="assets/airtech-logo-white.svg" alt="AIRTECH HVAC logo">
-      <div id="logo3d" class="logo3d" aria-hidden="true"></div>
-    </div>
-
-    <button type="button" id="enter-btn" class="enter-btn" data-next="checklists.html">Enter</button>
-  </main>
+    <footer class="landing-foot">
+      <p class="footer-copy">&copy; <span id="year"></span> AIRTECH HVAC. All rights reserved.</p>
+      <p class="footer-warning">Unauthorized use, reproduction, or distribution of any content, logos, or materials on this site is strictly prohibited.</p>
+      <p class="footer-credit">Designed by: The Berdy Real Estate Group LLC &middot; Elyria, Ohio &middot; 2026</p>
+    </footer>
+  </div>
 
   <!-- Password window -->
   <div id="login-modal" class="login-modal" hidden>
     <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="login-title">
       <button type="button" class="login-close" data-close aria-label="Close">&times;</button>
       <img class="login-logo" src="assets/airtech-logo-white.svg" alt="">
-      <h2 id="login-title" class="login-title">Dealer Login</h2>
+      <h2 id="login-title" class="login-title">Login</h2>
       <form id="login-form" class="login-form" autocomplete="off" novalidate>
         <label for="login-password" class="login-label">Password</label>
         <div class="login-field">
@@ -49,14 +58,7 @@
     </div>
   </div>
 
-  <footer class="welcome-footer">
-    <p class="footer-copy">&copy; <span id="year"></span> AIRTECH HVAC. All rights reserved.</p>
-    <p class="footer-warning">Unauthorized use, reproduction, or distribution of any content, logos, or materials on this site is strictly prohibited.</p>
-    <p class="footer-credit">Designed by: The Berdy Real Estate Group LLC &middot; Elyria, Ohio &middot; 2026</p>
-  </footer>
-
-  <script src="js/app.js?v=44"></script>
-  <script src="js/auth.js?v=44"></script>
-  <script src="js/logo3d.bundle.js?v=44" defer></script>
+  <script src="js/app.js?v=50"></script>
+  <script src="js/auth.js?v=50"></script>
 </body>
 </html>
