@@ -16,8 +16,11 @@
   var C = window.CHECKLIST;
   // Company contact details shown on every PDF heading (edit here)
   window.COMPANY = window.COMPANY || {
-    website: "4402520018.com",
-    email: "info@airtechohio.com"
+    phone: "440.252.0018",
+    email: "info@airtechohio.com",
+    website: "airtechohio.com",
+    tagline: "Heating \u2022 Cooling \u2022 Indoor Air Quality \u2022 Backflow Testing & Reporting",
+    license: "State License 29904  \u2022  Ohio Backflow Cert. A13874  \u2022  NATE ID: 7085641"
   };
   var root = document.getElementById("checklist-root");
   if (!C || !root) return;
@@ -120,9 +123,10 @@
 
   // Print-only header (shows on the PDF)
   var CO = window.COMPANY || {};
-  html += '<div class="print-head"><img class="print-head-logo" src="../assets/airtech-logo-navy.svg" alt="AIRTECH HVAC logo"><div class="print-head-main"><strong>AIRTECH HVAC</strong><span>' +
-    esc(C.title) + " — " + esc(C.subtitle.split("•")[0]) + '</span></div><div class="print-head-contact">' +
-    (CO.website ? '<span><em>Visit us online:</em> ' + esc(CO.website) + "</span>" : "") + (CO.email ? "<span>" + esc(CO.email) + "</span>" : "") + "</div></div>";
+  html += '<div class="print-head"><img class="print-head-logo" src="../assets/airtech-logo-navy.svg" alt="AIRTECH HVAC logo"><div class="print-head-main"><strong>AIRTECH HVAC</strong>' +
+    (CO.tagline ? '<span class="ph-tag">' + esc(CO.tagline) + "</span>" : "") + (CO.license ? '<span class="ph-lic">' + esc(CO.license) + "</span>" : "") +
+    '</div><div class="print-head-contact">' + [CO.phone, CO.email, CO.website].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div></div>" +
+    '<div class="print-title">' + esc(C.title.toUpperCase()) + (C.subtitle ? "<span>" + esc(C.subtitle.split("\u2022")[0].trim()) + "</span>" : "") + "</div>";
 
   // Sticky progress bar
   html += '<div class="cl-progress" role="status" aria-live="polite">' +
@@ -395,7 +399,9 @@
     var L = [], mark = { ok: "[✓ Done]", issue: "[⚠ Issue]", na: "[N/A]" };
     L.push("AIRTECH HVAC — " + C.title, C.subtitle);
     var co = window.COMPANY || {};
-    if (co.website || co.email) L.push([co.website ? "Visit us online: " + co.website : "", co.email].filter(Boolean).join(" • "));
+    if (co.tagline) L.push(co.tagline);
+    if (co.license) L.push(co.license);
+    L.push([co.phone, co.email, co.website].filter(Boolean).join(" • "));
     L.push("");
     C.header.forEach(function (f) { L.push(f.label + ": " + (state.fields[f.id] || "")); });
     L.push("");
