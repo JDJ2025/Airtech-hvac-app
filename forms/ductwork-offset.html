@@ -1440,8 +1440,8 @@ $('ex').addEventListener('click',()=>{fillForm(EXAMPLE);render()});
 // ---------- downloads / copy ----------
 function cutText(){if(!M)return '';const j=M.j;let t=`${j.name||'Offset'}\n${fitTxt(M)}\n`;
  for(const pc of M.pieces){t+=`\n${pc.title} x${pc.qty}: blank ${fr(pc.p.W)} x ${fr(pc.p.H)}\n`;for(const b of bendsOf(M,pc.p))t+=`  - ${b.edge.replace(/&amp;/g,'&')}: ${b.op} ${b.bend}\n`}return t}
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(cutText());toast('Cut list copied')}catch(e){toast('Copy was blocked by the browser')}});
-let downloads=null;$('pr').addEventListener('click',()=>window.print());
+$('copy').addEventListener('click',async()=>{if(!M){toast('Enter the job sizes first');return}try{await navigator.clipboard.writeText(cutText());toast('Cut list copied')}catch(e){toast('Copy was blocked by the browser')}});
+let downloads=null;$('pr').addEventListener('click',()=>{if(!M){toast('Enter the job sizes first');return}window.print()});
 $('dl').addEventListener('click',async()=>{if(!M){toast('Enter the job sizes first');return}
  const css=[...document.querySelectorAll('style')][0].textContent;
  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(M.j.name||'Offset')} – shop drawings</title><style>${css}
@@ -1647,7 +1647,7 @@ const instMsg=t=>{$('instH').textContent=t;$('instH').style.display=''};
 if(window.claude&&claude.use){claude.use('desktop').then(async d=>{
  if(!d){instMsg('Mac app: not offered in this view. In the Claude desktop app, open this artifact full-page and use its menu: Install as app. If there is no such item, desktop apps may be turned off for your account or organization.');return}
  if(d.app&&d.app.dock){d.app.dock.setIcon(APP_ICON).catch(()=>{});
-  if(d.window&&d.window.print){$('pr').style.display='';$('pr').onclick=()=>d.window.print().catch(()=>toast('Click inside the window first, then Print'))}
+  if(d.window&&d.window.print){$('pr').style.display='';$('pr').onclick=()=>{if(!M)return;d.window.print().catch(()=>toast('Click inside the window first, then Print'))}}
   instMsg('Running as the Ductwork Design Tool Mac app.');return}
  if(d.install){let st='unavailable';try{st=await d.install.state()}catch(e){}
   if(st==='available'){const b=$('instB');b.style.display='';b.onclick=()=>d.install.request().then(r=>{if(r==='installed')toast('Installing. Look for Ductwork Design Tool in your Dock or Applications.');else if(r==='cancelled')toast('Install cancelled')}).catch(()=>toast('Install is not available here'))}
@@ -1672,4 +1672,5 @@ window.__M=()=>M;
 </script>
 <footer class="sitefoot">&copy; <span id="year"></span> AIRTECH HVAC. All rights reserved.</footer>
 <script>document.getElementById("year").textContent=new Date().getFullYear()</script>
+<script src="../js/update-check.js?v=62"></script>
 </body></html>

@@ -190,6 +190,7 @@ table.fin td{padding:8px 6px}.ckb{display:inline-block;width:15px;height:15px;bo
 .sign{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px}.sign div{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#4b5a6b}.blank.w{min-width:200px}
 details.pk-help{margin:4px 0 2px;font-size:13.5px}details.pk-help summary{cursor:pointer;color:#1f5fa8;font-weight:600}details.pk-help ol{margin:6px 0 2px;padding-left:20px}details.pk-help li{margin:3px 0}
 @media print{header,.form,.viewer,.warn,.figs,#air,.toast,.sitefoot{display:none!important}.app{display:block;padding:0}.sheet{break-inside:avoid;border:0}#sheets{gap:0}.sheet{break-after:page}}
+@media print{@page{size:11in 8.5in;margin:.35in}#sheets{zoom:.8}.sheet{break-inside:auto!important;padding:0!important}.split:has(.scroll){grid-template-columns:1fr!important}.scroll{overflow:visible!important}.gstep,.rfc,.key,.tbox,.nwrap,.pd-w,.sign,svg,tr,li,dt,dd{break-inside:avoid}h2,h3,.gh{break-after:avoid}}
 </style>
 </head><body>
 <header><div class="hb"><a class="hback" href="ductwork-design.html">&larr; All fittings</a>
@@ -981,8 +982,8 @@ function cutText() { if (!M) return ''; const j = M.j, c = M.cheek; let t = `${j
   t += ` ${fr(M.f)} flanges on throat & heel: cheek 1 DOWN, cheek 2 UP (both into the duct).\n`;
   [M.heel, M.throat].forEach(w => { const m = w.marks[0]; t += `${w.title.toUpperCase()}: blank ${fr(w.W)} x ${fr(w.H)}, ${fr(M.pk)} Pittsburgh both edges. Marks from the left edge: ${wrapMarks(M, w).map(q => `${strip(q.t)} ${fr(q.x)}`).join(', ')}. ${m.type === 'roll' ? `Roll to ${fr(m.r)} radius, outside face ${m.how === 'in' ? 'in' : 'out'}.` : `Bend ${m.ang} deg ${m.dir}.${w.notches.length ? (w.notches[0].kind === 'V' ? ` V-notch both pockets at the bend, ${fr(2 * w.notches[0].hw)} wide.` : ' Snip both pockets at the bend.') : ''}`}\n`; });
   return t; }
-$('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(cutText()); toast('Cut list copied'); } catch (e) { toast('Copy was blocked by the browser'); } });
-$('pr').addEventListener('click', () => window.print());
+$('copy').addEventListener('click', async () => { if (!M) { toast('Enter the elbow sizes first'); return; } try { await navigator.clipboard.writeText(cutText()); toast('Cut list copied'); } catch (e) { toast('Copy was blocked by the browser'); } });
+$('pr').addEventListener('click', () => { if (!M) { toast('Enter the elbow sizes first'); return; } window.print(); });
 async function svgToPng(svg) { const m = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/); const w = +m[1], h = +m[2]; const k = Math.min(3, 1800 / w, 1800 / h); const W = Math.round(w * k), H = Math.round(h * k);
   const url = URL.createObjectURL(new Blob([svg.replace('<svg ', `<svg width="${W}" height="${H}" `)], { type: 'image/svg+xml' }));
   try { const img = new Image(); await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; }); const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H); return { d: c.toDataURL('image/png'), w: W, h: H }; } finally { URL.revokeObjectURL(url); } }
@@ -1083,4 +1084,5 @@ fillForm(start); init3D(); render(); showJobs();
 window.__E = () => M;
 
 </script>
+<script src="../js/update-check.js?v=62"></script>
 </body></html>
