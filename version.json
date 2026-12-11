@@ -1,1 +1,1 @@
-{"version": 68, "date": "2026-12-11", "notes": "Square-to-round: plasma cutter files (all four panels nested on one sheet, fold-line notches), a fold-to check, a pro layout table, and correct flange and collar angles"}
+{"version": 70, "date": "2026-12-11", "notes": "Square-to-round: choose the seam method at fabrication time: hook lock (hand tools only; each edge gets half a hook extra so the size stays exact), spot weld, or clinch (flanges back to back, bent to the seam angle). Drawings, steps, 3D, cut list, PDF and plasma files follow the method"}
