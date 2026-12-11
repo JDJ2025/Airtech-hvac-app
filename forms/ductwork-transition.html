@@ -113,6 +113,7 @@ ol,ul{padding-left:20px;margin:4px 0}li{margin:3px 0}
 .pg .small{font-size:12.5px}
 .pg table{font-size:12px}.pg th,.pg td{padding:2px 6px}
 .g{color:#0f8a3c;font-weight:700}.o{color:#c75400;font-weight:700}
+.turnwarn{display:inline-block;background:#fdeceb;color:#c8322b;border:1px solid #f3b6b0;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:1px;white-space:nowrap}
 .ck{display:inline-block;width:12px;height:12px;border:1.5px solid #003886;border-radius:2px;vertical-align:-1px;margin-right:5px;flex:none;background:#fff}
 .cover{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;height:100%}
 .cv-kicker{font:600 12px "IBM Plex Sans Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#003886}
@@ -491,6 +492,31 @@ class Sheet{constructor(x0,y0,x1,y1,S,th){Object.assign(this,{x0,y0,x1,y1,S,th})
  svg(cls){const w=((this.x1-this.x0)*this.S).toFixed(0),h=((this.y1-this.y0)*this.S).toFixed(0);
   return `<svg class="${cls||''}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Condensed, Arial Narrow, Arial, sans-serif"><style>.halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}</style><defs><marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="${DIMC}"/></marker><marker id="arg" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="${GREEN}"/></marker><marker id="arp" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="${CLC}"/></marker><marker id="ark" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="${PINK}"/></marker><marker id="arn" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,1 L10,5 L0,9 z" fill="${NEOT}"/></marker></defs>${this.el.join('')}</svg>`}}
 
+/* ---------- blank orientation: flag easy-to-turn blanks, tag the zero corner ---------- */
+function easyTurn(w,h){if(!w||!h)return false;const lo=Math.min(w,h),hi=Math.max(w,h),d=hi-lo;return d<1e-6||d<=6||(d/hi)<=0.15}
+function turnBadge(w,h){return easyTurn(w,h)?' <span class="turnwarn" title="Sides are close: easy to lay this blank the wrong way">⚠ Easy to turn</span>':''}
+function cornerIsScrap(p){return !p.outline.some(q=>Math.abs(q.x)<1e-6&&Math.abs(q.y)<1e-6)}
+function checkFirst(p){return easyTurn(p.W,p.H)?`<b style="color:#c8322b">Check first:</b> bottom edge reads "Bottom ${fr(p.W)} in" on the tag. Reads ${fr(p.H)} in? Turn it a quarter turn. `:''}
+function cornerTag(sh,p,th){
+ if(!easyTurn(p.W,p.H))return;
+ sh.el.push(`<circle cx="${sh.X(0)}" cy="${sh.Y(0)}" r="${(th*0.85*sh.S).toFixed(1)}" fill="none" stroke="#c8322b" stroke-width="2.4"/>`);
+ const ax=Math.min(p.W,p.H)*0.09+th*0.6,ay0=Math.min(p.H,p.W)*0.12,ay1=ay0+th*2.1;
+ const x=+sh.X(ax),y0=+sh.Y(ay0),y1=+sh.Y(ay1);
+ sh.el.push(`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#c8322b" stroke-width="2.6" stroke-linecap="round"/>`);
+ const aw=th*0.55*sh.S;
+ sh.el.push(`<polygon points="${x},${(y1-aw*1.4).toFixed(1)} ${(x-aw*0.6).toFixed(1)},${(y1+aw*0.1).toFixed(1)} ${(x+aw*0.6).toFixed(1)},${(y1+aw*0.1).toFixed(1)}" fill="#c8322b"/>`)
+}
+function picTag(p){const {th,sh}=miniSheet(p,2.4,4.6,1.5,2.4);const W=p.W,H=p.H;
+ sh.poly([[0,0],[W,0],[W,H],[0,H]],'#fbfcfd',INK,1.2);sh.line([0,0],[W,0],INK,5);
+ sh.el.push(`<circle cx="${sh.X(0)}" cy="${sh.Y(0)}" r="${(th*1.3*sh.S).toFixed(1)}" fill="none" stroke="#c8322b" stroke-width="3"/>`);
+ sh.text([W*0.14,-th*1.7],`"Bottom ${fr(W)} in"`,th*1.0,0,'#c8322b','start',800);
+ const ax=th*1.4,ay0=H*0.1,ay1=ay0+Math.min(H*0.5,th*3.6);
+ sh.line([ax,ay0],[ax,ay1],'#c8322b',3);
+ const x2=+sh.X(ax),y1b=+sh.Y(ay1);
+ sh.el.push(`<polygon points="${x2},${(y1b-7).toFixed(1)} ${(x2-5).toFixed(1)},${(y1b+2).toFixed(1)} ${(x2+5).toFixed(1)},${(y1b+2).toFixed(1)}" fill="#c8322b"/>`);
+ sh.text([ax+th*1.3,(ay0+ay1)/2],'UP',th*0.95,0,'#c8322b','start',800);
+ return sh.svg()}
+
 // end bend text with its direction, e.g. "4.1° DOWN, away from you"
 function endBendTxt(a,dir){const r=Math.round(a*10)/10;if(Math.abs(r)<0.05||!dir)return 'No bend (straight)';const sq=r-90;
  return `${r.toFixed(1)}°`+(Math.abs(sq)>=0.5&&Math.abs(sq)<15?` (${Math.abs(sq).toFixed(0)}° ${sq>0?'past':'short of'} square)`:'')+(dir==='DOWN'?' DOWN, away from you':' UP, toward you')}
@@ -569,7 +595,7 @@ function flatSVG(M,pc,bends){const p=pc.p;const W=p.W,H=p.H;const tall=H>W*1.3;
   sh.el.push(`<circle cx="${sh.X(q.x)}" cy="${sh.Y(q.y)}" r="3" fill="${INK}"/>`);sh.text([q.x+b[0]*th*1.05,q.y+b[1]*th*1.05],q.n,th*.95,0,INK,'middle',700)});
  const c=[(N0[0]+N2[0])/2,(N0[1]+N3[1])/2];
  sh.text(c,`${esc(pc.title.toUpperCase())} · CUT ${pc.qty}`,th*1.2,tall?-90:0,INK,'middle',700);
- return sh.svg(tall?'tall':'')}
+ cornerTag(sh,p,th);return sh.svg(tall?'tall':'')}
 
 function gaSVGs(M){const {AW,AH,BW,BH,L,ox,oy}=M;const A=esc(M.j.aName||'A'),B=esc(M.j.bName||'B');
  // side view: x=depth (A at left), y up
@@ -708,7 +734,7 @@ function flatSVG_U(M,pc,bends){const p=pc.p,W=p.W,H=p.H;const th=Math.max(0.2,W*
   if(q.ret)return;sh.el.push(`<circle cx="${sh.X(q.x)}" cy="${sh.Y(q.y)}" r="3" fill="${INK}"/>`);sh.text([q.x+b[0]*th*1.0,q.y+b[1]*th*1.0],q.n,th*.85,0,INK,'middle',700)});
  o.forEach((q,i)=>{if(!q.tip)return;const a=o[(i+o.length-1)%o.length];sh.line([a.x,a.y],[q.x,q.y],BEND,3.2);
   const m=[(a.x+q.x)/2,(a.y+q.y)/2],v=[q.x-a.x,q.y-a.y],l=Math.hypot(...v)||1;sh.text([m[0]-v[1]/l*th*1.6,m[1]+v[0]/l*th*1.6],'relief cut',th*.7,0,BEND,'middle',800)});
- return sh.svg()}
+ cornerTag(sh,p,th);return sh.svg()}
 
 const clx=(p,x)=>{const d=x-p.xc;return Math.abs(d)<1e-6?'on CL':`${d<0?'L':'R'} ${fr(Math.abs(d))}`};
 function foldTableU(M,p,bs){
@@ -744,7 +770,7 @@ function howSVG(p){const xc=xcOf(p),q=exPoint(p),W=p.W,H=p.H;const th=Math.max(0
  sh.line([q.x,0],[q.x,q.y],ORT,2.2,'5 3');
  sh.text([q.x+(q.x<xc?-1:1)*th*.6,q.y/2],`② up ${fr(q.y)}`,th*.85,0,ORT,q.x<xc?'end':'start',800);
  sh.el.push(`<circle cx="${sh.X(q.x)}" cy="${sh.Y(q.y)}" r="7" fill="${BEND}"/>`);sh.text([q.x,q.y+th*1.1],`Point ${q.n}`,th*.9,0,BEND,'middle',800);
- return sh.svg()}
+ cornerTag(sh,p,th);return sh.svg()}
 function howTo(M,p){const xc=xcOf(p),q=exPoint(p),cs=cutsOf(p);const c=cs.find(c=>!c.relief&&!c.ang.startsWith('Straight')&&c.len>2)||cs[0];const sg=v=>v<xc?'left':'right';
  const ex=(pt)=>`go <b>${fr(Math.abs(pt.x-xc))}</b> to the <b>${sg(pt.x)}</b> of the CL along the bottom edge, then <b>${fr(pt.y)}</b> straight up`;
  return `<div class="howto"><h3 style="margin-top:0">How to read the point list</h3>
@@ -781,30 +807,30 @@ function page(M,n,tot,title,body,opt={}){return `<div class="pgw"><section class
 function miniSheet(p,padL,padB,padR,padT){const W=p.W,H=p.H,th=Math.max(0.22,Math.max(W,H)*0.045);return {th,sh:new Sheet(-th*(padL??2),-th*(padB??3.4),W+th*(padR??2),H+th*(padT??2.6),14,th)}}
 function picBlank(p){const {th,sh}=miniSheet(p,1.5,3.6,4.6,1.2);const W=p.W,H=p.H;
  sh.poly([[0,0],[W,0],[W,H],[0,H]],'#f2f9f4',GREEN,2.4);sh.poly(p.outline.map(o=>[o.x,o.y]),'none','#a3adb8',1,'4 3');
- sh.dim([0,0],[W,0],-th*1.8,fd(W),th*1.05,GREEN);sh.dim([W,0],[W,H],-th*1.6,fr(H),th*1.05,GREEN);return sh.svg()}
+ sh.dim([0,0],[W,0],-th*1.8,fd(W),th*1.05,GREEN);sh.dim([W,0],[W,H],-th*1.6,fr(H),th*1.05,GREEN);cornerTag(sh,p,th);return sh.svg()}
 function picBottom(p){const {th,sh}=miniSheet(p,1.5,4,1.5,1.2);const W=p.W,H=p.H;
  sh.poly([[0,0],[W,0],[W,H],[0,H]],'#fbfcfd',INK,1.2);sh.line([0,0],[W,0],INK,5);
  sh.text([W/2,-th*1.4],'BOTTOM EDGE — toward you · "up 0"',th*1.0,0,INK,'middle',800);
- sh.text([W/2,H/2],'outside face up',th*.9,0,'#6b7a8b','middle',600);return sh.svg()}
+ sh.text([W/2,H/2],'outside face up',th*.9,0,'#6b7a8b','middle',600);cornerTag(sh,p,th);return sh.svg()}
 function picCenter(p){const {th,sh}=miniSheet(p,1.5,5.6,1.5,2.8);const W=p.W,H=p.H,xc=xcOf(p);
  sh.poly([[0,0],[W,0],[W,H],[0,H]],'#fbfcfd',INK,1.2);sh.line([0,0],[W,0],INK,4);
  sh.dim([0,0],[xc,0],-th*1.6,`① ${fr(xc)} from left`,th*.95,CLC);sh.dim([xc,0],[W,0],-th*3.7,`② check ${fr(W-xc)} from right`,th*.95,CLC);
  sh.line([xc,0],[xc,H+th*.5],CLC,2.4,'12 4 3 4');sh.text([xc,H+th*1.5],'③ square up from the tick = CL',th*1.0,0,CLC,'middle',800);
- const s=th*1.2;sh.poly([[xc,0],[xc+s,0],[xc+s,s],[xc,s]],'none',CLC,1.4);return sh.svg()}
+ const s=th*1.2;sh.poly([[xc,0],[xc+s,0],[xc+s,s],[xc,s]],'none',CLC,1.4);cornerTag(sh,p,th);return sh.svg()}
 function picConnect(p){const {th,sh}=miniSheet(p,2,2,2,2);
  sh.poly(p.outline.map(o=>[o.x,o.y]),'#fff',INK,1.6);
  p.outline.forEach((o,i)=>{sh.el.push(`<circle cx="${sh.X(o.x)}" cy="${sh.Y(o.y)}" r="3.4" fill="${BEND}"/>`)});
  const a=p.outline[0],b=p.outline[1];sh.text([a.x,a.y-th*1.1],'A',th*1.0,0,BEND,'middle',800);sh.text([b.x,b.y-th*1.1],'B',th*1.0,0,BEND,'middle',800);
- sh.text([(a.x+b.x)/2,(a.y+b.y)/2+th*1.1],'A → B → C …',th*.9,0,INK,'middle',700);return sh.svg()}
+ sh.text([(a.x+b.x)/2,(a.y+b.y)/2+th*1.1],'A → B → C …',th*.9,0,INK,'middle',700);cornerTag(sh,p,th);return sh.svg()}
 function picCut(p){const {th,sh}=miniSheet(p,1.5,1.5,1.5,1.5);const W=p.W,H=p.H;
  sh.el.push(`<defs><pattern id="hx" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#9aa6b2" stroke-width="2"/></pattern></defs>`);
  sh.poly([[0,0],[W,0],[W,H],[0,H]],'url(#hx)','#9aa6b2',1);sh.poly(p.outline.map(o=>[o.x,o.y]),'#fff',INK,2.6);
- sh.text([W/2,H/2],'KEEP · cut away the gray',th*1.0,0,INK,'middle',800);return sh.svg()}
+ sh.text([W/2,H/2],'KEEP · cut away the gray',th*1.0,0,INK,'middle',800);cornerTag(sh,p,th);return sh.svg()}
 function picBends(p,bs,hi,color){const {th,sh}=miniSheet(p,1.5,1.5,1.5,1.5);
  sh.poly(p.outline.map(o=>[o.x,o.y]),'#f4f6f8','#9aa6b2',1.2);
  bs.forEach((b,i)=>{if(!hi.includes(i))sh.line(b.pts[0],b.pts[1],'#c3cbd3',1,'5 4')});
  bs.forEach((b,i)=>{if(hi.includes(i)){sh.line(b.pts[0],b.pts[1],color,4.5);const m=[(b.pts[0][0]+b.pts[1][0])/2,(b.pts[0][1]+b.pts[1][1])/2];sh.tag(m,String(i+1),th*1.25)}});
- return sh.svg()}
+ cornerTag(sh,p,th);return sh.svg()}
 function picAngle(bend,down,label,color){// side profile of a bend
  const W=220,H=120,ox=70,oy=86,L1=60,L2=58;const a=Math.max(0,Math.min(180,bend))*Math.PI/180;
  const dir=down?1:-1;const ex=ox+Math.cos(a)*L2,ey=oy+dir*Math.sin(a)*L2;
@@ -860,7 +886,7 @@ function buildPlan(M){
  const pages=[];const add=(title,body,opt)=>pages.push({title,body,opt:opt||{}});
  const pcs=M.pieces;
  // ---- cover
- const parts=pcs.map((pc,i)=>`<tr><td><b>${i+1}</b></td><td>${esc(pc.title)}</td><td class="n">${pc.qty}</td><td class="n g">${fr(pc.p.W)} × ${fr(pc.p.H)}</td></tr>`).join('');
+ const parts=pcs.map((pc,i)=>`<tr><td><b>${i+1}</b></td><td>${esc(pc.title)}</td><td class="n">${pc.qty}</td><td class="n g">${fr(pc.p.W)} × ${fr(pc.p.H)}${turnBadge(pc.p.W,pc.p.H)}</td></tr>`).join('');
  add('Fabrication plan',`<div class="cover"><div class="cv-l">
   <div class="cv-kicker">${two?'Two-piece construction · U + lid':'Four-piece construction'}</div>
   <h1>${esc(j.name||'Transition')}</h1>
@@ -892,11 +918,12 @@ function buildPlan(M){
   const steps=[
    ['Shear the blank',`Shear a rectangle <b class="g">${fr(p.W)} × ${fr(p.H)}</b> (${dec(p.W)} × ${dec(p.H)}). Square the corners.`,picBlank(p)],
    ['Pick the bottom edge','Choose the cleanest long edge. Lay it <b>toward you</b>, outside face up. This edge is "up 0" for every point.',picBottom(p)],
-   ['Find the center (CL)',`① Hook the tape on the left edge, tick <b style="color:${CLC}">${fr(xc)}</b> on the bottom edge. ② Check from the right edge: <b>${fr(p.W-xc)}</b> should hit the same tick. ③ Square up from the tick and scribe the CL.`,picCenter(p)],
+   ...(easyTurn(p.W,p.H)?[['Tag the blank',`<b style="color:#c8322b">This blank is easy to turn</b> — its sides are close in size. Right after shearing, circle the bottom-left corner, write <b>"Bottom ${fr(p.W)} in"</b> along the bottom edge, and draw an <b>Up arrow</b> on the outside face near the left edge.${cornerIsScrap(p)?' You can also snip a small 45° clip off that same corner now — it falls in the scrap here — so you can feel which corner is zero.':''} If the tag is ever sideways or upside down, the blank got turned: stop and turn it back.`,picTag(p)]]:[]),
+   ['Find the center (CL)',`${checkFirst(p)}① Hook the tape on the left edge, tick <b style="color:${CLC}">${fr(xc)}</b> on the bottom edge. ② Check from the right edge: <b>${fr(p.W-xc)}</b> should hit the same tick. ③ Square up from the tick and scribe the CL.`,picCenter(p)],
    ['Plot the points',`For each point on the next sheet: go L or R of the CL along the bottom edge, then straight up with the square. Example: point <b>${q.n}</b> = ${cxs(p,q.x)}, up ${fr(q.y)}.`,howSVG(p)],
    ['Connect the dots',`Join the points in order <b>A → B → C …</b> back to A with a straight edge. Check two or three lengths against the cut list.`,picConnect(p)],
-   ['Cut once',`Cut on the line all the way around. Keep the white part, scrap the gray. Cut the notches exactly to the points.${p.outline.some(q=>q.tip)?' Then make the short <b style="color:#c8322b">relief cuts</b> (red) at the corner folds: snip straight in to the fold point and back out.':''}`,picCut(p)]];
-  add(`${ttl}: layout and cutting`,`<div class="steps">${steps.map((s,i)=>`<div class="st"><div class="st-h">${chk}<span class="sn">${i+1}</span><b>${s[0]}</b></div><div class="st-p">${s[2]}</div><p>${s[1]}</p></div>`).join('')}</div>`,{sub:`Part ${tag} · cut ${pc.qty} · blank <b class="g">${fr(p.W)} × ${fr(p.H)}</b>`});
+   ['Cut once',`${checkFirst(p)}Cut on the line all the way around. Keep the white part, scrap the gray. Cut the notches exactly to the points.${p.outline.some(q=>q.tip)?' Then make the short <b style="color:#c8322b">relief cuts</b> (red) at the corner folds: snip straight in to the fold point and back out.':''}`,picCut(p)]];
+  add(`${ttl}: layout and cutting`,`<div class="steps">${steps.map((s,i)=>`<div class="st"><div class="st-h">${chk}<span class="sn">${i+1}</span><b>${s[0]}</b></div><div class="st-p">${s[2]}</div><p>${s[1]}</p></div>`).join('')}</div>`,{sub:`Part ${tag} · cut ${pc.qty} · blank <b class="g">${fr(p.W)} × ${fr(p.H)}</b>${turnBadge(p.W,p.H)}`});
   // flat pattern + points
   const OP=p.outline.filter(q=>!q.ret),half=Math.ceil(OP.length/2),many=OP.length>14;
   add(`${ttl}: flat pattern and points`,`<div class="fp">${pc.svg}</div>
@@ -1245,7 +1272,7 @@ function render(){const j=readForm();DEN=Number(j.den)||16;
  if(m.err){M=null;$('warn').textContent=m.err;$('figs').innerHTML='';$('air').innerHTML='';$('times').innerHTML='';$('sheets').innerHTML='';return}
  m.den=DEN;M=m;
  $('warn').innerHTML=m.warn.concat(plTableNote(m)).map(esc).join('<br>');
- $('figs').innerHTML=m.pieces.map(pc=>`<div class="fig1"><b>${fr(pc.p.W)} × ${fr(pc.p.H)}</b><span>${esc(pc.title)} blank, cut ${pc.qty} (${dec(pc.p.W)} × ${dec(pc.p.H)})</span></div>`).join('');
+ $('figs').innerHTML=m.pieces.map(pc=>`<div class="fig1"><b>${fr(pc.p.W)} × ${fr(pc.p.H)}</b>${turnBadge(pc.p.W,pc.p.H)}<span>${esc(pc.title)} blank, cut ${pc.qty} (${dec(pc.p.W)} × ${dec(pc.p.H)})</span></div>`).join('');
  buildSheets(m);try{$('air').innerHTML=airCard(m)}catch(e){$('air').innerHTML=''}try{$('times').innerHTML=timeTable(m)}catch(e){$('times').innerHTML=''}$('sheets').innerHTML=buildPlan(m);fitPages();
  draw3D(m);requestAnimationFrame(()=>requestAnimationFrame(()=>{snap3D();document.querySelectorAll('img.v3d.iso').forEach(i=>i.src=IMG3D.iso);document.querySelectorAll('img.v3d.ex').forEach(i=>i.src=IMG3D.ex)}));
  if(!window.PRESET)try{localStorage.setItem('tb-draft',JSON.stringify(j))}catch(e){}
@@ -1295,7 +1322,7 @@ function fullText(){if(!M)return '';const j=M.j,A=j.aName||'End A',B=j.bName||'E
  t+=`Up/down: ${B} bottom ${fr(M.oy)} above ${A} bottom\nLeft/right: ${side(M.ox,'left')}; ${side(M.AW-(M.ox+M.BW),'right')}\n`;
  t+=`${A} end: ${endTxt(M.aEnd)}. ${B} end: ${endTxt(M.bEnd)}.\n`+(j.build==='two'?`Construction: two pieces, a U (bottom + both sides) and a lid. Seams: ${fr(M.pocket)} Pittsburgh on both edges of the lid, ${fr(M.male)} male flanges on the top edges of the U's sides.\n`:`Construction: four pieces. Seams: ${fr(M.pocket)} Pittsburgh on ${j.seams==='tb'?'top & bottom':'sides'}, ${fr(M.male)} male flanges on ${j.seams==='tb'?'sides':'top & bottom'}.\n`);
  if(j.notes)t+=`Notes: ${j.notes}\n`;
- t+=`\nCUT LIST\n`;for(const pc of M.pieces)t+=`- ${pc.title} x${pc.qty}: blank ${fr(pc.p.W)} x ${fr(pc.p.H)}  (${dec(pc.p.W)} x ${dec(pc.p.H)})\n`;
+ t+=`\nCUT LIST\n`;for(const pc of M.pieces)t+=`- ${pc.title} x${pc.qty}: blank ${fr(pc.p.W)} x ${fr(pc.p.H)}  (${dec(pc.p.W)} x ${dec(pc.p.H)})${easyTurn(pc.p.W,pc.p.H)?' [easy to turn -- tag it]':''}\n`;
  for(const pc of M.pieces){const p=pc.p;t+=`\n==== ${pc.title.toUpperCase()} (cut ${pc.qty}) ====\nBlank ${fr(p.W)} x ${fr(p.H)}. Outside face up. Screw flanges bend up; each collar bends up or down as listed; male flanges bend down (toward the inside).\n`;if(pc.note)t+=pc.note+'\n';
   if(p.isU){t+=`Centerline: mark ${fr(p.xc)} (${dec(p.xc)}) from left edge. Fold/bend lines from CL (L/R), up from bottom:\n`;(pc.bs||p.bends).forEach((b,i)=>{t+=`  ${i+1}. ${unesc(b.edge)}: ${clx(p,b.pts[0][0])}, up ${fr(b.pts[0][1])}  to  ${clx(p,b.pts[1][0])}, up ${fr(b.pts[1][1])}\n`})}else
   {const c=clData(p);const v=(r,l)=>c.sym?`${fr(r)} each side`:`L ${fr(l)} / R ${fr(r)}`;t+=`Centerline: mark ${fr(c.xr)} (${dec(c.xr)}) from left edge.\n  At ${j.aName||'A'} bend line (up ${fr(c.A.y)}): CL to fold ${v(c.A.fr,c.A.fl)}, CL to cut ${v(c.A.cr,c.A.cl)}\n  At ${j.bName||'B'} bend line (up ${fr(c.B.y)}): CL to fold ${v(c.B.fr,c.B.fl)}, CL to cut ${v(c.B.cr,c.B.cl)}\n`}
@@ -1342,7 +1369,7 @@ async function buildPDF(){if(pdfCache&&pdfCache.m===M)return pdfCache.b;if(!wind
     if(p.isU){const hlf=Math.ceil(rw.length/2);table(m,ty,cols,rw.slice(0,hlf));table(m+300,ty,cols,rw.slice(hlf))}else table(m,ty,cols,rw)}
    const yb=p.isU?ty:table(m+300,ty,[{t:'#',w:18},{t:'Edge',w:130},{t:'Operation',w:160},{t:'Bend',w:124,r:1}],pc.bs.map((b,k)=>[String(k+1),b.edge,b.op,b.bend]));clPdf(m+300,yb+18,432)}
   foot(++SN,pc.title+' flat pattern');
-  {doc.addPage();const xc=xcOf(p);let y3=head(`${pc.title}: cut guide`,`1. Shear the blank ${fr(p.W)} x ${fr(p.H)}. 2. Snap the CL ${fr(xc)} (${dec(xc)}) in from the left edge, square to the bottom edge; the bottom edge is "up 0". 3. Mark each point: measure out from the CL (L = left, R = right on the drawing), then up from the bottom edge. 4. Cut from point to point in this order; check angled cuts with the rise over run.`);
+  {doc.addPage();const xc=xcOf(p);let y3=head(`${pc.title}: cut guide`,`1. Shear the blank ${fr(p.W)} x ${fr(p.H)}. 2. Snap the CL ${fr(xc)} (${dec(xc)}) in from the left edge, square to the bottom edge; the bottom edge is "up 0". 3. Mark each point: measure out from the CL (L = left, R = right on the drawing), then up from the bottom edge. 4. Cut from point to point in this order; check angled cuts with the rise over run.${easyTurn(p.W,p.H)?` 5. Easy to turn: tag the bottom edge "Bottom ${fr(p.W)} in" with an up arrow right after shearing, and check it before you mark anything.`:''}`);
    {const q=exPoint(p);const sg=v=>v<xc?'left':'right';doc.setFillColor(244,248,245);doc.setDrawColor(207,227,214);doc.rect(m,y3+4,PW-2*m,128,'FD');
     doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(15,138,60);doc.text('How to read the point list',m+8,y3+18);doc.setTextColor(20,32,46);doc.setFont('helvetica','normal');doc.setFontSize(8.6);
     const lines=['Lay the blank as drawn: bottom edge toward you, outside face up. Each point = two measurements:','FROM CL: how far Left (L) or Right (R) of the centerline, measured along the bottom edge. UP: how far up from the bottom edge, square to it.',
@@ -1508,5 +1535,5 @@ window.__M=()=>M;
 </script>
 <footer class="sitefoot">&copy; <span id="year"></span> AIRTECH HVAC. All rights reserved.</footer>
 <script>document.getElementById("year").textContent=new Date().getFullYear()</script>
-<script src="../js/update-check.js?v=64"></script>
+<script src="../js/update-check.js?v=65"></script>
 </body></html>

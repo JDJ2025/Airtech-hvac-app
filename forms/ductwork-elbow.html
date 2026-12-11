@@ -113,6 +113,7 @@ ol,ul{padding-left:20px;margin:4px 0}li{margin:3px 0}
 .pg .small{font-size:12.5px}
 .pg table{font-size:12px}.pg th,.pg td{padding:2px 6px}
 .g{color:#0f8a3c;font-weight:700}.o{color:#c75400;font-weight:700}
+.turnwarn{display:inline-block;background:#fdeceb;color:#c8322b;border:1px solid #f3b6b0;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:1px;white-space:nowrap}
 .ck{display:inline-block;width:12px;height:12px;border:1.5px solid #003886;border-radius:2px;vertical-align:-1px;margin-right:5px;flex:none;background:#fff}
 .cover{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;height:100%}
 .cv-kicker{font:600 12px "IBM Plex Sans Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#003886}
@@ -563,19 +564,30 @@ function miniSVG(c, draw) {
   const base = `<rect x="${X(0)}" y="${Y(c.H)}" width="${(c.W * S).toFixed(1)}" height="${(c.H * S).toFixed(1)}" fill="#f6faf7" stroke="${GREEN}" stroke-width="1.4"/>`;
   return `<svg viewBox="0 0 ${(W * S).toFixed(0)} ${(H * S).toFixed(0)}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Condensed, Arial Narrow, Arial, sans-serif" class="gsvg"><defs>${mk}</defs>${base}${draw(g)}</svg>`;
 }
+/* ---------- blank orientation: flag easy-to-turn blanks, tag the zero corner ---------- */
+function easyTurn(w, h) { if (!w || !h) return false; const lo = Math.min(w, h), hi = Math.max(w, h), d = hi - lo; return d < 1e-6 || d <= 6 || (d / hi) <= 0.15; }
+function turnBadge(w, h) { return easyTurn(w, h) ? ' <span class="turnwarn" title="Sides are close: easy to lay this blank the wrong way">⚠ Easy to turn</span>' : ''; }
+function cornerTagElbow(g, c) {
+  const ax = Math.min(c.W, c.H) * 0.1 + 0.6, ay0 = Math.min(c.H, c.W) * 0.12, ay1 = ay0 + Math.min(c.H * 0.4, 2.2);
+  const x = +g.X(ax), y0 = +g.Y(ay0), y1 = +g.Y(ay1);
+  return `<circle cx="${g.X(0)}" cy="${g.Y(0)}" r="6" fill="none" stroke="#c8322b" stroke-width="2.6"/><line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#c8322b" stroke-width="2.6" stroke-linecap="round"/><polygon points="${x},${(y1 - 9).toFixed(1)} ${(x - 5).toFixed(1)},${(y1 + 1).toFixed(1)} ${(x + 5).toFixed(1)},${(y1 + 1).toFixed(1)}" fill="#c8322b"/>`;
+}
 function guideSteps(M) {
   const c = M.cheek, pv = c.pivot, R = M.R, f = M.f, T = M.T;
   const A = esc(M.j.aName || 'Inlet'), B = esc(M.j.bName || 'Outlet');
   const conc = concHeel(c), hp = c.hpivot, hoff = !c.heelSq && !onBlank(c, hp), off = !onBlank(c, pv);
   const arcAt = (ctr, r, n) => { const o = []; const k = n || 40; for (let i = 0; i <= k; i++) { const th = T * i / k; o.push(add2(ctr, mul2([Math.cos(th), Math.sin(th)], r))); } return o; };
-  const ghost = g => g.poly(c.outline, 'none', '#b9c3ce', 1, '4 3');
+  const flagged = easyTurn(c.W, c.H), scrap = !c.outline.some(q => Math.abs(q[0]) < 1e-6 && Math.abs(q[1]) < 1e-6);
+  const ghost = g => g.poly(c.outline, 'none', '#b9c3ce', 1, '4 3') + (flagged ? cornerTagElbow(g, c) : '');
+  const checkFirst = flagged ? `<b style="color:#c8322b">Check first:</b> the tag should read "Bottom ${fr(c.W)} in" along the bottom edge. Reads ${fr(c.H)} in instead? Turn it a quarter turn before you mark anything. ` : '';
   const e0 = c.edges[0], eo = c.edges.find(e => e.name === 'outlet');
   const heelPts = () => c.edges.filter(e => e.name === 'heel').flatMap((e, i) => i ? e.pts.slice(1) : e.pts);
   const throatPts = () => c.edges.filter(e => e.name === 'throat').flatMap((e, i) => i ? e.pts.slice(1) : e.pts);
   const steps = [];
-  steps.push({ t: 'Find zero', d: `Shear the blank <b class="g">${fr(c.W)} × ${fr(c.H)}</b> and lay it <b>outside face up</b>. The <b>bottom-left corner is zero</b>: every measurement starts from the left edge and the bottom edge.`,
+  const tagNote = flagged ? ` <b style="color:#c8322b">This blank is easy to turn — the sides are close.</b> Right after shearing, circle that zero corner, write "Bottom ${fr(c.W)} in" along the bottom edge, and draw an Up arrow on the outside face.${scrap ? ' You can also snip a small 45° clip off that same corner now — it falls in the scrap here — so you can feel which corner is zero.' : ''} If the tag ever reads sideways or upside down, the blank got turned: stop and turn it back.` : '';
+  steps.push({ t: 'Find zero', d: `Shear the blank <b class="g">${fr(c.W)} × ${fr(c.H)}</b> and lay it <b>outside face up</b>. The <b>bottom-left corner is zero</b>: every measurement starts from the left edge and the bottom edge.${tagNote}`,
     svg: miniSVG(c, g => ghost(g) + g.dot([0, 0], INK, 6) + g.text([0, 0], 'ZERO', INK, 'start', 9, -9) + g.line([[0, -c.H * 0.06], [c.W * 0.45, -c.H * 0.06]], INK, 1.6, '', 'ink') + g.text([c.W * 0.22, -c.H * 0.06], 'left → right', '#4b5a6b', 'middle', 0, 15, 600) + g.line([[-c.W * 0.06, 0], [-c.W * 0.06, c.H * 0.45]], INK, 1.6, '', 'ink') + g.text([-c.W * 0.06, c.H * 0.5], 'up', '#4b5a6b', 'middle', 0, -6, 600)) });
-  if (!off) steps.push({ t: !c.heelSq && !conc ? 'Mark the throat pivot' : 'Mark the pivot point', d: `Hook your tape on the left edge and mark <b>${fr(pv[0])}</b> along the bottom edge. Put your square on that mark and measure <b>${fr(pv[1])}</b> straight up. Center-punch it: this is the <b style="color:${CLC}">pivot</b>. The steel point of the trammel sits here for the throat${conc ? ' and the heel' : ''}.`,
+  if (!off) steps.push({ t: !c.heelSq && !conc ? 'Mark the throat pivot' : 'Mark the pivot point', d: `${checkFirst}Hook your tape on the left edge and mark <b>${fr(pv[0])}</b> along the bottom edge. Put your square on that mark and measure <b>${fr(pv[1])}</b> straight up. Center-punch it: this is the <b style="color:${CLC}">pivot</b>. The steel point of the trammel sits here for the throat${conc ? ' and the heel' : ''}.`,
     svg: miniSVG(c, g => ghost(g) + g.line([[0, 0], [pv[0], 0]], CLC, 2.4, '', 'clc') + g.text([pv[0] / 2, 0], fr(pv[0]), CLC, 'middle', 0, 16) + g.line([[pv[0], 0], pv], CLC, 2.4, '5 3', 'clc') + g.text([pv[0], pv[1] / 2], fr(pv[1]), CLC, 'start', 8, 4) + g.dot(pv, CLC, 6) + g.text(pv, 'PIVOT', CLC, 'start', 9, -9)) });
   else steps.push({ t: 'The pivot is off this blank', d: `On this elbow the center of the turn lands <b>off the blank</b> (${fr(pv[0])} across, ${fr(pv[1])} up from zero; a minus means left of or below the corner). Either clamp a scrap piece of metal flush against the blank and mark the pivot on the scrap, or skip the trammel and use the <b>curve points table</b>: mark each point and bend a batten through them.`,
     svg: miniSVG(c, g => ghost(g) + g.text([c.W / 2, c.H / 2], 'pivot off the blank', CLC, 'middle', 0, 0) + g.text([c.W / 2, c.H / 2], 'use a scrap or the curve points', '#4b5a6b', 'middle', 0, 16, 600)) });
@@ -589,7 +601,7 @@ function guideSteps(M) {
   const legs = M.Ein > 0 || M.Eout > 0 ? ` Then carry the cut line straight on along ${M.Ein > 0 && M.Eout > 0 ? 'each straight leg' : 'the straight leg'}, ${fr(f)} outside the bend line, out to the end line.` : '';
   if (R > 0) steps.push({ t: 'Swing the throat', d: `Set the trammel points exactly <b>${fr(R)}</b> apart (check it with your tape, point to point). ${off ? 'Steel point in the pivot mark on your scrap' : 'Steel point in the pivot'}, swing the scribe from the ${A} side to the ${B} side: that is the <b style="color:${BEND}">throat bend line</b>.${off ? ' (No scrap? Mark the throat points from the curve points table instead.)' : ''} Reset to <b>${fr(R - f)}</b> and swing again: that is the <b>cut line</b> (${fr(f)} flange).${legs}`,
     svg: trammel(pv, R, `R ${fr(R)}`, BEND) });
-  else steps.push({ t: 'Square throat corner', d: `With a square throat the <b>pivot is the throat corner</b>. From it, draw the throat line straight down to the ${A} edge and straight across to the ${B} edge with your square. Draw the cut lines ${fr(f)} outside them. Where they cross in the corner you will make a short <b style="color:${BEND}">relief cut</b> (step "Add the edges and cut").`,
+  else steps.push({ t: 'Square throat corner', d: `${checkFirst}With a square throat the <b>pivot is the throat corner</b>. From it, draw the throat line straight down to the ${A} edge and straight across to the ${B} edge with your square. Draw the cut lines ${fr(f)} outside them. Where they cross in the corner you will make a short <b style="color:${BEND}">relief cut</b> (step "Add the edges and cut").`,
     svg: miniSVG(c, g => ghost(g) + g.line(throatPts(), BEND, 2.6, '8 4') + g.dot(pv, CLC, 6) + g.text(pv, 'THROAT CORNER', BEND, 'start', 9, -9)) });
   if (!c.heelSq) {
     const hstr = c.hExOut > 1e-6 || c.hExIn > 1e-6, ap = heelArcPts(c);
@@ -606,7 +618,7 @@ function guideSteps(M) {
   steps.push({ t: 'Draw the end lines', demo: 'ends', d: `${A} edge: join <b>${fr(e0.pts[0][0])} from the left, ${fr(e0.pts[0][1])} up</b> to <b>${fr(e0.pts[1][0])} from the left, ${fr(e0.pts[1][1])} up</b>. ${B} edge: join <b>${fr(eo.pts[1][0])} from the left, ${fr(eo.pts[1][1])} up</b> to <b>${fr(eo.pts[0][0])} from the left, ${fr(eo.pts[0][1])} up</b>.${sl.length ? ` Extend the throat and heel lines straight out to meet them: those are the <b style="color:${STT}">straight legs</b>.` : ''}`,
     svg: miniSVG(c, g => { let s = ghost(g); s += g.line(throatPts(), BEND, 1.6, '4 3') + g.line(heelPts(), BEND, 1.6, '4 3'); sl.forEach(st => { s += g.poly(st.q, STF, 'none'); }); s += g.line(e0.pts, INK, 2.6) + g.line(eo.pts, INK, 2.6); [e0.pts[0], e0.pts[1], eo.pts[0], eo.pts[1]].forEach(p => s += g.dot(p, INK, 4)); s += g.text(e0.pts[1], A, '#2f6b4a', 'end', -4, 16); s += g.text(eo.pts[0], B, '#2f6b4a', 'start', 6, -6); return s; }) });
   const ends = M.endA.size > 0 || M.endB.size > 0 ? ` Outside the end lines add the ${M.endA.size > 0 ? `${fr(M.endA.size)} ${M.endA.type} on the ${A} end` : ''}${M.endA.size > 0 && M.endB.size > 0 ? ' and ' : ''}${M.endB.size > 0 ? `${fr(M.endB.size)} ${M.endB.type} on the ${B} end` : ''}.` : '';
-  steps.push({ t: 'Add the edges and cut', d: `Outside the throat and heel bend lines add the <b class="o">${fr(f)} flange</b> (your cut lines), along the curves${M.Ein > 0 || M.Eout > 0 ? ' and the straight legs' : ''}.${ends} Cut on the solid line, <b>notching each corner</b> back to the corner point.${(c.relief || []).length ? ` In the inside throat corner, snip the short <b style="color:${BEND}">relief cut</b> (red) from the corner of the flanges straight in to the throat corner, so each flange can bend on its own.` : ''} Then trace this cheek onto the second blank and cut it the same: <b>cut 2 the same</b>.`,
+  steps.push({ t: 'Add the edges and cut', d: `${checkFirst}Outside the throat and heel bend lines add the <b class="o">${fr(f)} flange</b> (your cut lines), along the curves${M.Ein > 0 || M.Eout > 0 ? ' and the straight legs' : ''}.${ends} Cut on the solid line, <b>notching each corner</b> back to the corner point.${(c.relief || []).length ? ` In the inside throat corner, snip the short <b style="color:${BEND}">relief cut</b> (red) from the corner of the flanges straight in to the throat corner, so each flange can bend on its own.` : ''} Then trace this cheek onto the second blank and cut it the same: <b>cut 2 the same</b>.`,
     svg: miniSVG(c, g => { let s = ''; c.strips.forEach(st => s += g.poly(st.q, st.kind === 'male' || st.kind === 'flange' ? ORF : COL, 'none')); s += g.poly(c.outline, 'none', INK, 2.6); (c.relief || []).forEach(r => s += g.line(r, BEND, 3.2)); return s; }) });
   return steps;
 }
@@ -856,7 +868,7 @@ function sheetHTML(M) {
   let h = `<section class="sheet"><h2>Overall: ${fr(M.W1)}${M.W2 !== M.W1 ? ` → ${fr(M.W2)}` : ''} × ${fr(M.D)}, ${M.ang}° ${M.R > 0 ? 'radius throat' : 'square throat'}, ${M.heelSq ? 'square heel' : 'radius heel'}</h2>
   <p class="lead">${A}: ${fr(M.W1)} × ${fr(M.D)}, ${endTxt(M.endA)}${M.Ein ? `, ${fr(M.Ein)} straight` : ''}. ${B}: ${fr(M.W2)} × ${fr(M.D)}, ${endTxt(M.endB)}${M.Eout ? `, ${fr(M.Eout)} straight` : ''}. ${M.R > 0 ? `Throat radius ${fr(M.R)}, centerline radius ${fr(M.R + (M.W1 + M.W2) / 4)}.` : ''}${!M.heelSq && !concHeel(c) ? ` Heel radius ${fr(c.hRho)} from its own pivot.` : ''} Seams: ${fr(M.pk)} Pittsburgh pockets on the heel and throat wraps, ${fr(M.f)} flanges on the cheeks (top & bottom).${M.j.notes ? ' Notes: ' + esc(M.j.notes) : ''}</p>
   <div class="body"><table class="pt"><thead><tr><th>Part</th><th class="n">Qty</th><th class="n">Blank (shear first)</th><th>Gets</th></tr></thead><tbody>
-  <tr><td><b>${c.title}</b></td><td class="n">2</td><td class="n g"><b>${fr(c.W)} × ${fr(c.H)}</b></td><td>${fr(M.f)} flange on throat & heel edges (cheek 1 bent down, cheek 2 bent up: both into the duct)</td></tr>
+  <tr><td><b>${c.title}</b></td><td class="n">2</td><td class="n g"><b>${fr(c.W)} × ${fr(c.H)}</b>${turnBadge(c.W,c.H)}</td><td>${fr(M.f)} flange on throat & heel edges (cheek 1 bent down, cheek 2 bent up: both into the duct)</td></tr>
   <tr><td><b>${esc(M.heel.title)}</b></td><td class="n">1</td><td class="n g"><b>${fr(M.heel.W)} × ${fr(M.heel.H)}</b></td><td>${fr(M.pk)} Pittsburgh both long edges, ${M.heelSq ? 'bent' : 'rolled'}</td></tr>
   <tr><td><b>${esc(M.throat.title)}</b></td><td class="n">1</td><td class="n g"><b>${fr(M.throat.W)} × ${fr(M.throat.H)}</b></td><td>${fr(M.pk)} Pittsburgh both long edges, ${M.R > 0 ? 'rolled' : 'bent'}</td></tr></tbody></table></div>
   <div class="body"><h3>Read this first</h3>${readFirstHTML(M)}</div></section>`;
@@ -1042,7 +1054,7 @@ function render() {
   if (m.err) { M = null; $('warn').textContent = m.err; $('figs').innerHTML = ''; $('air').innerHTML = ''; $('sheets').innerHTML = ''; clear3D(); return; }
   M = m;
   $('warn').innerHTML = m.warn.map(esc).join('<br>');
-  $('figs').innerHTML = m.pieces.map(p => `<div class="fig1"><b>${fr(p.W)} × ${fr(p.H)}</b><span>${esc(p.title)} blank, cut ${p.qty} (${dec(p.W)} × ${dec(p.H)})</span></div>`).join('');
+  $('figs').innerHTML = m.pieces.map(p => `<div class="fig1"><b>${fr(p.W)} × ${fr(p.H)}</b>${turnBadge(p.W,p.H)}<span>${esc(p.title)} blank, cut ${p.qty} (${dec(p.W)} × ${dec(p.H)})</span></div>`).join('');
   try { $('air').innerHTML = airCard(m); } catch (e) { $('air').innerHTML = ''; }
   $('sheets').innerHTML = sheetHTML(m);
   draw3D(m);
@@ -1138,7 +1150,7 @@ $('ex').addEventListener('click', () => { fillForm(EXAMPLE); render(); });
 /* ---------- copy / print / PDF ---------- */
 function cutText() { if (!M) return ''; const j = M.j, c = M.cheek; let t = `${j.name || 'Elbow'}\n${fr(M.W1)}${M.W2 !== M.W1 ? ' -> ' + fr(M.W2) : ''} x ${fr(M.D)}, ${M.ang} deg, ${M.R > 0 ? 'throat radius ' + fr(M.R) : 'square throat'}, ${M.heelSq ? 'square heel' : 'radius heel'}\n`;
   t += `${j.aName || 'Inlet'}: ${endTxt(M.endA)}${M.Ein ? ', ' + fr(M.Ein) + ' straight' : ''}. ${j.bName || 'Outlet'}: ${endTxt(M.endB)}${M.Eout ? ', ' + fr(M.Eout) + ' straight' : ''}.\n\nCUT LIST\n`;
-  M.pieces.forEach(p => { t += `- ${p.title} x${p.qty}: blank ${fr(p.W)} x ${fr(p.H)} (${dec(p.W)} x ${dec(p.H)})\n`; });
+  M.pieces.forEach(p => { t += `- ${p.title} x${p.qty}: blank ${fr(p.W)} x ${fr(p.H)} (${dec(p.W)} x ${dec(p.H)})${easyTurn(p.W,p.H)?' [easy to turn -- tag it]':''}\n`; });
   t += `\nCHEEKS (cut 2 the same): pivot ${fr(c.pivot[0])} from left, ${fr(c.pivot[1])} up.`;
   if (!c.heelSq && !concHeel(c)) t += ` Heel pivot ${fr(c.hpivot[0])} from left, ${fr(c.hpivot[1])} up.`;
   if (M.R > 0) t += ` Throat bend R ${fr(M.R)}, cut R ${fr(M.R - M.f)}.`;
@@ -1249,5 +1261,5 @@ fillForm(start); init3D(); render(); showJobs();
 window.__E = () => M;
 
 </script>
-<script src="../js/update-check.js?v=64"></script>
+<script src="../js/update-check.js?v=65"></script>
 </body></html>
