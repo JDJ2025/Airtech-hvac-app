@@ -14,7 +14,7 @@
    ========================================================= */
 (function () {
   "use strict";
-  var APP_VERSION = 65;
+  var APP_VERSION = 66;
   var KEY_SEEN = "airtech_ver_seen", KEY_LATER = "airtech_ver_later";
   var me = (document.currentScript && document.currentScript.src) || "";
   var base = me ? me.replace(/js\/update-check\.js(\?.*)?$/, "") : "";

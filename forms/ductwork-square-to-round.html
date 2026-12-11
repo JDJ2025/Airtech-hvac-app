@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en" data-protected data-home="../index.html">
+<head><meta charset="utf-8">
+<script src="../js/auth.js?v=65"></script>
+<!-- Keep this private portal out of Google and other search engines -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Square to round | Ductwork Design Tool | AIRTECH HVAC</title>
+<link rel="icon" href="../assets/logo.svg?v=65" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/icons/apple-touch-icon.png?v=53">
+<link rel="manifest" href="../manifest.webmanifest?v=53">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="⠀">
+<meta name="application-name" content="Tech Portal">
+<meta name="theme-color" content="#0B2A4A">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shop tool — fast to fill in on a phone at the job, exact on paper.
+   IDEA: a blueprint folder that redraws itself as you type the job sizes.
+   PICTURE: the live galvanized 3D model beside the form, then dimensioned flat patterns.
+   COLOUR and TYPE: blueprint navy, paper white, bend-line red, dimension blue; IBM Plex Sans / Condensed.
+   LAYOUT: form left (sticky), model + sheets right; stacks form, model, sheets on a phone. */
+:root{color-scheme:light dark;--bg:light-dark(#e9edf1,#0a1421);--ink:light-dark(#14202e,#e6ecf2);--card:light-dark(#fff,#111e2e);--line:light-dark(#d3dae2,#26384c);--mut:light-dark(#4b5a6b,#9fb0c2);--navy:#0e2a4a;--red:#c8322b;--blue:light-dark(#1f5fa8,#7fb2ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#eaf1f8;padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px}
+header h1{font:600 26px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0}
+header p{margin:0;color:#b9cbe0;font-size:14px}
+.app{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:20px;padding:20px max(3vw,16px);max-width:1500px;margin:0 auto}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.form{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;align-self:start}
+@media(min-width:901px){.form{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 4px}
+fieldset:first-of-type{border-top:0;padding-top:0}
+legend{font:600 15px "IBM Plex Sans Condensed",sans-serif;padding:0;margin-bottom:6px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+input,select,textarea{display:block;width:100%;margin-top:3px;font:16px "IBM Plex Sans",sans-serif;color:var(--ink);background:light-dark(#fff,#0b1726);border:1px solid var(--line);border-radius:4px;padding:9px 10px;min-height:44px}
+textarea{min-height:60px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #ff8a7a;outline-offset:1px}
+input.bad{border-color:var(--red);background:light-dark(#fff3f2,#2a1414)}
+.pv{display:block;font-size:12px;color:var(--blue);min-height:16px}
+.hint{font-size:13px;color:var(--mut);margin:2px 0 8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button{min-height:44px;padding:0 14px;font:500 15px "IBM Plex Sans",sans-serif;border-radius:4px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.jobs{list-style:none;padding:0;margin:6px 0 0}
+.jobs li{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:4px 0}
+.jobs li button:first-child{flex:1;text-align:left;border:0;background:none;padding:0 4px;color:var(--blue);font-weight:600}
+.jobs li button.x{border:0;background:none;color:var(--mut);min-width:44px}
+.out{display:flex;flex-direction:column;gap:20px}
+.viewer{position:relative;height:clamp(320px,52vh,560px);border-radius:6px;overflow:hidden;background:#0b223d}
+.viewer canvas{display:block;width:100%;height:100%}
+.lbl.pk{background:rgba(232,22,139,.92);border-color:#ffb3d9}
+.lbl{position:absolute;transform:translate(-50%,-50%);font:600 13px "IBM Plex Sans Condensed",sans-serif;color:#fff;background:rgba(14,42,74,.85);border:1px solid #7fb2ea;padding:1px 6px;border-radius:3px;white-space:nowrap;pointer-events:none}
+.vctl{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px}
+.vctl button{min-height:38px;padding:0 10px;font-size:14px;background:rgba(14,42,74,.82);color:#eaf1f8;border-color:rgba(255,255,255,.3)}
+.vctl button[aria-pressed=true]{background:#eaf1f8;color:var(--navy)}
+.err{position:absolute;inset:0;display:none;place-items:center;color:#cfe0f2;padding:20px;text-align:center}
+.warn{background:light-dark(#fff6e0,#2e2410);border:1px solid light-dark(#e8c46a,#6b5520);border-radius:4px;padding:8px 12px;font-size:14px}
+.warn:empty{display:none}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fig1{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:4px;padding:10px 12px}
+.fig1 b{display:block;color:light-dark(#0f8a3c,#4cc77a);font:700 22px/1.1 "IBM Plex Sans Condensed",sans-serif;white-space:nowrap}
+.fig1 span{font-size:13px;color:var(--mut)}
+.sheet{background:#fff;color:#14202e;border:1px solid #c9d2dc;border-radius:4px}
+.sheet h2{font:600 21px/1.15 "IBM Plex Sans Condensed",sans-serif;margin:0;padding:14px 18px 2px}
+.sheet .lead{margin:0;padding:0 18px 6px;color:#4b5a6b;font-size:15px;max-width:85ch}
+.sheet svg{display:block;width:100%;height:auto}
+.sheet svg.tall{max-height:78vh;width:auto;max-width:100%;margin:0 auto}
+.halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.body{padding:6px 18px 14px}
+.split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:700px){.split{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 7px;border-bottom:1px solid #e1e6ec;vertical-align:top}
+th{font-weight:600;color:#4b5a6b;font-size:12px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.d{color:#6b7a8b}
+h3{font:600 16px "IBM Plex Sans Condensed",sans-serif;margin:12px 0 4px}
+ol,ul{padding-left:20px;margin:4px 0}li{margin:3px 0}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#4b5a6b;padding:0 18px 4px}
+.sw{display:inline-block;width:20px;height:11px;vertical-align:-1px;margin-right:5px;border:1px solid #14202e}
+.viewonly .form{display:none}.viewonly .app{grid-template-columns:minmax(0,1fr);max-width:1300px}
+.turnwarn{display:inline-block;background:#fdeceb;color:#c8322b;border:1px solid #f3b6b0;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#14202e;color:#fff;padding:10px 16px;border-radius:4px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@page{size:11in 8.5in;margin:0}@media print{body{background:#fff}header,.form,.viewer,.warn,.figs,.toast{display:none!important}.app{display:block;padding:0;margin:0;max-width:none}.out{display:block}}
+@media(max-width:600px){table{font-size:13px}}
+header{align-items:flex-start}.hb{display:flex;flex-direction:column;gap:6px}.hrow{display:flex;gap:14px;align-items:center}
+.hlogo{width:52px;height:52px;flex:none;border-radius:8px}.hco{display:block;font:700 12px "IBM Plex Sans",sans-serif;letter-spacing:.12em;color:#9fc3ea}
+.hback,.hout{color:#cfe0f2;font-size:14px;text-decoration:none;font-weight:600}.hback:hover,.hout:hover{color:#fff;text-decoration:underline}
+.hout{border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:6px 12px;align-self:center}
+.sitefoot{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 24px}
+#sheets{display:flex;flex-direction:column;gap:20px}
+.sheet svg.fp{display:block;width:100%;height:auto;max-height:78vh;margin:0 auto}
+table.pt{font-size:14px;margin:2px 0 8px}.g,b.g,td.g{color:#0f8a3c}.o{color:#c75400}.small{font-size:13px;color:#4b5a6b}
+ol.cl{padding-left:22px}ol.cl li{margin:4px 0;font-size:14.5px}
+.pd-w svg{display:block;width:100%;height:auto;max-height:230px}
+.scroll{overflow-x:auto}
+.guide{background:#f4f8fb;border:1px solid #d3dae2;border-left:4px solid #6a3fb5;border-radius:0;padding:12px 14px;margin:6px 0 4px}.gsteps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.gstep{background:#fff;border:1px solid #d3dae2;border-radius:6px;padding:10px}.gh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.gn{background:#0e2a4a;color:#fff;border-radius:999px;width:24px;height:24px;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}.gstep svg.gsvg{display:block;width:100%;height:auto;max-height:240px}.gstep p{font-size:14px;margin:6px 0 0}
+.stl{color:#0f6e56;font-weight:700}.stl input{border-color:#5dcaa5;border-width:2px;background:light-dark(#effaf6,#0d2a22)}.swt{display:inline-block;width:13px;height:13px;background:#9fe1cb;border:1.5px solid #0f6e56;border-radius:3px;margin-right:6px;vertical-align:-2px}.stl-h{color:#0f6e56}
+ol.ckl{list-style:none;padding-left:0;counter-reset:ck}ol.ckl>li{position:relative;padding-left:52px;counter-increment:ck;margin:6px 0}ol.ckl>li::before{content:"";position:absolute;left:0;top:3px;width:15px;height:15px;border:1.6px solid #14202e;border-radius:3px;background:#fff}ol.ckl>li::after{content:counter(ck)".";position:absolute;left:22px;top:0;font-weight:700;color:#4b5a6b}
+ul.ckl{list-style:none;padding-left:0}ul.ckl li{position:relative;padding-left:24px;margin:4px 0;font-size:14px}ul.ckl li::before{content:"";position:absolute;left:0;top:3px;width:13px;height:13px;border:1.5px solid #14202e;border-radius:3px}
+.rf{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}.rfc{background:#f6f9fb;border:1px solid #d3dae2;border-radius:6px;padding:10px 12px}.rfc h3{margin:4px 0 6px}
+dl.gl{margin:0;font-size:13.5px}dl.gl dt{font-weight:700;margin-top:6px}dl.gl dd{margin:0 0 2px 0;color:#4b5a6b}
+table.fin td{padding:8px 6px}.ckb{display:inline-block;width:15px;height:15px;border:1.6px solid #14202e;border-radius:3px;vertical-align:-3px}.blank{display:inline-block;min-width:110px;border-bottom:1.5px solid #8d99a6;height:16px}
+.sign{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px}.sign div{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#4b5a6b}.blank.w{min-width:200px}
+details.pk-help{margin:4px 0 2px;font-size:13.5px}details.pk-help summary{cursor:pointer;color:#1f5fa8;font-weight:600}details.pk-help ol{margin:6px 0 2px;padding-left:20px}details.pk-help li{margin:3px 0}
+@media print{header,.form,.viewer,.warn,.figs,.toast,.sitefoot{display:none!important}.app{display:block;padding:0}.sheet{break-inside:avoid;border:0}#sheets{gap:0}.sheet{break-after:page}}
+@media print{@page{size:11in 8.5in;margin:.35in}#sheets{zoom:.8}.sheet{break-inside:auto!important;padding:0!important}}
+</style>
+</head><body>
+<header><div class="hb"><a class="hback" href="ductwork-design.html">&larr; All fittings</a>
+<div class="hrow"><img class="hlogo" src="../assets/logo.svg?v=65" alt="AIRTECH HVAC"><div><span class="hco">AIRTECH HVAC &middot; DUCTWORK DESIGN TOOL</span><h1>Square / rectangular to round</h1><p>Centered transition, 4 triangulated (gore) panels: point-by-point layout, fold lines, cut list.</p></div></div></div>
+<a class="hout" href="../index.html" data-logout>Log out</a></header>
+<div class="app">
+<form class="form" id="f" autocomplete="off">
+<fieldset><legend>Job</legend>
+<label>Job name<input id="name" maxlength="80"></label>
+<label>Notes (gauge, location&hellip;)<textarea id="notes" maxlength="600"></textarea></label>
+</fieldset>
+<fieldset><legend>Square / rectangular end</legend>
+<p class="hint">The round opening is centered on the square/rectangular one (no offset in this version).</p>
+<label>End name<input id="sqName" maxlength="30"></label>
+<div class="row"><label>Width<input id="W" inputmode="decimal"><span class="pv"></span></label>
+<label>Height<input id="H" inputmode="decimal"><span class="pv"></span></label></div>
+<div class="row"><label>Connection<select id="aEnd"><option value="flange">Flange (screws)</option><option value="raw">Raw edge</option></select></label>
+<label>Size<input id="aSize" inputmode="decimal"><span class="pv"></span></label></div>
+</fieldset>
+<fieldset><legend>Round end</legend>
+<label>End name<input id="rdName" maxlength="30"></label>
+<label>Diameter<input id="D" inputmode="decimal"><span class="pv"></span></label>
+<div class="row"><label>Connection<select id="bEnd"><option value="collar">Straight collar</option><option value="raw">Raw edge</option></select></label>
+<label>Size<input id="bSize" inputmode="decimal"><span class="pv"></span></label></div>
+</fieldset>
+<fieldset><legend>Length and layout</legend>
+<div class="row"><label>Length (square face to round face)<input id="L" inputmode="decimal"><span class="pv"></span></label>
+<label>Facets per corner<select id="n"><option value="3">3 (fewest seams)</option><option value="4" selected>4 (standard)</option><option value="6">6 (smoothest)</option></select></label></div>
+<p class="hint">More facets make a rounder-looking transition with more fold lines to mark. 4 is the usual shop choice.</p>
+</fieldset>
+<fieldset><legend>Seams</legend>
+<p class="hint">Top and bottom panels get the Pittsburgh pocket; left and right panels get the male flange that hooks into it &mdash; same convention as the other tools here.</p>
+<div class="row"><label>Pocket allowance<input id="pocket" inputmode="decimal"><span class="pv"></span></label>
+<label>Male flange<input id="male" inputmode="decimal"><span class="pv"></span></label></div>
+<details class="pk-help"><summary>How do I find my pocket allowance?</summary><ol><li>Shear a test strip exactly <b>6"</b> wide.</li><li>Run one long edge through your Pittsburgh, same as a real part.</li><li>Measure from the plain edge to the folded edge of the pocket (where the metal doubles back). Don't measure to the tip of the tail.</li><li>Pocket allowance = 6" minus that number. Example: 5" means <b>1"</b>.</li><li>The male flange should be about 1/16" less than the pocket depth (5/16" pocket &rarr; 1/4" flange).</li></ol></details>
+</fieldset>
+<fieldset><legend>Save and share</legend>
+<div class="btns"><button type="button" class="pri" id="save">Save job</button><button type="button" id="newj">New job</button><button type="button" id="ex">Load example</button></div>
+<div class="btns"><button type="button" id="pdf">Download PDF</button><button type="button" id="copy">Copy cut list</button><button type="button" id="pr">Print drawings</button></div>
+<p class="hint">Saved jobs (on this device):</p><ul class="jobs" id="jobs"></ul>
+</fieldset>
+</form>
+<div class="out">
+<div class="viewer" id="vw"><div class="err" id="err">The 3D view needs WebGL. Every dimension is in the sheets below.</div>
+<div class="vctl" role="toolbar" aria-label="3D view"><button data-v="iso" aria-pressed="true">Iso</button><button data-v="top">Top</button><button data-v="a">Square end</button><button data-v="b">Round end</button><button id="bx" aria-pressed="false">Exploded</button></div></div>
+<div class="warn" id="warn" role="status"></div>
+<div class="figs" id="figs"></div>
+<div id="sheets"></div>
+</div>
+</div>
+<footer class="sitefoot">&copy; <span id="year"></span> AIRTECH HVAC. All rights reserved.</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="../js/vendor/three.min.js?v=65"></script>
+<script src="../js/vendor/OrbitControls.js?v=65"></script>
+<script src="../js/vendor/jspdf.umd.min.js?v=65"></script>
+<script>
+'use strict';
+/* =========================================================
+   AIRTECH HVAC — Ductwork Design Tool: Square / rectangular to round
+   Four triangulated ("gore") panels: Bottom, Right side, Top, Left side.
+   Top & bottom: Pittsburgh pocket on both end seams (female). Left & right: male flange (male).
+   Centered only (no eccentric offset in this version). All sizes to the outside corner lines.
+   Inches. Layout rounded to 1/8".
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+const DEN = 8;
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function fr(x, den = DEN) { const neg = x < -1e-9; x = Math.abs(x); let n = Math.round(x * den); const w = Math.floor(n / den), r = n % den; let s; if (r === 0) s = String(w); else { const g = gcd(r, den); s = (w ? w + ' ' : '') + (r / g) + '/' + (den / g); } return (neg ? '-' : '') + s + '"'; }
+const dec = x => x.toFixed(3);
+const anA = s => /^(8|11|18)(?!\d)|^8\d/.test(String(s)) ? 'an' : 'a';
+const deg = r => r * 180 / Math.PI, rad = d => d * Math.PI / 180;
+function parseIn(s) {
+  s = String(s ?? '').trim().replace(/[″"”]/g, '').replace(/in(ches)?$/i, '').trim(); if (!s) return null;
+  let neg = false; if (s[0] === '-') { neg = true; s = s.slice(1).trim(); }
+  s = s.replace(/(\d)-(\d)/g, '$1 $2'); let t = 0;
+  for (const p of s.split(/\s+/)) { if (p.includes('/')) { const [n, d] = p.split('/').map(Number); if (!isFinite(n) || !isFinite(d) || d === 0) return null; t += n / d; } else { const v = Number(p); if (!isFinite(v)) return null; t += v; } }
+  return neg ? -t : t;
+}
+const E8 = 1 / 8;
+const r8 = x => Math.round(x / E8) * E8;
+
+/* ---------- form ---------- */
+const FIELDS = ['name', 'notes', 'sqName', 'W', 'H', 'aEnd', 'aSize', 'rdName', 'D', 'bEnd', 'bSize', 'L', 'n', 'pocket', 'male'];
+const NUMF = ['W', 'H', 'D', 'L', 'aSize', 'bSize', 'pocket', 'male'];
+const EXAMPLE = { name: '16 x 16 plenum to 10in branch (example)', notes: '', sqName: 'Plenum end', W: '16', H: '16', aEnd: 'flange', aSize: '1/2', rdName: 'Branch end', D: '10', bEnd: 'collar', bSize: '1', L: '8', n: '4', pocket: '3/4', male: '1/4' };
+const BLANK = { name: '', notes: '', sqName: 'Square end', W: '', H: '', aEnd: 'flange', aSize: '1/2', rdName: 'Round end', D: '', bEnd: 'collar', bSize: '1', L: '', n: '4', pocket: '3/4', male: '1/4' };
+function readForm() { const j = {}; FIELDS.forEach(k => { const e = $(k); j[k] = e ? e.value : ''; }); return j; }
+function fillForm(j) { FIELDS.forEach(k => { const e = $(k); if (e && j[k] !== undefined) e.value = j[k]; }); }
+
+/* ---------- geometry helpers (2D), same conventions as the other ductwork tools ---------- */
+const P2 = (x, y) => [x, y];
+const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]], sub2 = (a, b) => [a[0] - b[0], a[1] - b[1]], mul2 = (a, k) => [a[0] * k, a[1] * k];
+const len2 = a => Math.hypot(a[0], a[1]);
+const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-7;
+function dedupe(pts) { const o = []; pts.forEach(p => { if (!o.length || !same(o[o.length - 1], p)) o.push(p); }); return o; }
+function offsetLine(pts, d) {
+  const n = pts.length, nr = (a, b) => { const v = sub2(b, a), l = len2(v) || 1; return [v[1] / l, -v[0] / l]; };
+  return pts.map((p, i) => {
+    let m;
+    if (i === 0) m = nr(pts[0], pts[1]); else if (i === n - 1) m = nr(pts[n - 2], pts[n - 1]);
+    else { const a = nr(pts[i - 1], pts[i]), b = nr(pts[i], pts[i + 1]); const s = [a[0] + b[0], a[1] + b[1]]; const ls = len2(s); if (ls < 1e-9) m = a; else { const u = [s[0] / ls, s[1] / ls]; const c = u[0] * a[0] + u[1] * a[1]; m = mul2(u, 1 / Math.max(c, 0.25)); } }
+    return add2(p, mul2(m, d));
+  });
+}
+function lineX(a, b, c, d) { const r = sub2(b, a), q = sub2(d, c), den = r[0] * q[1] - r[1] * q[0]; if (Math.abs(den) < 1e-12) return null; const t = ((c[0] - a[0]) * q[1] - (c[1] - a[1]) * q[0]) / den; return add2(a, mul2(r, t)); }
+function buildOutline(edges) {
+  const n = edges.length, offs = edges.map(e => (e.a > 1e-9 && e.pts.length > 1) ? offsetLine(e.pts, e.a) : null);
+  for (let i = 0; i < n; i++) {
+    const o1 = offs[i], o2 = offs[(i + 1) % n]; if (!o1 || !o2) continue;
+    const p = edges[i].pts, q = edges[(i + 1) % n].pts, d1 = sub2(p[p.length - 1], p[p.length - 2]), d2 = sub2(q[1], q[0]), cr = d1[0] * d2[1] - d1[1] * d2[0];
+    if (cr < -1e-9 * len2(d1) * len2(d2)) { const X = lineX(o1[o1.length - 2], o1[o1.length - 1], o2[0], o2[1]); if (X) { o1[o1.length - 1] = X; o2[0] = X; } }
+  }
+  const out = [], strips = [];
+  edges.forEach((e, i) => {
+    const o = offs[i];
+    if (o) { out.push(...o, e.pts[e.pts.length - 1]); strips.push({ kind: e.kind, q: e.pts.concat(o.slice().reverse()) }); }
+    else out.push(...e.pts.slice(1));
+  });
+  let o = dedupe(out); if (same(o[0], o[o.length - 1])) o.pop();
+  return { outline: o, strips };
+}
+function reliefCuts(ol) { const n = ol.length, r = []; for (let i = 0; i < n; i++) { const a = ol[(i + n - 1) % n], c = ol[(i + 1) % n]; if (same(a, c)) r.push([a, ol[i]]); } return r; }
+function bbox(pts) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }; }
+
+/* ---------- triangulation (gore) flattening, exact SSS — validated separately before being placed here ---------- */
+function circleIntersect(A, rA, B, rB) {
+  const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy); if (d < 1e-9) return null;
+  let a = (rA * rA - rB * rB + d * d) / (2 * d); let h2 = rA * rA - a * a; if (h2 < 0) { if (h2 > -1e-6) h2 = 0; else return null; }
+  const h = Math.sqrt(h2), mx = A[0] + a * dx / d, my = A[1] + a * dy / d, px = -dy / d, py = dx / d;
+  return [[mx + h * px, my + h * py], [mx - h * px, my - h * py]];
+}
+function segInt(p1, p2, p3, p4) {
+  const d = (p2[0] - p1[0]) * (p4[1] - p3[1]) - (p2[1] - p1[1]) * (p4[0] - p3[0]); if (Math.abs(d) < 1e-12) return false;
+  const t = ((p3[0] - p1[0]) * (p4[1] - p3[1]) - (p3[1] - p1[1]) * (p4[0] - p3[0])) / d;
+  const u = ((p3[0] - p1[0]) * (p2[1] - p1[1]) - (p3[1] - p1[1]) * (p2[0] - p1[0])) / d;
+  return t > 1e-9 && t < 1 - 1e-9 && u > 1e-9 && u < 1 - 1e-9;
+}
+function selfIntersects(poly) {
+  const n = poly.length;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { if (j === i || j === (i + 1) % n || i === (j + 1) % n) continue; if (segInt(poly[i], poly[(i + 1) % n], poly[j], poly[(j + 1) % n])) return true; }
+  return false;
+}
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const nrm3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const acosd = c => deg(Math.acos(Math.max(-1, Math.min(1, c))));
+function buildPanel(SA, SB, thetaA, thetaB, C, R, L, n) {
+  const S3 = [], Cc3 = [];
+  for (let i = 0; i <= n; i++) { const t = i / n; S3.push([SA[0] + (SB[0] - SA[0]) * t, SA[1] + (SB[1] - SA[1]) * t, 0]);
+    const th = thetaA + (thetaB - thetaA) * t; Cc3.push([C[0] + R * Math.cos(th), C[1] + R * Math.sin(th), L]); }
+  const rung = [], diag = [], side = [], chord = [];
+  for (let i = 0; i <= n; i++) rung.push(dist3(S3[i], Cc3[i]));
+  for (let i = 0; i < n; i++) { diag.push(dist3(S3[i], Cc3[i + 1])); side.push(dist3(S3[i], S3[i + 1])); chord.push(dist3(Cc3[i], Cc3[i + 1])); }
+  const qS = [[0, 0]], qC = [[0, rung[0]]];
+  for (let i = 0; i < n; i++) {
+    const sol1 = circleIntersect(qS[i], diag[i], qC[i], chord[i]); const cnext = sol1[0][1] >= sol1[1][1] ? sol1[0] : sol1[1]; qC.push(cnext);
+    const sol2 = circleIntersect(qS[i], side[i], cnext, rung[i + 1]); const snext = sol2[0][1] >= sol2[1][1] ? sol2[0] : sol2[1]; qS.push(snext);
+  }
+  const ang0 = Math.atan2(qS[n][1] - qS[0][1], qS[n][0] - qS[0][0]);
+  const rot = p => { const x = p[0] - qS[0][0], y = p[1] - qS[0][1], c = Math.cos(-ang0), s = Math.sin(-ang0); return [x * c - y * s, x * s + y * c]; };
+  let QS = qS.map(rot), QC = qC.map(rot);
+  const avgY = QC.reduce((a, p) => a + p[1], 0); const flip = avgY < 0;
+  if (flip) { QS = QS.map(p => [p[0], -p[1]]); QC = QC.map(p => [p[0], -p[1]]); }
+  const normal = (p0, p1, p2) => nrm3(cross3(sub3(p1, p0), sub3(p2, p0)));
+  const A = [], B = [];
+  for (let i = 0; i < n; i++) { A.push(normal(S3[i], S3[i + 1], Cc3[i + 1])); B.push(normal(S3[i], Cc3[i + 1], Cc3[i])); }
+  const folds = [];
+  for (let i = 0; i < n; i++) folds.push({ type: 'diag', a: QS[i], b: QC[i + 1], angle: 180 - acosd(dot3(A[i], B[i])) });
+  for (let i = 1; i < n; i++) folds.push({ type: 'rung', a: QS[i], b: QC[i], angle: 180 - acosd(dot3(A[i - 1], B[i])) });
+  return { QS, QC, rung, diag, side, chord, folds, S3, Cc3 };
+}
+function cornerAngles(W, H) {
+  const cx = W / 2, cy = H / 2, corners = [[0, 0], [W, 0], [W, H], [0, H]];
+  const angle = p => Math.atan2(p[1] - cy, p[0] - cx);
+  let thetas = corners.map(angle);
+  for (let i = 1; i < 4; i++) while (thetas[i] <= thetas[i - 1]) thetas[i] += 2 * Math.PI;
+  return { corners, thetas, cx, cy };
+}
+
+/* ---------- compute ---------- */
+const FNAME = { W: 'Width', H: 'Height', D: 'Round diameter', L: 'Length', aSize: 'Square end connection size', bSize: 'Round end connection size', pocket: 'Pocket allowance', male: 'Male flange' };
+const PNAMES = ['Bottom', 'Right side', 'Top', 'Left side'];
+function compute(j) {
+  const v = {}, rnd = [], warn = [];
+  for (const k of NUMF) {
+    const raw = parseIn(j[k]); let x = raw;
+    const opt = (k === 'aSize' && j.aEnd === 'raw') || (k === 'bSize' && j.bEnd === 'raw');
+    const el = $(k); if (el) el.classList.toggle('bad', raw === null && !opt);
+    if (x !== null) { let rr = r8(x); let why = ''; if (Math.abs(x) > 1e-9 && Math.abs(rr) < E8) { rr = E8; why = 'min'; } else if (Math.abs(rr - x) > 1e-9) why = 'round';
+      if (why && !opt) rnd.push(why === 'min' ? `${FNAME[k]}: ${dec(x)}" is smaller than 1/8", so it was set to 1/8".` : `${FNAME[k]}: ${String(j[k]).trim()}" was rounded to ${fr(rr)}.`);
+      x = rr; }
+    v[k] = x;
+    const pv = el && el.parentElement.querySelector('.pv'); if (pv) pv.textContent = x === null ? '' : `= ${dec(x)}"`;
+  }
+  if (!v.W || !v.H || !v.D || !v.L) return { err: 'Enter the square width, height, round diameter and length to see the transition.' };
+  const n = Math.max(3, Math.min(8, parseInt(j.n, 10) || 4));
+  const W = v.W, H = v.H, D = v.D, R = D / 2, L = v.L;
+  const endA = { type: j.aEnd, size: j.aEnd === 'raw' ? 0 : (v.aSize || 0) }, endB = { type: j.bEnd, size: j.bEnd === 'raw' ? 0 : (v.bSize || 0) };
+  const pk = v.pocket || 0, male = v.male || 0;
+  if (rnd.length) warn.push('Rounded to the nearest 1/8": ' + rnd.join(' '));
+  if (Math.max(W, H) > 48 || D > 48) warn.push('Over 48": check your shear, brake and flanger capacity, and the duct gauge for this size.');
+  if (D >= Math.min(W, H) * 1.6) warn.push(`The round diameter (${fr(D)}) is large next to the square side (${fr(Math.min(W,H))}). Double-check this is the shape you want.`);
+  const { corners, thetas, cx, cy } = cornerAngles(W, H);
+  const female = ['Bottom', 'Top'];
+  let maxSlopeDeg = 0, anySelfX = false;
+  const panels = PNAMES.map((name, q) => {
+    const SA = [...corners[q], 0], SB = [...corners[(q + 1) % 4], 0];
+    const thetaB = (q === 3) ? thetas[0] + 2 * Math.PI : thetas[(q + 1) % 4];
+    const res = buildPanel(SA, SB, thetas[q], thetaB, [cx, cy], R, L, n);
+    for (let i = 0; i <= n; i++) { const t = i / n, Sx = SA[0] + (SB[0] - SA[0]) * t, Sy = SA[1] + (SB[1] - SA[1]) * t;
+      const planar = Math.hypot(res.Cc3[i][0] - Sx, res.Cc3[i][1] - Sy); maxSlopeDeg = Math.max(maxSlopeDeg, deg(Math.atan2(planar, L))); }
+    return { name, isFemale: female.includes(name), ...res };
+  });
+  if (maxSlopeDeg > 65) warn.push(`This piece is abrupt: panels slope up to ${maxSlopeDeg.toFixed(0)}° from straight-through flow. A longer piece or a smaller size change between the two ends will lie flatter and fit together more easily.`);
+  panels.forEach((p, qi) => {
+    const seamKind = p.isFemale ? 'pocket' : 'male', seamA = p.isFemale ? pk : male;
+    const edges = [
+      { pts: p.QS, a: (endA.type === 'raw' ? 0 : endA.size), kind: endA.type, name: 'square' },
+      { pts: [p.QS[n], p.QC[n]], a: seamA, kind: seamKind, name: 'seamR' },
+      { pts: p.QC.slice().reverse(), a: (endB.type === 'raw' ? 0 : endB.size), kind: endB.type, name: 'round' },
+      { pts: [p.QC[0], p.QS[0]], a: seamA, kind: seamKind, name: 'seamL' }
+    ];
+    const co = buildOutline(edges);
+    p.outline = co.outline; p.strips = co.strips; p.edges = edges;
+    p.W = Math.max(0, ...co.outline.map(o => o[0])); p.H = Math.max(0, ...co.outline.map(o => o[1]));
+    p.selfX = selfIntersects(co.outline); if (p.selfX) anySelfX = true;
+    p.seamLenL = len2(sub2(p.QC[0], p.QS[0])); p.seamLenR = len2(sub2(p.QS[n], p.QC[n]));
+    p.relief = reliefCuts(co.outline);
+  });
+  if (anySelfX) return { err: `At these proportions, one or more panels overlap themselves when flattened — this piece can't be marked out as drawn. Try a longer length, a smaller round diameter, fewer facets, or a smaller difference between the square and round ends.` };
+  const pieces = [
+    { p: panels[0], qty: 2, key: 'bottom', title: 'Top & bottom (female)', note: 'Identical blanks: shear 2, lay out one, then trace it onto the second.' },
+    { p: panels[1], qty: 2, key: 'side', title: 'Left & right side (male)', note: 'Identical blanks: shear 2, lay out one, then trace it onto the second.' }
+  ];
+  return { j, W, H, D, R, L, n, endA, endB, pk, male, cx, cy, corners, thetas, panels, warn, maxSlopeDeg, pieces };
+}
+
+/* ---------- SVG drawing (same sheetSVG convention as the other tools) ---------- */
+const INK = '#14202e', BEND = '#c8322b', GREEN = '#0f8a3c', ORT = '#c75400', ORF = '#ffc58a', NEON = '#39ff14', NEOT = '#0a8a0a', COL = '#dcefe3', BLUE = '#1f5fa8';
+function sheetSVG(p, opts = {}) {
+  const pad = Math.max(p.W, p.H) * 0.09 + 1.2, padB = pad + (opts.padB || 0), W = p.W + pad * 2, H = p.H + pad + padB; const S = Math.min(900 / W, 620 / H, 60);
+  const X = x => ((x + pad) * S).toFixed(1), Y = y => ((p.H - y + pad) * S).toFixed(1); const fs = Math.max(11, Math.min(16, 0.018 * Math.max(W, H) * S));
+  const pts = a => a.map(q => X(q[0]) + ',' + Y(q[1])).join(' ');
+  const el = [];
+  el.push(`<rect x="${X(0)}" y="${Y(p.H)}" width="${(p.W * S).toFixed(1)}" height="${(p.H * S).toFixed(1)}" fill="#f6faf7" stroke="${GREEN}" stroke-width="1.4" stroke-dasharray="7 4"/>`);
+  el.push(`<polygon points="${pts(p.outline)}" fill="#fff"/>`);
+  p.strips.forEach(s => el.push(`<polygon points="${pts(s.q)}" fill="${s.kind === 'pocket' ? NEON : s.kind === 'male' || s.kind === 'flange' ? ORF : COL}" stroke="none" opacity="${s.kind === 'pocket' ? 0.8 : 1}"/>`));
+  (opts.lines || []).forEach(l => el.push(`<polyline points="${pts(l.p)}" fill="none" stroke="${l.c || BEND}" stroke-width="${l.w || 2}" ${l.d ? `stroke-dasharray="${l.d}"` : ''} stroke-linejoin="round"/>`));
+  el.push(`<polygon points="${pts(p.outline)}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`);
+  reliefCuts(p.outline).forEach(r => el.push(`<polyline points="${pts(r)}" fill="none" stroke="${BEND}" stroke-width="3.4" stroke-linecap="round"/>`));
+  (opts.dots || []).forEach(d => { el.push(`<circle cx="${X(d.p[0])}" cy="${Y(d.p[1])}" r="${d.r || 4}" fill="${d.c || INK}"/>`); if (d.t) el.push(`<text x="${(+X(d.p[0]) + (d.dx || 8)).toFixed(1)}" y="${(+Y(d.p[1]) + (d.dy || -8)).toFixed(1)}" font-size="${fs * 0.85}" font-weight="700" fill="${d.c || INK}" text-anchor="${d.a || 'start'}" class="halo">${d.t}</text>`); });
+  (opts.texts || []).forEach(t => el.push(`<text x="${X(t.p[0])}" y="${Y(t.p[1])}" font-size="${fs * (t.s || 1)}" font-weight="${t.w || 700}" fill="${t.c || INK}" text-anchor="${t.a || 'middle'}" class="halo"${t.rot ? ` transform="rotate(${t.rot} ${X(t.p[0])} ${Y(t.p[1])})"` : ''}>${t.t}</text>`));
+  el.push(`<text x="${X(p.W / 2)}" y="${(+Y(0) + fs * 2.1 + (opts.padB || 0) * S).toFixed(1)}" font-size="${fs}" font-weight="700" fill="${GREEN}" text-anchor="middle">BLANK ${fr(p.W)} (${dec(p.W)})</text>`);
+  el.push(`<text x="${(+X(p.W) + fs * 1.4).toFixed(1)}" y="${Y(p.H / 2)}" font-size="${fs}" font-weight="700" fill="${GREEN}" text-anchor="middle" transform="rotate(-90 ${(+X(p.W) + fs * 1.4).toFixed(1)} ${Y(p.H / 2)})">BLANK ${fr(p.H)} (${dec(p.H)})</text>`);
+  return `<svg viewBox="0 0 ${(W * S).toFixed(0)} ${(H * S).toFixed(0)}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Condensed, Arial Narrow, Arial, sans-serif" class="fp">${el.join('')}</svg>`;
+}
+function miniSVG(c, draw) {
+  const pad = Math.max(c.W, c.H) * 0.16 + 0.8, W = c.W + pad * 2, H = c.H + pad * 2, S = 300 / Math.max(W, H);
+  const X = x => ((x + pad) * S).toFixed(1), Y = y => ((c.H - y + pad) * S).toFixed(1), fs = 12.5;
+  const P = a => a.map(q => X(q[0]) + ',' + Y(q[1])).join(' ');
+  const g = { S, fs, X, Y,
+    poly: (a, f, st, sw, d) => `<polygon points="${P(a)}" fill="${f || 'none'}" stroke="${st || 'none'}" stroke-width="${sw || 1}"${d ? ` stroke-dasharray="${d}"` : ''} stroke-linejoin="round"/>`,
+    line: (a, st, sw, d) => `<polyline points="${P(a)}" fill="none" stroke="${st}" stroke-width="${sw || 2}"${d ? ` stroke-dasharray="${d}"` : ''} stroke-linecap="round" stroke-linejoin="round"/>`,
+    dot: (p, col, r) => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${r || 4.5}" fill="${col || INK}"/>`,
+    text: (p, t, col, a, dx, dy, w) => `<text x="${(+X(p[0]) + (dx || 0)).toFixed(1)}" y="${(+Y(p[1]) + (dy || 0)).toFixed(1)}" font-size="${fs}" font-weight="${w || 700}" fill="${col || INK}" text-anchor="${a || 'middle'}" class="halo">${t}</text>`
+  };
+  const base = `<rect x="${X(0)}" y="${Y(c.H)}" width="${(c.W * S).toFixed(1)}" height="${(c.H * S).toFixed(1)}" fill="#f6faf7" stroke="${GREEN}" stroke-width="1.4"/>`;
+  return `<svg viewBox="0 0 ${(W * S).toFixed(0)} ${(H * S).toFixed(0)}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Condensed, Arial Narrow, Arial, sans-serif" class="gsvg">${base}${draw(g)}</svg>`;
+}
+function easyTurn(w, h) { if (!w || !h) return false; const lo = Math.min(w, h), hi = Math.max(w, h), d = hi - lo; return d < 1e-6 || d <= 6 || (d / hi) <= 0.15; }
+function turnBadge(w, h) { return easyTurn(w, h) ? ' <span class="turnwarn" title="Sides are close: easy to lay this blank the wrong way">⚠ Easy to turn</span>' : ''; }
+function cornerTag(g, c) {
+  const ax = Math.min(c.W, c.H) * 0.1 + 0.6, ay0 = Math.min(c.H, c.W) * 0.12, ay1 = ay0 + Math.min(c.H * 0.4, 2.2);
+  const x = +g.X(ax), y0 = +g.Y(ay0), y1 = +g.Y(ay1);
+  return `<circle cx="${g.X(0)}" cy="${g.Y(0)}" r="6" fill="none" stroke="#c8322b" stroke-width="2.6"/><line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#c8322b" stroke-width="2.6" stroke-linecap="round"/><polygon points="${x},${(y1 - 9).toFixed(1)} ${(x - 5).toFixed(1)},${(y1 + 1).toFixed(1)} ${(x + 5).toFixed(1)},${(y1 + 1).toFixed(1)}" fill="#c8322b"/>`;
+}
+/* ---------- panel layout: point-by-point (no arcs, no pivots — every fold line joins two marked points) ---------- */
+function panelPoints(p) { return p.QS.map((q, i) => ({ k: `S${i}`, p: q, chain: 'square' })).concat(p.QC.map((q, i) => ({ k: `C${i}`, p: q, chain: 'round' }))); }
+function panelSVG(p) {
+  const flagged = easyTurn(p.W, p.H);
+  const lines = [], dots = [], texts = [];
+  p.edges.forEach(e => { if (e.name === 'seamL' || e.name === 'seamR') lines.push({ p: e.pts, c: BEND, d: '9 5', w: 2 }); });
+  p.folds.forEach(f => lines.push({ p: [f.a, f.b], c: '#2f8f5b', d: '4 3', w: 1.4 }));
+  p.QS.forEach((q, i) => dots.push({ p: q, c: GREEN, r: 3.6 }));
+  p.QC.forEach((q, i) => dots.push({ p: q, c: BLUE, r: 3.6 }));
+  texts.push({ p: [(p.QS[0][0] + p.QS[p.QS.length - 1][0]) / 2, Math.max(0.01, p.QS[0][1] - 0.001)], t: `${p.name.toUpperCase()} · cut 2 the same`, s: 1.05, c: '#2f6b4a' });
+  if (flagged) { /* tag drawn via miniSVG ghost when used in the guide; main sheet SVG keeps a corner note */ }
+  return sheetSVG(p, { lines, dots, texts });
+}
+
+/* ---------- step-by-step layout guide ---------- */
+function panelGuideSteps(M, p) {
+  const n = M.n, flagged = easyTurn(p.W, p.H), scrap = !p.outline.some(q => Math.abs(q[0]) < 1e-6 && Math.abs(q[1]) < 1e-6);
+  const ghost = g => g.poly(p.outline, 'none', '#b9c3ce', 1, '4 3') + (flagged ? cornerTag(g, p) : '');
+  const steps = [];
+  const tagNote = flagged ? ` <b style="color:#c8322b">This blank is easy to turn — the sides are close.</b> Right after shearing, circle the zero corner, write "Square side ${fr(p.W)} in" along the bottom edge, and draw an Up arrow on the outside face.${scrap ? ' You can also snip a small 45° clip off that corner now (it falls in the scrap here) so you can feel which corner is zero.' : ''}` : '';
+  steps.push({ t: 'Find zero', d: `Shear the blank <b class="g">${fr(p.W)} × ${fr(p.H)}</b> and lay it <b>outside face up</b>. The <b>bottom-left corner (S0) is zero</b>: every point below is measured from the left edge, then up from the bottom edge.${tagNote}`,
+    svg: miniSVG(p, g => ghost(g) + g.dot([0, 0], INK, 6) + g.text([0, 0], 'ZERO', INK, 'start', 9, -9)) });
+  steps.push({ t: 'Plot the square-side points', d: `Along the bottom, mark points S0&ndash;S${n} from the table: each is a distance across from zero, at 0" up (they sit right on the bottom edge, in a very slight straight-ish line — mark each one, don't assume they're evenly spaced).`,
+    svg: miniSVG(p, g => { let s = ghost(g); p.QS.forEach((q, i) => s += g.dot(q, GREEN, 4) + g.text(q, 'S' + i, GREEN, 'middle', 0, -9, 700)); return s; }) });
+  steps.push({ t: 'Plot the round-side points', d: `Mark points C0&ndash;C${n} from the table: each is a distance across from zero, then a distance up from the bottom edge. These step up and across — plot every one, don't try to eyeball a curve.`,
+    svg: miniSVG(p, g => { let s = ghost(g); p.QS.forEach(q => s += g.dot(q, GREEN, 3)); p.QC.forEach((q, i) => s += g.dot(q, BLUE, 4) + g.text(q, 'C' + i, BLUE, 'middle', 0, -9, 700)); return s; }) });
+  steps.push({ t: 'Connect the dots', d: `With a straightedge, join S0&rarr;S1&rarr;&hellip;&rarr;S${n} along the bottom, and C0&rarr;C1&rarr;&hellip;&rarr;C${n} along the top: these are the <b>cut</b> lines for the square and round edges (unless an allowance is added outside them &mdash; see the next step). Then join the two ends: S0&ndash;C0 and S${n}&ndash;C${n} (the seam lines to the next panel).`,
+    svg: miniSVG(p, g => { let s = ghost(g); s += g.line(p.QS, INK, 2.2); s += g.line(p.QC, INK, 2.2); s += g.line([p.QS[0], p.QC[0]], BEND, 2.2, '9 5'); s += g.line([p.QS[n], p.QC[n]], BEND, 2.2, '9 5'); return s; }) });
+  steps.push({ t: 'Mark the fold lines', d: `Every fold line simply joins two points you've already marked &mdash; no new measuring. Draw them all as light dashed lines: ${n} lines from each S point to the next C point (S<sub>i</sub>&ndash;C<sub>i+1</sub>), plus ${n - 1} more straight across from each inner S point to the C point directly above it (S<sub>i</sub>&ndash;C<sub>i</sub>, i = 1 to ${n - 1}). Use the fold angle table to see which lines bend more.`,
+    svg: miniSVG(p, g => { let s = ghost(g) + g.line(p.QS, '#b9c3ce', 1.4) + g.line(p.QC, '#b9c3ce', 1.4); p.folds.forEach(f => s += g.line([f.a, f.b], GREEN, 1.8, '4 3')); return s; }) });
+  const seamKind = p.isFemale ? `${fr(M.pk)} Pittsburgh pocket` : `${fr(M.male)} male flange`;
+  const endTxt = e => e.type === 'raw' ? 'raw edge' : `${fr(e.size)} ${e.type === 'flange' ? 'screw flange' : 'straight collar'}`;
+  steps.push({ t: 'Add the edges and cut', d: `Outside the two seam lines (S0&ndash;C0 and S${n}&ndash;C${n}) add the <b>${seamKind}</b> allowance &mdash; these hook into the matching allowance on the next panel around. Outside the square-side line add the ${endTxt(M.endA)} (if any); outside the round-side line add the ${endTxt(M.endB)} (if any). Cut on the outermost line, notching each corner back to the net corner point.${(p.relief || []).length ? ' Snip the short relief cuts shown in red where two allowances meet at a corner.' : ''} Then trace this panel onto the second blank and cut it the same: <b>cut 2 the same</b>.`,
+    svg: miniSVG(p, g => { let s = ''; p.strips.forEach(st => s += g.poly(st.q, st.kind === 'male' ? ORF : st.kind === 'pocket' ? NEON : COL, 'none')); s += g.poly(p.outline, 'none', INK, 2.2); (p.relief || []).forEach(r => s += g.line(r, BEND, 2.6)); return s; }) });
+  return steps;
+}
+function guideHTML(M, p) {
+  const st = panelGuideSteps(M, p);
+  return `<div class="guide"><h3>Lay out ${esc(p.name.toLowerCase())} panel, step by step</h3><div class="gsteps">${st.map((s, i) => `<div class="gstep"><div class="gh"><span class="gn">${i + 1}</span><b>${s.t}</b></div>${s.svg}<p>${s.d}</p></div>`).join('')}</div></div>`;
+}
+function panelTable(M, p) {
+  const n = M.n, rows = [];
+  p.QS.forEach((q, i) => rows.push([`S${i} (square side)`, fr(q[0]), fr(q[1])]));
+  p.QC.forEach((q, i) => rows.push([`C${i} (round side)`, fr(q[0]), fr(q[1])]));
+  const foldRows = p.folds.map(f => [`${f.a === p.QS[0] ? '' : ''}fold`, fr(len2(sub2(f.b, f.a))), `${f.angle.toFixed(0)}°`]);
+  // name the fold rows properly: find indices
+  const foldNamed = [];
+  for (let i = 0; i < n; i++) foldNamed.push([`S${i} – C${i + 1}`, fr(len2(sub2(p.folds[i].a, p.folds[i].b))), `${p.folds[i].angle.toFixed(0)}°`]);
+  for (let i = n; i < p.folds.length; i++) { const k = i - n + 1; foldNamed.push([`S${k} – C${k}`, fr(len2(sub2(p.folds[i].a, p.folds[i].b))), `${p.folds[i].angle.toFixed(0)}°`]); }
+  return `<table class="pt"><thead><tr><th>Point</th><th class="n">From left edge</th><th class="n">Up from bottom</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="n"><b>${r[1]}</b></td><td class="n"><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>
+  <h3>Fold lines (each joins two points already marked)</h3><table class="pt"><thead><tr><th>Line</th><th class="n">Length</th><th class="n">Fold angle*</th></tr></thead><tbody>${foldNamed.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')}</tbody></table>
+  <p class="small">*Fold angle is measured flat-out = 180°. Every fold bends the same way: the outside face stays convex (it becomes the outside of the gentle curve). Seam lengths: left seam (S0–C0) <b>${fr(p.seamLenL)}</b>, right seam (S${n}–C${n}) <b>${fr(p.seamLenR)}</b> — these match the neighboring panel exactly.</p>`;
+}
+
+/* ---------- read first / final checks / Pittsburgh diagram (same pattern as the other tools) ---------- */
+function readFirstHTML(M) {
+  const tools = ['Tape measure (1/8" marks are all you need)', 'Framing square', 'Scribe or fine marker, straightedge', 'Hand seamer or a bar folder for the short fold lines', 'Shear and snips', 'Pittsburgh machine', 'Power flanger or hand seamer for the end flange/collar', 'Mallet', 'Sealant or foil tape'];
+  const safety = ['Gloves on: sheared edges are sharp.', 'Eye protection at the shear, brake and Pittsburgh.', 'Keep fingers clear of the brake leaf and the Pittsburgh rolls.'];
+  const words = [['Panel', 'One of the 4 flat pieces (bottom, right, top, left) that together make the transition.'], ['Gore / triangulation', 'The method: the warped square-to-round surface is approximated by flat triangular facets so it can be laid out flat.'], ['S point / C point', 'A marked point on the square-side edge (S) or the round-side edge (C) of a panel, numbered 0 upward.'], ['Fold line', 'A line between two marked points where the flat panel bends slightly to approximate the curve. Every fold line here is straight — there are no arcs to swing.'], ['Seam', 'The S0–C0 or Sn–Cn edge where one panel joins the next panel around.'], ['Pittsburgh pocket', `The ${fr(M.pk)} folded pocket on the top & bottom panels' seam edges.`], ['Male flange', `The ${fr(M.male)} lip on the left & right panels' seam edges that hooks into the pocket.`]];
+  return `<div class="rf"><div class="rfc"><h3>Tools</h3><ul class="ckl">${tools.map(t => `<li>${t}</li>`).join('')}</ul><h3>Safety</h3><ul class="small">${safety.map(t => `<li>${t}</li>`).join('')}</ul></div>
+  <div class="rfc"><h3>How every point is measured</h3><p class="small">Lay the blank <b>outside face up</b>. Every point has two numbers: <b>from the left edge</b> (along the bottom edge), then <b>up</b> from the bottom edge with your square. There are no pivots or arcs to swing — every line is straight, between two points you've already marked.</p><p class="small">Work in order: bottom & top panels, then left & right panels, then forming and assembly. Tick each box as you go.</p></div>
+  <div class="rfc"><h3>Words used here</h3><dl class="gl">${words.map(w => `<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join('')}</dl></div></div>`;
+}
+function finalHTML(M) {
+  const rows = [[`${esc(M.j.sqName || 'Square end')} opening (outside)`, `${fr(M.W)} × ${fr(M.H)}`], [`${esc(M.j.rdName || 'Round end')} opening (outside)`, fr(M.D) + ' dia'], ['Length', fr(M.L)]];
+  if (M.endA.size > 0) rows.push([`${esc(M.j.sqName || 'Square end')} ${M.endA.type === 'flange' ? 'screw flange' : 'collar'}`, fr(M.endA.size)]);
+  if (M.endB.size > 0) rows.push([`${esc(M.j.rdName || 'Round end')} ${M.endB.type === 'flange' ? 'screw flange' : 'collar'}`, fr(M.endB.size)]);
+  rows.push(['All four seams closed tight, no gaps', ''], ['Corner notches sealed', ''], ['Round opening true and not oval', '']);
+  return `<table class="pt fin"><thead><tr><th></th><th>Check</th><th class="n">Should be</th><th class="n">Measured</th></tr></thead><tbody>${rows.map(c => `<tr><td><span class="ckb"></span></td><td>${c[0]}</td><td class="n"><b>${c[1]}</b></td><td class="n"><span class="blank"></span></td></tr>`).join('')}</tbody></table>
+  <div class="sign"><div><small>Fabricated by</small><span class="blank w"></span></div><div><small>Date</small><span class="blank w"></span></div><div><small>Checked by</small><span class="blank w"></span></div></div>`;
+}
+function pittDetail(M) {
+  const T = 5; const st = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w || T}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const Y = 104, W1 = Y - 9, W2 = Y - 27;
+  const wrap = (o, closed) => { const L = o + 6, C = o + 122, pk = C - 46; const lp = `M${L},${Y} L${C},${Y} A4.5,4.5 0 0 0 ${C},${W1} L${pk},${W1} A9,9 0 0 1 ${pk},${W2} L${C},${W2}`; const tl = closed ? `M${C},${W2} L${C + 16},${W2} Q${C + 23},${W2} ${C + 23},${W2 + 7} L${C + 23},${W2 + 38}` : `M${C},${W2} L${C + 34},${W2}`; return st(lp, '#6f7d8b') + st(lp, NEON, T - 1.6) + st(tl, '#6f7d8b') + st(tl, NEON, T - 1.6); };
+  const cheek = o => { const C = o + 122, X = C + 14, Yf = Y - 18; return st(`M${X},206 L${X},${Yf} L${C - 34},${Yf}`, '#8d99a6') + st(`M${X},${Yf + 16} L${X},${Yf} L${C - 34},${Yf}`, ORT); };
+  const tx = (x, y, t, c, w, a, fs) => `<text x="${x}" y="${y}" font-size="${fs || 13}" font-weight="${w || 700}" fill="${c || INK}"${a ? ` text-anchor="${a}"` : ''}>${t}</text>`;
+  const o2 = 248;
+  return `<svg viewBox="0 0 486 212" class="pdet" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Condensed, Arial Narrow, Arial, sans-serif">
+  ${tx(2, 17, '① Hook the flange in', INK, 800, '', 14)}${tx(o2, 17, '② Hammer the tail down', INK, 800, '', 14)}<line x1="238" y1="6" x2="238" y2="208" stroke="#d3dae2" stroke-width="1.5"/>
+  ${wrap(0, false)}${cheek(0)}${tx(84, 46, `${fr(M.male)} flange`, ORT, 700, 'middle')}${tx(160, 62, 'tail', NEOT, 700, 'middle')}
+  ${tx(8, 126, 'POCKET', '#4b5a6b')}${tx(146, 150, 'FLANGE', ORT, 700)}${tx(146, 165, 'bent IN', ORT, 600, '', 12)}
+  ${wrap(o2, true)}${cheek(o2)}${tx(o2 + 8, 126, 'POCKET', '#4b5a6b')}${tx(o2 + 8, 141, 'locked: tail flat', NEOT, 600, '', 12)}</svg>`;
+}
+function formSteps(M) {
+  const A = esc(M.j.sqName || 'Square end'), B = esc(M.j.rdName || 'Round end'), [bot, right, top, left] = M.panels;
+  const endTxt = e => e.type === 'raw' ? 'raw edge' : `${fr(e.size)} ${e.type === 'flange' ? 'screw flange' : 'straight collar'}`;
+  const pan = (p) => [`Shear 2 blanks <b class="g">${fr(p.W)} × ${fr(p.H)}</b> for the ${p.name.toLowerCase()} panel.`,
+    `Lay out panel 1 with the step-by-step guide: plot S0&ndash;S${M.n} and C0&ndash;C${M.n} from the point table, connect the dots, then mark the fold lines (each one joins two points already marked — no pivots, no arcs).`,
+    `Add the seam allowance (${p.isFemale ? fr(M.pk) + ' Pittsburgh pocket' : fr(M.male) + ' male flange'}) outside the S0–C0 and S${M.n}–C${M.n} lines.`,
+    `Add the ${A} edge treatment (${endTxt(M.endA)}) outside the square-side line, and the ${B} edge treatment (${endTxt(M.endB)}) outside the round-side line.`,
+    `Cut out panel 1, notching the corners. Trace it onto the second blank and cut that one the same: <b>cut 2 the same</b>.`,
+    `Fold every marked fold line the same way, a little at a time, so the panel curls into a gentle trough: outside face stays on the outside of the curve. Use the fold-angle table — the middle folds usually bend the least, the end folds the most.`,
+    p.isFemale ? `Run the ${fr(M.pk)} Pittsburgh on both seam edges (pocket on the outside face).` : `Brake the ${fr(M.male)} male flange on both seam edges, bent IN (toward the inside of the duct), so it will hook into the matching pocket.`];
+  const asm = [`Set the <b>bottom</b> panel down, pocket seams up. Hook the <b>right side</b> panel's flange into the bottom's right-hand pocket.`,
+    `Hook the <b>top</b> panel's pocket onto the right side panel's other flange.`,
+    `Hook the <b>left side</b> panel's flange into the top's remaining pocket, then into the bottom's remaining pocket, closing the ring.`,
+    `Check: the square end measures <b>${fr(M.W)} × ${fr(M.H)}</b>, the round end is <b>${fr(M.D)}</b> true round, and the piece is <b>${fr(M.L)}</b> long.`,
+    `Close every Pittsburgh: hammer each tail down flat against the matching flange, all four seams.`,
+    `Seal the seams and the corner notches.`];
+  return [{ h: 'Bottom panel: cut 2 the same (female)', items: pan(bot) }, { h: 'Right side panel: cut 2 the same (male)', items: pan(right) }, { h: 'Assembly', items: asm }];
+}
+function stepsHTML(M) {
+  const fs = formSteps(M), li = a => `<ol class="cl ckl">${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  return `<div class="split"><div>${fs.slice(0, 2).map(s => `<h3>${s.h}</h3>${li(s.items)}`).join('')}</div>
+  <div><h3>${fs[2].h}</h3>${li(fs[2].items)}<h3>How the Pittsburgh goes together</h3><div class="pd-w">${pittDetail(M)}</div></div></div>
+  <p class="small">The top panel is identical to the bottom panel (cut 2 for each pair, 4 panels total). The left side panel is identical to the right side panel.</p>`;
+}
+
+/* ---------- render ---------- */
+let M = null;
+function sheetHTML(M) {
+  const A = esc(M.j.sqName || 'Square end'), B = esc(M.j.rdName || 'Round end');
+  const endTxt = e => e.type === 'raw' ? 'raw edge' : `${fr(e.size)} ${e.type === 'flange' ? 'screw flange' : 'straight collar'}`;
+  const key = `<div class="key"><span><i class="sw" style="background:#fff"></i>Net piece</span><span><i class="sw" style="background:${ORF}"></i><b style="color:${ORT}">Flange</b></span><span><i class="sw" style="background:${NEON}"></i><b style="color:${NEOT}">Pittsburgh pocket</b></span><span><i class="sw" style="background:${COL}"></i>Collar</span><span><i class="sw" style="background:#fff;border:0;border-top:2px dashed #2f8f5b;height:2px;vertical-align:3px"></i>Fold line</span><span><i class="sw" style="background:#fff;border:0;border-top:2px dashed ${BEND};height:2px;vertical-align:3px"></i><b style="color:${BEND}">Seam line</b></span><span><b style="color:${GREEN}">Green = blank</b></span></div>`;
+  let h = `<section class="sheet"><h2>Overall: ${fr(M.W)} × ${fr(M.H)} to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.n}-facet</h2>
+  <p class="lead">${A}: ${fr(M.W)} × ${fr(M.H)}, ${endTxt(M.endA)}. ${B}: ${fr(M.D)} diameter, ${endTxt(M.endB)}. Seams: ${fr(M.pk)} Pittsburgh pockets on the top & bottom panels, ${fr(M.male)} male flange on the left & right panels.${M.j.notes ? ' Notes: ' + esc(M.j.notes) : ''}</p>
+  <div class="body"><table class="pt"><thead><tr><th>Part</th><th class="n">Qty</th><th class="n">Blank (shear first)</th><th>Gets</th></tr></thead><tbody>
+  ${M.pieces.map(pc => `<tr><td><b>${esc(pc.title)}</b></td><td class="n">${pc.qty}</td><td class="n g"><b>${fr(pc.p.W)} × ${fr(pc.p.H)}</b>${turnBadge(pc.p.W, pc.p.H)}</td><td>${pc.p.isFemale ? fr(M.pk) + ' Pittsburgh pocket' : fr(M.male) + ' male flange'} on both seam edges</td></tr>`).join('')}</tbody></table></div>
+  <div class="body"><h3>Read this first</h3>${readFirstHTML(M)}</div></section>`;
+  M.pieces.forEach(pc => { const p = pc.p;
+    h += `<section class="sheet"><h2>${esc(pc.title)}: cut 2 the same</h2><p class="lead">Blank <b class="g">${fr(p.W)} × ${fr(p.H)}</b>. Shown outside face up, square side (S points) along the bottom, round side (C points) along the top. ${pc.note}</p>${key}${panelSVG(p)}
+    <div class="body">${guideHTML(M, p)}</div>
+    <div class="body split"><div><h3>Layout</h3>${panelTable(M, p)}</div><div><h3>Checks</h3><ul><li>Square-side length S0&ndash;S${M.n}: should read <b>${fr(p.side.reduce((a,b)=>a+b,0))}</b> total along the bottom.</li><li>Round-side length C0&ndash;C${M.n}: should read <b>${fr(p.chord.reduce((a,b)=>a+b,0))}</b> total along the top.</li><li>Left seam S0&ndash;C0: <b>${fr(p.seamLenL)}</b> (must match the neighboring panel's seam).</li><li>Right seam S${M.n}&ndash;C${M.n}: <b>${fr(p.seamLenR)}</b> (must match the neighboring panel's seam).</li></ul></div></div></section>`; });
+  h += `<section class="sheet"><h2>Forming and assembly</h2><div class="body">${stepsHTML(M)}</div><div class="body"><h3>Basis</h3><ul class="small"><li>Sizes are to the outside corner lines; Pittsburgh beads stand just proud of the corners.</li><li>No bend deduction for metal thickness (light gauge).</li><li>Layout rounded to 1/8". This version is centered only — the round opening sits on the square/rectangular center; it does not support an off-center (eccentric) round opening.</li><li>Each panel is divided into ${M.n} triangulated facets. Every triangle's 3 edges are held to its true 3D length exactly, so the square-side and round-side boundaries have a very slight natural curve rather than being perfectly straight — this is normal and already built into the point table above.</li><li>End flanges and collars stop at the corner lines, so the corners are notched. Seal them.</li></ul></div></section>`;
+  h += `<section class="sheet"><h2>Final inspection</h2><p class="lead">Measure the finished transition and write the numbers in. Every check should match before it leaves the shop.</p><div class="body">${finalHTML(M)}</div></section>`;
+  return h;
+}
+function render() {
+  const j = readForm();
+  $('aSize').disabled = j.aEnd === 'raw'; $('bSize').disabled = j.bEnd === 'raw';
+  const m = compute(j);
+  if (m.err) { M = null; $('warn').textContent = m.err; $('figs').innerHTML = ''; $('sheets').innerHTML = ''; clear3D(); return; }
+  M = m;
+  $('warn').innerHTML = m.warn.map(esc).join('<br>');
+  $('figs').innerHTML = m.pieces.map(pc => `<div class="fig1"><b>${fr(pc.p.W)} × ${fr(pc.p.H)}</b>${turnBadge(pc.p.W,pc.p.H)}<span>${esc(pc.title)} blank, cut ${pc.qty} (${dec(pc.p.W)} × ${dec(pc.p.H)})</span></div>`).join('');
+  $('sheets').innerHTML = sheetHTML(m);
+  draw3D(m);
+  try { localStorage.setItem('airtech_s2r_draft', JSON.stringify(j)); } catch (e) { }
+}
+let tm = null; $('f').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(render, 180); });
+$('f').addEventListener('change', render); $('f').addEventListener('submit', e => e.preventDefault());
+
+/* ---------- 3D (same engine pattern as the other tools; mesh built directly from the real 3D points) ---------- */
+let T3 = null;
+function init3D() {
+  const vw = $('vw'); let ok = !!window.THREE;
+  if (ok) { try { const c = document.createElement('canvas'); ok = !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { ok = false; } }
+  if (!ok) { $('err').style.display = 'grid'; return; }
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); vw.prepend(r.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b223d);
+  const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 3000); const ctl = new THREE.OrbitControls(cam, r.domElement); ctl.enableDamping = true;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x3a4a5c, .85)); const d1 = new THREE.DirectionalLight(0xffffff, .75); d1.position.set(30, 45, 40); scene.add(d1); const d2 = new THREE.DirectionalLight(0xbfd6ff, .35); d2.position.set(-35, 10, -30); scene.add(d2);
+  const grid = new THREE.GridHelper(300, 150, 0x2f5d8f, 0x1c4370); scene.add(grid);
+  const root = new THREE.Group(); scene.add(root);
+  T3 = { r, scene, cam, ctl, grid, root, goal: null, center: new THREE.Vector3(), size: 20, labels: [], ex: 0, exGoal: 0 };
+  const size = () => { const w = vw.clientWidth, h = vw.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  new ResizeObserver(() => requestAnimationFrame(size)).observe(vw); size();
+  const tmp = new THREE.Vector3();
+  const loop = () => { requestAnimationFrame(loop); if (T3.goal) { cam.position.lerp(T3.goal, .12); if (cam.position.distanceTo(T3.goal) < .05) T3.goal = null; }
+    T3.ex += (T3.exGoal - T3.ex) * .12; root.children.forEach(g => { if (g.userData.n) g.position.copy(g.userData.n).multiplyScalar(T3.ex); });
+    ctl.update(); r.render(scene, cam); const w = vw.clientWidth, h = vw.clientHeight;
+    for (const l of T3.labels) { tmp.copy(l.p).project(cam); l.el.style.left = ((tmp.x + 1) / 2 * w) + 'px'; l.el.style.top = ((1 - tmp.y) / 2 * h) + 'px'; l.el.style.visibility = tmp.z < 1 ? 'visible' : 'hidden'; } };
+  loop();
+  document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+  $('bx').addEventListener('click', () => { const v = $('bx').getAttribute('aria-pressed') !== 'true'; $('bx').setAttribute('aria-pressed', v); T3.exGoal = v ? T3.size * 0.12 : 0; });
+}
+function setView(k) { if (!T3) return; const c = T3.center, s = T3.size * 2.6; const dirs = { iso: [0.9, 0.85, 1.0], top: [0.001, 1, 0.02], a: [0.05, 0.25, -1], b: [-0.05, 0.25, 1] }; const d = new THREE.Vector3(...dirs[k]).normalize().multiplyScalar(s); T3.goal = c.clone().add(d); T3.ctl.target.copy(c); document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === k)); }
+function clear3D() { if (!T3) return; while (T3.root.children.length) { const g = T3.root.children.pop(); g.traverse(o => { o.geometry && o.geometry.dispose(); }); } T3.labels.forEach(l => l.el.remove()); T3.labels = []; }
+function draw3D(M) {
+  if (!T3) return; clear3D();
+  // 3D coords: (x, z, -y) so "up" (height H) sits on the vertical axis like the other tools' depth axis.
+  const V3 = p => new THREE.Vector3(p[0], p[2], -p[1]);
+  const metal = new THREE.MeshStandardMaterial({ color: 0xd3d9df, metalness: .35, roughness: .42, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const metalF = new THREE.MeshStandardMaterial({ color: 0xc3cad1, metalness: .35, roughness: .42, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const seam = new THREE.MeshStandardMaterial({ color: 0x39ff14, emissive: 0x1a7a0a, roughness: .5, side: THREE.DoubleSide });
+  const flM = new THREE.MeshStandardMaterial({ color: 0xff9a3c, metalness: .35, roughness: .45, side: THREE.DoubleSide });
+  const colM = new THREE.MeshStandardMaterial({ color: 0xa9d8b8, metalness: .3, roughness: .45, side: THREE.DoubleSide });
+  const edge = new THREE.LineBasicMaterial({ color: 0x0b1a2b });
+  const outN = (name) => { const dirs = { 'Bottom': [0, -1, 0], 'Right side': [1, 0, 0], 'Top': [0, 1, 0], 'Left side': [-1, 0, 0] }; const d = dirs[name]; return new THREE.Vector3(d[0], 0, -d[1]); };
+  M.panels.forEach((p, i) => {
+    const g = new THREE.Group(); g.userData.n = outN(p.name); T3.root.add(g);
+    const pos = [], posF = [];
+    for (let k = 0; k < M.n; k++) {
+      const S0 = p.S3[k], S1 = p.S3[k + 1], C0 = p.Cc3[k], C1 = p.Cc3[k + 1];
+      [S0, S1, C1, S0, C1, C0].forEach(v => pos.push(v[0], v[2], -v[1]));
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals();
+    g.add(new THREE.Mesh(geo, i % 2 === 0 ? metal : metalF));
+    const outline3 = p.S3.concat(p.Cc3.slice().reverse()).concat([p.S3[0]]);
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(outline3.map(v => V3(v))), edge));
+    // seam beads (neon) on female panels' two end rungs
+    if (p.isFemale) { const bs = Math.min(0.3, M.pk * 0.4);
+      [[p.S3[0], p.Cc3[0]], [p.S3[M.n], p.Cc3[M.n]]].forEach(([a, b]) => { const g2 = new THREE.BufferGeometry(); const mid = [(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]; const n2 = outN(p.name).clone().multiplyScalar(bs);
+        const p0 = V3(a), p1 = V3(b), p2 = p1.clone().add(n2), p3 = p0.clone().add(n2); g2.setAttribute('position', new THREE.Float32BufferAttribute([p0.x,p0.y,p0.z,p1.x,p1.y,p1.z,p2.x,p2.y,p2.z,p0.x,p0.y,p0.z,p2.x,p2.y,p2.z,p3.x,p3.y,p3.z],3)); g.add(new THREE.Mesh(g2, seam)); }); }
+    // end treatments (flange/collar) on square side (S chain) and round side (C chain)
+    const endQ = (chain3, e, sign) => { if (e.type === 'raw' || !(e.size > 0)) return; const n2 = outN(p.name).clone().multiplyScalar(e.size * sign);
+      for (let k = 0; k < chain3.length - 1; k++) { const a = V3(chain3[k]), b = V3(chain3[k + 1]); const c2 = b.clone().add(n2), d2 = a.clone().add(n2);
+        const geo2 = new THREE.BufferGeometry(); geo2.setAttribute('position', new THREE.Float32BufferAttribute([a.x,a.y,a.z,b.x,b.y,b.z,c2.x,c2.y,c2.z,a.x,a.y,a.z,c2.x,c2.y,c2.z,d2.x,d2.y,d2.z],3)); geo2.computeVertexNormals(); g.add(new THREE.Mesh(geo2, e.type === 'flange' ? flM : colM)); } };
+    endQ(p.S3, M.endA, -1); endQ(p.Cc3, M.endB, 1);
+  });
+  const vw = $('vw'); const lab = (p, t) => { const el = document.createElement('div'); el.className = 'lbl'; el.textContent = t; vw.appendChild(el); T3.labels.push({ el, p }); };
+  const sqMid = [M.W / 2, M.H / 2, 0], rdMid = [M.cx, M.cy, M.L];
+  lab(V3(sqMid), `${M.j.sqName || 'Square end'} ${fr(M.W)} × ${fr(M.H)}`); lab(V3([rdMid[0], rdMid[1] - M.R - 0.8, rdMid[2]]), `${M.j.rdName || 'Round end'} ${fr(M.D)} dia`);
+  T3.center.set(M.W / 2, M.L / 2, -M.H / 2); T3.size = Math.max(M.W, M.H, M.D, M.L); T3.grid.position.y = -Math.max(.6, T3.size * .03);
+  if (T3.exGoal) T3.exGoal = T3.size * .12;
+  if (!T3.drawn) { T3.drawn = true; setView('iso'); T3.cam.position.copy(T3.goal); T3.goal = null; } else T3.ctl.target.copy(T3.center);
+}
+
+/* ---------- cut list text, PDF, print, copy, save/load ---------- */
+function cutText() { if (!M) return ''; const j = M.j; let t = `${j.name || 'Square to round'}\n${fr(M.W)} x ${fr(M.H)} square to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.n}-facet\n`;
+  M.pieces.forEach(pc => { t += `\n${pc.title} — cut ${pc.qty}: ${fr(pc.p.W)} x ${fr(pc.p.H)}\n`; pc.p.QS.forEach((q, i) => t += `  S${i}: ${fr(q[0])} across, ${fr(q[1])} up\n`); pc.p.QC.forEach((q, i) => t += `  C${i}: ${fr(q[0])} across, ${fr(q[1])} up\n`); });
+  t += `\nSquare end (${j.sqName || 'Square end'}): ${M.endA.type === 'raw' ? 'raw edge' : fr(M.endA.size) + ' ' + (M.endA.type === 'flange' ? 'screw flange' : 'collar')}\nRound end (${j.rdName || 'Round end'}): ${M.endB.type === 'raw' ? 'raw edge' : fr(M.endB.size) + ' ' + (M.endB.type === 'flange' ? 'screw flange' : 'collar')}\nPocket ${fr(M.pk)}, male flange ${fr(M.male)}\n`;
+  if (j.notes) t += `Notes: ${j.notes}\n`; return t; }
+$('copy').addEventListener('click', async () => { if (!M) { toast('Nothing to copy yet'); return; } try { await navigator.clipboard.writeText(cutText()); toast('Cut list copied'); } catch (e) { toast('Could not copy'); } });
+$('pr').addEventListener('click', () => window.print());
+function svgToPng(svgEl, w, h) { return new Promise(res => { const xml = new XMLSerializer().serializeToString(svgEl); const img = new Image(); const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }); const url = URL.createObjectURL(svgBlob);
+  img.onload = () => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url); res(cv.toDataURL('image/png')); };
+  img.onerror = () => { URL.revokeObjectURL(url); res(null); }; img.src = url; }); }
+$('pdf').addEventListener('click', async () => {
+  if (!M) { toast('Nothing to export yet'); return; }
+  try {
+    const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'pt', format: 'letter' }); const W = 612, H = 792, m = 36;
+    let y = m; doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(M.j.name || 'Square to round', m, y); y += 18;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+    doc.text(`${fr(M.W)} x ${fr(M.H)} square to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.n}-facet`, m, y); y += 14;
+    if (T3 && T3.r) { try { const png = T3.r.domElement.toDataURL('image/png'); doc.addImage(png, 'PNG', m, y, 240, 180); } catch (e) { } }
+    doc.setFontSize(10); let ty = y; const tx0 = m + 260;
+    M.pieces.forEach(pc => { doc.setFont('helvetica', 'bold'); doc.text(`${pc.title} — cut ${pc.qty}: ${fr(pc.p.W)} x ${fr(pc.p.H)}`, tx0, ty); ty += 14; doc.setFont('helvetica', 'normal'); });
+    doc.text(`Square end: ${M.endA.type === 'raw' ? 'raw edge' : fr(M.endA.size) + ' ' + M.endA.type}`, tx0, ty); ty += 12;
+    doc.text(`Round end: ${M.endB.type === 'raw' ? 'raw edge' : fr(M.endB.size) + ' ' + M.endB.type}`, tx0, ty); ty += 12;
+    doc.text(`Pocket ${fr(M.pk)}, male flange ${fr(M.male)}`, tx0, ty);
+    y += 195;
+    for (const pc of M.pieces) {
+      doc.addPage(); let py = m; doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text(`${pc.title} — cut ${pc.qty}: ${fr(pc.p.W)} x ${fr(pc.p.H)}`, m, py); py += 16;
+      const wrap = document.createElement('div'); wrap.style.cssText = 'position:absolute;left:-9999px;top:-9999px'; wrap.innerHTML = panelSVG(pc.p); document.body.appendChild(wrap); const svgEl = wrap.querySelector('svg');
+      const vb = svgEl.viewBox.baseVal; const asp = vb.height / vb.width; const pw = W - m * 2, ph = pw * asp;
+      const png = await svgToPng(svgEl, 900, Math.round(900 * asp)); document.body.removeChild(wrap);
+      if (png) doc.addImage(png, 'PNG', m, py, pw, Math.min(ph, 380)); py += Math.min(ph, 380) + 14;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+      const rows = pc.p.QS.map((q, i) => `S${i}: ${fr(q[0])} across, ${fr(q[1])} up`).concat(pc.p.QC.map((q, i) => `C${i}: ${fr(q[0])} across, ${fr(q[1])} up`));
+      let cx2 = m, cy2 = py, col = 0;
+      rows.forEach(r => { doc.text(r, cx2, cy2); cy2 += 12; if (cy2 > H - m) { cy2 = py; col++; cx2 = m + col * 180; } });
+    }
+    doc.save(((M.j.name || 'square-to-round').replace(/[^\w\- ]+/g, '').trim() || 'square-to-round') + '.pdf');
+  } catch (e) { toast('Could not build the PDF'); }
+});
+const LS = 'airtech_s2r_jobs';
+const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { return []; } };
+const lsSet = a => { try { localStorage.setItem(LS, JSON.stringify(a)); } catch (e) { } };
+let jobs = lsGet();
+function showJobs() { $('jobs').innerHTML = jobs.length ? jobs.map((jb, i) => `<li><button type="button" data-i="${i}">${esc(jb.job.name || 'Untitled')}</button><button type="button" class="x" data-d="${i}" aria-label="Delete ${esc(jb.job.name || 'job')}">✕</button></li>`).join('') : '<li style="color:var(--mut);font-size:14px;border:0">None yet. Saved jobs appear here.</li>'; }
+$('jobs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.i) { fillForm(Object.assign({}, BLANK, jobs[+b.dataset.i].job)); render(); toast('Loaded ' + (jobs[+b.dataset.i].job.name || 'job')); window.scrollTo({ top: 0 }); }
+  if (b.dataset.d) { if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Delete?'; setTimeout(() => { b.dataset.armed = ''; b.textContent = '✕'; }, 3000); return; } jobs.splice(+b.dataset.d, 1); lsSet(jobs); showJobs(); } });
+$('save').addEventListener('click', () => { const j = readForm(); if (!j.name.trim()) { $('name').focus(); toast('Give the job a name first'); return; } const ex = jobs.find(x => x.job.name === j.name); if (ex) { ex.job = j; ex.t = Date.now(); } else jobs.unshift({ id: 'e' + Date.now().toString(36), job: j, t: Date.now() }); lsSet(jobs); showJobs(); toast('Saved on this device'); });
+$('newj').addEventListener('click', () => { fillForm(BLANK); render(); $('W').focus(); });
+$('ex').addEventListener('click', () => { fillForm(EXAMPLE); render(); });
+(function init() { $('year').textContent = new Date().getFullYear(); fillForm(BLANK); showJobs(); init3D();
+  try { const d = JSON.parse(localStorage.getItem('airtech_s2r_draft') || 'null'); if (d) fillForm(Object.assign({}, BLANK, d)); } catch (e) { }
+  render(); })();
+</script>
+<script src="../js/update-check.js?v=66"></script>
+</body></html>
