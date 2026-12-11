@@ -160,8 +160,8 @@ details.pk-help{margin:4px 0 2px;font-size:13.5px}details.pk-help summary{cursor
 <label>Seam method<select id="smeth"><option value="hook">Hook lock, hammered tight</option><option value="weld">Spot weld the flanges</option><option value="clinch">Clinch the flanges</option></select></label>
 <p class="hint" id="smHint"></p>
 <div class="row"><label><span id="seamLab">Hook width (each edge)</span><input id="seam" inputmode="decimal"><span class="pv"></span></label>
-<label>Construction<select id="cons"><option value="two">Two halves</option><option value="four">Four panels</option></select></label></div>
-<p class="hint">Two halves = 2 seams; four panels = 4. The tool tells you if a half won't lay flat, won't fit your plasma table, or is bigger than a 4' &times; 10' sheet.</p>
+<label>Construction<select id="cons"><option value="one">One piece</option><option value="two">Two halves</option><option value="four">Four panels</option></select></label></div>
+<p class="hint">Seams go on the centerline of a flat side, where it's flat and square. One piece = 1 seam, two halves = 2, four panels = 4. The tool tells you if a piece won't lay flat, won't fit your plasma table, or is bigger than a 4' &times; 10' sheet.</p>
 </fieldset>
 <fieldset><legend>Save and share</legend>
 <div class="btns"><button type="button" class="pri" id="save">Save job</button><button type="button" id="newj">New job</button><button type="button" id="ex">Load example</button></div>
@@ -312,24 +312,25 @@ const acosd = c => deg(Math.acos(Math.max(-1, Math.min(1, c))));
 /* ---------- compute ---------- */
 const FNAME = { W: 'Width', H: 'Height', D: 'Round diameter', L: 'Length', aSize: 'Square end connection size', bSize: 'Round end connection size', seam: 'Seam flange / hook' };
 const SIDE = ['bottom', 'right side', 'top', 'left side'];
-const PARTS = { '16': 2, '24': 3, '32': 4 };   // round parts -> slices in each half of a corner fan
+const PARTS = { '16': 4, '24': 6, '32': 8 };   // round parts -> steps in each quarter (one corner's fan, centerline to centerline)
 const SHEET = { w: 48, l: 120 };               // biggest stock sheet for a hand-cut piece: 4' x 10'
-// One piece spanning `sides` consecutive sides from side k0 (1 = a panel, 2 = a half). Seams on the corner lines at both ends.
-// Vertices: corners are coded -1, -2, ... (S0, S1, ...), round points 0..N (C0..CN).
-function buildPiece(G, k0, sides) {
-  const { m, Q, th, phi, R, L, cx, cy, endA, endB, sa: seamA, sb: seamB } = G;
-  const S3 = [], ang = [th[k0]];
-  for (let a = 0; a <= sides; a++) { const q = Q[(k0 + a) % 4]; S3.push([q[0], q[1], 0]); }
-  for (let a = 0; a < sides; a++) { const k = k0 + a; for (let i = 1; i <= m; i++) ang.push(th[k] + (phi[k] - th[k]) * i / m); for (let i = 1; i <= m; i++) ang.push(phi[k] + (th[k + 1] - phi[k]) * i / m); }
-  const C3 = ang.map(t => [cx + R * Math.cos(t), cy + R * Math.sin(t), L]), N = C3.length - 1;
-  const tri3 = [], flats = [];   // strip order, outward winding: fan from each corner, the flat triangle on each side
-  for (let a = 0; a < sides; a++) { const o = a * 2 * m;
-    for (let i = 0; i < m; i++) tri3.push({ v: [-1 - a, o + i + 1, o + i], s: a });
-    flats.push({ ti: tri3.length, s: a, tip: o + m, k: k0 + a });
-    tri3.push({ v: [-1 - a, -2 - a, o + m], flat: true, s: a });
-    for (let i = m; i < 2 * m; i++) tri3.push({ v: [-2 - a, o + i + 1, o + i], s: a + 1 }); }
+// One piece from the middle of side s, around n corners, to the middle of side s + n (1 = a panel, 2 = a half, 4 = the whole fitting).
+// The seams sit on the centerline of a flat side, so each end of a piece is half of that side's flat triangle.
+// Vertices: square-side points are coded -1, -2, ... (S0 = seam end, S1..Sn = corners, Sn+1 = seam end), round points 0..N (C0..CN).
+function buildPiece(G, s, n) {
+  const { q, Q, phi, R, L, cx, cy, endA, endB, sa: seamA, sb: seamB } = G;
+  const mid = k => { const a = Q[k % 4], b = Q[(k + 1) % 4]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0]; };
+  const S3 = [mid(s)]; for (let a = 1; a <= n; a++) { const c = Q[(s + a) % 4]; S3.push([c[0], c[1], 0]); } S3.push(mid(s + n));
+  const last = n + 1, N = n * q, C3 = [];
+  for (let i = 0; i <= N; i++) { const t = phi[s % 4] + i * Math.PI / 2 / q; C3.push([cx + R * Math.cos(t), cy + R * Math.sin(t), L]); }   // equal parts from the centerline
+  // strip order, outward winding: half flat triangle, each corner's fan with the full flat triangle between corners, half flat triangle
+  const tri3 = [], flats = [];
+  const flat = (a, tip, k, half) => { flats.push({ ti: tri3.length, s: a, tip, k: k % 4, half }); tri3.push({ v: [-1 - a, -2 - a, tip], flat: true, s: a }); };
+  flat(0, 0, s, true);
+  for (let a = 1; a <= n; a++) { for (let i = (a - 1) * q; i < a * q; i++) tri3.push({ v: [-1 - a, i + 1, i], s: a }); if (a < n) flat(a, a * q, s + a, false); }
+  flat(n, N, s + n, true);
   const P3 = v => v < 0 ? S3[-1 - v] : C3[v];
-  let maxSlope = 0; tri3.forEach(t => t.v.forEach(v => { if (v >= 0) t.v.filter(x => x < 0).forEach(x => { const s = P3(x), c = C3[v]; maxSlope = Math.max(maxSlope, deg(Math.atan2(Math.hypot(c[0] - s[0], c[1] - s[1]), L))); }); }));
+  let maxSlope = 0; tri3.forEach(t => t.v.forEach(v => { if (v >= 0) t.v.filter(x => x < 0).forEach(x => { const sp = P3(x), c = C3[v]; maxSlope = Math.max(maxSlope, deg(Math.atan2(Math.hypot(c[0] - sp[0], c[1] - sp[1]), L))); }); }));
   // flatten the strip: every triangle at its true size, counter-clockwise (outside face up)
   const F = new Map(), t0 = tri3[0].v;
   F.set(t0[0], [0, 0]); F.set(t0[1], [dist3(P3(t0[0]), P3(t0[1])), 0]);
@@ -338,8 +339,8 @@ function buildPiece(G, k0, sides) {
     const a = v[(ni + 1) % 3], b = v[(ni + 2) % 3]; if (!F.get(a) || !F.get(b)) return null;
     F.set(v[ni], placeCCW(F.get(a), dist3(P3(a), P3(v[ni])), F.get(b), dist3(P3(b), P3(v[ni])))); }
   if ([...F.values()].some(q => !q)) return null;
-  // square side along the bottom: chord S0 -> last corner along +x (the round side then sits above)
-  const f0 = F.get(-1), fl = F.get(-1 - sides), a0 = Math.atan2(fl[1] - f0[1], fl[0] - f0[0]), ca = Math.cos(-a0), sa = Math.sin(-a0);
+  // the two seam ends on the square side level, S0 on the left
+  const f0 = F.get(-1), fl = F.get(-1 - last), a0 = Math.atan2(fl[1] - f0[1], fl[0] - f0[0]), ca = Math.cos(-a0), sa = Math.sin(-a0);
   const rot = q => [(q[0] - f0[0]) * ca - (q[1] - f0[1]) * sa, (q[0] - f0[0]) * sa + (q[1] - f0[1]) * ca];
   const Sf = S3.map((_, i) => rot(F.get(-1 - i))), Cf = C3.map((_, i) => rot(F.get(i)));
   // fold lines: the shared edge of each pair of neighbouring triangles (always corner -> round point), in marking order
@@ -347,41 +348,44 @@ function buildPiece(G, k0, sides) {
   const folds = [];
   for (let i = 0; i < tri3.length - 1; i++) { const A = tri3[i].v, B = tri3[i + 1].v, sh = A.filter(x => B.includes(x));
     folds.push({ si: -1 - sh.find(x => x < 0), cj: sh.find(x => x >= 0), angle: 180 - acosd(dot3(nT(tri3[i]), nT(tri3[i + 1]))) }); }
-  // outline: square-end treatment on each square side (notched at the bends), seam flange on both seams, round-end treatment
+  // outline: square-end treatment along the square side (notched at each corner), seam allowance on both seams, round-end treatment
   const edges = [];
-  for (let a = 0; a < sides; a++) edges.push({ pts: [Sf[a], Sf[a + 1]], a: endA.size, kind: endA.type, name: 'square' });
-  edges.push({ pts: [Sf[sides], Cf[N]], a: seamA, kind: 'seam', name: 'seamR' });
+  for (let a = 0; a <= n; a++) edges.push({ pts: [Sf[a], Sf[a + 1]], a: endA.size, kind: endA.type, name: 'square' });
+  edges.push({ pts: [Sf[last], Cf[N]], a: seamA, kind: 'seam', name: 'seamR' });
   edges.push({ pts: Cf.slice().reverse(), a: endB.size, kind: endB.type, name: 'round' });
   edges.push({ pts: [Cf[0], Sf[0]], a: seamA, kind: 'seam', name: 'seamL' });
   const co = buildOutline(edges), bb = bbox(co.outline), sh = q => [q[0] - bb.x0, q[1] - bb.y0];   // zero = blank corner
   const S = Sf.map(sh), C = Cf.map(sh), outline = co.outline.map(sh);
   // hook lock: the hook bend line runs inside each seam strip, sb out from the seam line (the strip's ends go from the seam line out to the cut line)
-  const hooks = seamB > 0 ? co.strips.filter(s => s.kind === 'seam').map(s => { const t = seamB / seamA, q = s.q; return { name: s.name, pts: [add2(q[0], mul2(sub2(q[3], q[0]), t)), add2(q[1], mul2(sub2(q[2], q[1]), t))].map(sh) }; }) : [];
+  const hooks = seamB > 0 ? co.strips.filter(st => st.kind === 'seam').map(st => { const t = seamB / seamA, qq = st.q; return { name: st.name, pts: [add2(qq[0], mul2(sub2(qq[3], qq[0]), t)), add2(qq[1], mul2(sub2(qq[2], qq[1]), t))].map(sh) }; }) : [];
   const tris = tri3.map(t => t.v.map(v => v < 0 ? S[-1 - v] : C[v]));
   folds.forEach(f => { f.a = S[f.si]; f.b = C[f.cj]; f.len = len2(sub2(f.b, f.a)); });
   let chordSum = 0; for (let i = 0; i < N; i++) chordSum += len2(sub2(C[i + 1], C[i]));
-  // round points each corner's fan reaches (a flat triangle's tip belongs to both its corners)
   const fans = S.map(() => new Set()); tri3.forEach(t => t.v.forEach(v => { if (v >= 0) t.v.filter(x => x < 0).forEach(x => fans[-1 - x].add(v)); }));
-  // fold-to check: seam corners' height off the bench (marked face down, the end flat triangle on the bench), tape distances
+  const byCorner = []; for (let a = 1; a <= n; a++) byCorner.push({ s: a, cs: folds.filter(f => f.si === a).map(f => f.cj) });
+  // fold-to check: a framing square on every corner, then a tape across
+  const angAt = i => { const u = sub2(S[i - 1], S[i]), w = sub2(S[i + 1], S[i]); return acosd((u[0] * w[0] + u[1] * w[1]) / (len2(u) * len2(w))); };
   const span = (a, b) => ({ a, b, flat: len2(sub2(C[b], C[a])), folded: dist3(C3[a], C3[b]) });
-  const fa = flats[0], fz = flats[flats.length - 1];
-  const check = { riseA: Math.abs(dot3(sub3(C3[0], S3[0]), nT(tri3[fa.ti]))), riseB: Math.abs(dot3(sub3(C3[N], S3[sides]), nT(tri3[fz.ti]))), all: span(0, N),
-    diag: sides > 1 ? { flat: len2(sub2(S[2], S[0])), folded: dist3(S3[2], S3[0]) } : null,
-    corner: sides > 1 ? deg(Math.acos(Math.max(-1, Math.min(1, ((S[0][0] - S[1][0]) * (S[2][0] - S[1][0]) + (S[0][1] - S[1][1]) * (S[2][1] - S[1][1])) / (len2(sub2(S[0], S[1])) * len2(sub2(S[2], S[1]))))))) : null };
+  const check = { corners: byCorner.map(x => ({ s: x.s, flat: angAt(x.s) })),
+    across: n < 4 ? { flat: len2(sub2(S[last], S[0])), folded: dist3(S3[last], S3[0]) } : null,
+    diag: n >= 3 ? { flat: len2(sub2(S[3], S[1])), folded: dist3(S3[3], S3[1]) } : null,
+    all: n < 4 ? span(0, N) : null,
+    seamSq: [Math.abs(90 - acosd((() => { const u = sub2(S[1], S[0]), w = sub2(C[0], S[0]); return (u[0] * w[0] + u[1] * w[1]) / (len2(u) * len2(w)); })())),
+             Math.abs(90 - acosd((() => { const u = sub2(S[n], S[last]), w = sub2(C[N], S[last]); return (u[0] * w[0] + u[1] * w[1]) / (len2(u) * len2(w)); })()))] };
   // brake angles. Square-end flange on each side: 90° minus the lean of that side's flat triangle (+ = leans in toward the round).
   // Round-end collar: the lean of each fan triangle where it meets the round edge.
   flats.forEach(f => { const SA = S3[f.s], SB = S3[f.s + 1], ex = [SB[0] - SA[0], SB[1] - SA[1]], el = Math.hypot(ex[0], ex[1]), nIn = [-ex[1] / el, ex[0] / el], tip = C3[f.tip];
     f.beta = deg(Math.atan2((tip[0] - SA[0]) * nIn[0] + (tip[1] - SA[1]) * nIn[1], L)); f.len = el; f.side = SIDE[f.k % 4]; });
   const lean = [];
-  tri3.forEach(t => { if (t.flat) return; const s3 = S3[t.s], a = C3[t.v[2]], b = C3[t.v[1]], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L], e = nrm3(sub3(b, a)), v = sub3(s3, mid), dv = dot3(v, e);
+  tri3.forEach(t => { if (t.flat) return; const s3 = S3[t.s], a = C3[t.v[2]], b = C3[t.v[1]], md = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L], e = nrm3(sub3(b, a)), v = sub3(s3, md), dv = dot3(v, e);
     const up = [-(v[0] - e[0] * dv), -(v[1] - e[1] * dv), -(v[2] - e[2] * dv)], lu = Math.hypot(up[0], up[1], up[2]) || 1, tilt = acosd(up[2] / lu);
-    lean.push(up[0] * (cx - mid[0]) + up[1] * (cy - mid[1]) > 0 ? tilt : -tilt); });
-  // divider steps: the same all along each half of a corner fan
-  const steps = []; for (let h = 0; h < 2 * sides; h++) { const j0 = h * m, d = len2(sub2(C[j0 + 1], C[j0])); const lastS = steps[steps.length - 1]; if (lastS && Math.abs(lastS.d - d) < 1 / 64) lastS.to = j0 + m; else steps.push({ from: j0, to: j0 + m, d }); }
-  return { k0, sides, m, N, nS: sides + 1, S, C, S3, C3, tris, tri3, flats, folds, fans: fans.map(f => [...f].sort((x, y) => x - y)), steps, check, lean, maxSlope,
-    outline, hooks, strips: co.strips.map(s => ({ kind: s.kind, name: s.name, q: s.q.map(sh) })), edges: edges.map(e => ({ ...e, pts: e.pts.map(sh) })),
+    lean.push(up[0] * (cx - md[0]) + up[1] * (cy - md[1]) > 0 ? tilt : -tilt); });
+  // divider steps: equal parts all round, so normally one setting
+  const steps = []; for (let i = 0; i < N; i++) { const d = len2(sub2(C[i + 1], C[i])), ls = steps[steps.length - 1]; if (ls && Math.abs(ls.d - d) < 1 / 64) ls.to = i + 1; else steps.push({ from: i, to: i + 1, d }); }
+  return { s, n, q, N, nS: n + 2, S, C, S3, C3, tris, tri3, flats, folds, fans: fans.map(f => [...f].sort((x, y) => x - y)), byCorner, steps, check, lean, maxSlope,
+    outline, hooks, strips: co.strips.map(st => ({ kind: st.kind, name: st.name, q: st.q.map(sh) })), edges: edges.map(e => ({ ...e, pts: e.pts.map(sh) })),
     W: up8(bb.x1 - bb.x0), H: up8(bb.y1 - bb.y0), relief: reliefCuts(outline), selfX: selfIntersects(co.outline),
-    seamLenL: dist3(S3[0], C3[0]), seamLenR: dist3(S3[sides], C3[N]), chordSum };
+    seamLenL: dist3(S3[0], C3[0]), seamLenR: dist3(S3[last], C3[N]), chordSum };
 }
 function compute(j) {
   const v = {}, rnd = [], warn = [];
@@ -396,7 +400,7 @@ function compute(j) {
     const pv = el && el.parentElement.querySelector('.pv'); if (pv) pv.textContent = x === null ? '' : `= ${dec(x)}"`;
   }
   if (!(v.W > 0) || !(v.H > 0) || !(v.D > 0) || !(v.L > 0)) return { err: 'Enter the square width, height, round diameter and length to see the transition.' };
-  const parts = PARTS[j.parts] ? +j.parts : 16, m = PARTS[String(parts)];
+  const parts = PARTS[j.parts] ? +j.parts : 16, q = PARTS[String(parts)];
   const W = v.W, H = v.H, D = v.D, R = D / 2, L = v.L, cx = W / 2, cy = H / 2;
   const endA = { type: j.aEnd, size: j.aEnd === 'raw' ? 0 : (v.aSize || 0) }, endB = { type: j.bEnd, size: j.bEnd === 'raw' ? 0 : (v.bSize || 0) };
   const sf = v.seam > 0 ? v.seam : 0.5, sm = ['hook', 'weld', 'clinch'].includes(j.smeth) ? j.smeth : 'hook';
@@ -407,37 +411,48 @@ function compute(j) {
   if (Math.max(W, H) > 48 || D > 48) warn.push('Over 48": check your shear, brake and flanger capacity, and the duct gauge for this size.');
   if (D >= Math.min(W, H) * 1.6) warn.push(`The round diameter (${fr(D)}) is large next to the square side (${fr(Math.min(W, H))}). Double-check this is the shape you want.`);
   const Q = [[0, 0], [W, 0], [W, H], [0, H]];
-  const th = [Math.atan2(-cy, -cx), Math.atan2(-cy, cx), Math.atan2(cy, cx), Math.atan2(cy, -cx)]; th[4] = th[0] + 2 * Math.PI;   // seam angle at each corner
-  const phi = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];   // round point facing each side (its flat triangle's tip)
-  const G = { m, Q, th, phi, R, L, cx, cy, endA, endB, sf, sa, sb };
-  let cons = j.cons === 'four' ? 'four' : 'two', pieces = null, phys = null;
+  const phi = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];   // round point on each side's centerline: the tip of that side's flat triangle
+  const G = { q, Q, phi, R, L, cx, cy, endA, endB, sf, sa, sb };
+  const sq = Math.abs(W - H) < 1e-9, sideLen = s0 => s0 % 2 ? H : W;
+  // seams on the W sides or on the H sides: keep the one that lays flat with the smaller blank
+  const best = (n, starts) => { let pick = null;
+    for (const s0 of (sq ? [0] : [0, 1])) { const ps = starts.map(k => buildPiece(G, s0 + k, n)); if (ps.some(p => !p || p.selfX)) continue;
+      const sc = Math.max(...ps.map(p => Math.max(p.W, p.H))) + 1e-4 * Math.max(...ps.map(p => p.W * p.H)); if (!pick || sc < pick.sc - 1e-9) pick = { s0, ps, sc }; }
+    return pick; };
+  const tooBig = p => Math.min(p.W, p.H) > SHEET.w || Math.max(p.W, p.H) > SHEET.l;
+  let cons = ['one', 'two', 'four'].includes(j.cons) ? j.cons : 'two', pieces = null, phys = null, seamAt = '';
+  if (cons === 'one') {
+    const b = best(4, [0]);
+    if (!b) { warn.push('This one can\'t be laid out in one piece (it overlaps itself when flattened), so it\'s drawn as two halves.'); cons = 'two'; }
+    else { const p = b.ps[0]; phys = [p]; seamAt = sq ? 'in the middle of one side' : `in the middle of one ${fr(sideLen(b.s0))} side`;
+      pieces = [{ p, qty: 1, key: 'one', short: 'Piece', title: 'One piece', note: 'The whole fitting in one piece: the seam closes it.' }];
+      if (tooBig(p)) warn.push(`One piece needs a ${fr(p.W)} × ${fr(p.H)} blank: bigger than a 4' × 10' sheet. Switch Construction to "Two halves", or check your stock.`); }
+  }
   if (cons === 'two') {
-    const A = buildPiece(G, 0, 2), B = buildPiece(G, 2, 2);
-    if (!A || !B || A.selfX || B.selfX) { warn.push('This one can\'t be laid out in two halves (a half overlaps itself when flattened), so it\'s drawn as four panels.'); cons = 'four'; }
-    else {
-      if (Math.min(A.W, A.H) > SHEET.w || Math.max(A.W, A.H) > SHEET.l) warn.push(`Each half needs a ${fr(A.W)} × ${fr(A.H)} blank: bigger than a 4' × 10' sheet. Switch Construction to "Four panels", or check your stock.`);
-      pieces = [{ p: A, qty: 2, key: 'half', short: 'Half', title: 'Half', note: 'The two halves are identical: shear 2, lay out one, then trace it onto the second.' }]; phys = [A, B];
-    }
+    const b = best(2, [0, 2]);
+    if (!b) { warn.push('This one can\'t be laid out in two halves (a half overlaps itself when flattened), so it\'s drawn as four panels.'); cons = 'four'; }
+    else { const [A, B2] = b.ps; phys = [A, B2]; seamAt = sq ? 'in the middle of two opposite sides' : `in the middle of the two ${fr(sideLen(b.s0))} sides`;
+      pieces = [{ p: A, qty: 2, key: 'half', short: 'Half', title: 'Half', note: 'The two halves are identical: shear 2, lay out one, then trace it onto the second.' }];
+      if (tooBig(A)) warn.push(`Each half needs a ${fr(A.W)} × ${fr(A.H)} blank: bigger than a 4' × 10' sheet. Switch Construction to "Four panels", or check your stock.`); }
   }
   if (cons === 'four') {
     const P = [0, 1, 2, 3].map(k => buildPiece(G, k, 1));
     if (P.some(p => !p)) return { err: 'Can\'t lay out these proportions. Try a longer length or a smaller difference between the square and round ends.' };
-    phys = P;
-    pieces = Math.abs(W - H) < 1e-9
-      ? [{ p: P[0], qty: 4, key: 'panel', short: 'Panel', title: 'Panel', note: 'With a square end all four panels are identical: shear 4, lay out one, then trace it onto the other three.' }]
-      : [{ p: P[0], qty: 2, key: 'tb', short: 'Top & bottom', title: 'Top & bottom panel', note: 'Top and bottom are identical: shear 2, lay out one, then trace it onto the second.' },
-         { p: P[1], qty: 2, key: 'lr', short: 'Left & right side', title: 'Left & right side panel', note: 'Left and right are identical: shear 2, lay out one, then trace it onto the second.' }];
+    phys = P; seamAt = 'in the middle of every side';
+    const ab = `Panels A and B are mirror images (B is A flipped over). Cut 2 of each and fit them A, B, A, B around the fitting. On panel A, S0&ndash;S1 is half the ${fr(W)} side; on panel B it's half the ${fr(H)} side.`;
+    pieces = sq ? [{ p: P[0], qty: 4, key: 'panel', short: 'Panel', title: 'Panel', note: 'With a square end all four panels are identical: shear 4, lay out one, then trace it onto the other three.' }]
+      : [{ p: P[0], qty: 2, key: 'pa', short: 'Panel A', title: 'Panel A', note: ab }, { p: P[1], qty: 2, key: 'pb', short: 'Panel B', title: 'Panel B', note: ab }];
   }
   if (phys.some(p => p.selfX)) return { err: 'At these proportions a piece overlaps itself when flattened, so it can\'t be marked out as drawn. Try a longer length, a smaller round diameter, or a smaller difference between the square and round ends.' };
   const maxSlope = Math.max(...phys.map(p => p.maxSlope));
   if (maxSlope > 65) warn.push(`This piece is abrupt: fold lines lean up to ${maxSlope.toFixed(0)}° from straight-through flow. A longer piece or a smaller size change between the two ends will form more easily and flow better.`);
   const perim = phys.reduce((a, p) => a + p.chordSum, 0), dEq = perim / Math.PI;
-  // each seam: the angle between the two pieces there (flat = 180). Back-to-back flanges each bend half of it, so they meet on the outside bisector.
-  const nOut = (p, t) => { const q = t.v.map(x => x < 0 ? p.S3[-1 - x] : p.C3[x]); let n = nrm3(cross3(sub3(q[1], q[0]), sub3(q[2], q[0])));
-    if (n[0] * ((q[0][0] + q[1][0] + q[2][0]) / 3 - cx) + n[1] * ((q[0][1] + q[1][1] + q[2][1]) / 3 - cy) < 0) n = n.map(x => -x); return n; };
+  // each seam: the angle between the two pieces there (flat = 180: the seam sits on a flat side). Back-to-back flanges each bend half of it.
+  const nOut = (p, t) => { const qq = t.v.map(x => x < 0 ? p.S3[-1 - x] : p.C3[x]); let nn = nrm3(cross3(sub3(qq[1], qq[0]), sub3(qq[2], qq[0])));
+    if (nn[0] * ((qq[0][0] + qq[1][0] + qq[2][0]) / 3 - cx) + nn[1] * ((qq[0][1] + qq[1][1] + qq[2][1]) / 3 - cy) < 0) nn = nn.map(x => -x); return nn; };
   const seams = phys.map((P, i) => { const Q2 = phys[(i + 1) % phys.length], a = nOut(P, P.tri3[P.tri3.length - 1]), b = nOut(Q2, Q2.tri3[0]), ang = 180 - acosd(Math.max(-1, Math.min(1, dot3(a, b))));
-    return { k: (P.k0 + P.sides) % 4, ang, bend: ang / 2, dir: nrm3([a[0] + b[0], a[1] + b[1], a[2] + b[2]]) }; });
-  return { j, W, H, D, R, L, parts, m, cons, endA, endB, sf, sm, sa, sb, seams, cx, cy, pieces, phys, warn, maxSlope, perim, dEq };
+    return { k: (P.s + P.n) % 4, ang, bend: ang / 2, dir: nrm3([a[0] + b[0], a[1] + b[1], a[2] + b[2]]) }; });
+  return { j, W, H, D, R, L, parts, q, cons, endA, endB, sf, sm, sa, sb, seams, seamAt, cx, cy, pieces, phys, warn, maxSlope, perim, dEq };
 }
 
 /* ---------- SVG drawing (same sheetSVG convention as the other tools) ---------- */
@@ -500,6 +515,11 @@ const cEvery = p => p.N > 6 ? 2 : 1;   // label every round point, or every othe
 const lastS = p => p.nS - 1;
 // where a corner's label goes: first corner on the left, last on the right, a bend in the square side underneath
 const sLab = (p, i) => i === 0 ? { a: 'end', dx: -9, dy: 5 } : i === lastS(p) ? { a: 'start', dx: 9, dy: 5 } : { a: 'middle', dx: 0, dy: 18 };
+const CONS = { one: 'one piece', two: 'two halves', four: 'four panels' };
+const nSeams = M => ({ one: 1, two: 2, four: 4 })[M.cons];
+const SEAMS_TXT = M => ({ one: 'One seam', two: 'Two seams', four: 'Four seams' })[M.cons];
+const cornerList = p => listAnd(p.byCorner.map(x => 'S' + x.s));
+const sqSeam = M => M.seams.every(s => Math.abs(s.bend - 90) < 0.5);
 function panelSVG(pc) {
   const p = pc.p, lines = [], dots = [], texts = [], ev = cEvery(p), z = lastS(p);
   lines.push({ p: [p.C[0], p.S[0]], c: BEND, d: '9 5', w: 2 }, { p: [p.S[z], p.C[p.N]], c: BEND, d: '9 5', w: 2 });
@@ -507,9 +527,9 @@ function panelSVG(pc) {
   (p.hooks || []).forEach(hk => lines.push({ p: hk.pts, c: SEAMT, d: '4 3', w: 1.8 }));
   p.S.forEach((q, i) => { const l = sLab(p, i); dots.push({ p: q, c: GREEN, r: 4.6, t: 'S' + i, dx: l.dx, dy: l.dy, a: l.a }); });
   p.C.forEach((q, i) => dots.push({ p: q, c: BLUE, r: 3.8, t: (i % ev === 0 || i === p.N) ? 'C' + i : '', dx: 0, dy: -10, a: 'middle' }));
-  const g = centroid(p.tris[p.flats[0].ti]);
+  const big = p.flats.slice().sort((x, y) => Math.abs(area2(...p.tris[y.ti])) - Math.abs(area2(...p.tris[x.ti])))[0], g = centroid(p.tris[big.ti]);
   texts.push({ p: g, t: esc(pc.short.toUpperCase()), s: 1.0, c: '#2f6b4a' });
-  texts.push({ p: [g[0], g[1] - Math.max(p.W, p.H) * 0.045], t: `cut ${pc.qty} the same`, s: 0.8, w: 600, c: '#4b5a6b' });
+  texts.push({ p: [g[0], g[1] - Math.max(p.W, p.H) * 0.045], t: pc.qty > 1 ? `cut ${pc.qty} the same` : 'cut 1', s: 0.8, w: 600, c: '#4b5a6b' });
   return sheetSVG(p, { lines, dots, texts });
 }
 
@@ -517,8 +537,8 @@ function panelSVG(pc) {
 const endTxt = e => e.type === 'raw' ? 'raw edge' : `${fr(e.size)} ${e.type === 'flange' ? 'screw flange' : 'straight collar'}`;
 const listAnd = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const cRange = a => a.length === 1 ? `C${a[0]}` : `each of C${a[0]}&ndash;C${a[a.length - 1]}`;
-// each corner's fold lines, as text: "from S0 to each of C1–C2, then from S1 to …"
-const fanTxt = p => p.fans.map((f, s) => ({ s, inner: f.filter(j => j !== 0 && j !== p.N) })).filter(x => x.inner.length).map(x => `from <b>S${x.s}</b> to ${cRange(x.inner)}`).join(', then ');
+// each corner's fold lines, as text: "from S1 to each of C0–C4, then from S2 to …"
+const fanTxt = p => p.byCorner.map(x => `from <b>S${x.s}</b> to ${cRange(x.cs)}`).join(', then ');
 function panelGuideSteps(M, pc) {
   const p = pc.p, N = p.N, z = lastS(p), ev = cEvery(p), flagged = easyTurn(p.W, p.H), scrap = !p.outline.some(q => Math.abs(q[0]) < 1e-6 && Math.abs(q[1]) < 1e-6);
   const ghost = g => g.poly(p.outline, 'none', '#b9c3ce', 1, '4 3') + (flagged ? cornerTag(g, p) : '');
@@ -526,73 +546,77 @@ function panelGuideSteps(M, pc) {
   const sDots = (g, lab) => p.S.map((q, i) => { const l = sLab(p, i); return g.dot(q, GREEN, 5) + (lab ? g.text(q, 'S' + i, GREEN, l.a, l.dx ? Math.sign(l.dx) * 8 : 0, l.dy === 5 ? 5 : 17) : ''); }).join('');
   const checkFirst = flagged ? `<b style="color:#c8322b">Check first:</b> the tag should read "Bottom ${fr(p.W)} in" along the bottom edge. Reads ${fr(p.H)} in instead? Turn it a quarter turn before you mark anything. ` : '';
   const tagNote = flagged ? ` <b style="color:#c8322b">This blank is easy to turn — the sides are close.</b> Right after shearing, circle the zero corner, write "Bottom ${fr(p.W)} in" along the bottom edge, and draw an Up arrow on the outside face.${scrap ? ' You can also snip a small 45° clip off that corner now (it falls in the scrap here) so you can feel which corner is zero.' : ''} If the tag ever reads sideways or upside down, the blank got turned: stop and turn it back.` : '';
-  const corners = listAnd(p.S.map((q, i) => `<b style="color:${GREEN}">S${i}</b> (<b>${fr(q[0])}</b> across, <b>${fr(q[1])}</b> up)`));
-  const sides = listAnd(p.flats.map(f => `S${f.s}&ndash;S${f.s + 1} is <b>${fr(f.len)}</b>`));
+  const pts = listAnd(p.S.map((q, i) => `<b style="color:${GREEN}">S${i}</b> (<b>${fr(q[0])}</b> across, <b>${fr(q[1])}</b> up)`));
+  const segs = listAnd(p.flats.map(f => `S${f.s}&ndash;S${f.s + 1} is <b>${fr(f.len)}</b>`));
   const others = pc.qty > 2 ? `the other ${pc.qty - 1} blanks` : 'the second blank';
   const steps = [];
   steps.push({ t: 'Find zero', d: `Shear the blank <b class="g">${fr(p.W)} × ${fr(p.H)}</b> and lay it <b>outside face up</b>. The <b>bottom-left corner of the blank is zero</b>: every point is measured across from the left edge, then straight up from the bottom edge.${tagNote}`,
     svg: miniSVG(p, g => ghost(g) + g.dot([0, 0], INK, 6) + g.text([0, 0], 'ZERO', INK, 'start', 9, -9)) });
-  steps.push({ t: 'Mark the square side', d: `${checkFirst}Mark corners ${corners}. Join them with a straightedge: ${sides}.${z > 1 ? ' The square side bends at S1 here: it turns into a square corner when the half is folded.' : ''}${M.endA.size > 0 ? ` The ${fr(M.endA.size)} ${M.endA.type === 'flange' ? 'flange' : 'collar'} goes below this line.` : ''}`,
+  steps.push({ t: 'Mark the square side', d: `${checkFirst}Mark ${pts}. Join them with a straightedge: ${segs}. S0 and S${z} are the seam ends, in the middle of a side; the square side bends at ${cornerList(p)} (${p.n > 1 ? 'each turns' : 'it turns'} into a square corner when folded).${M.endA.size > 0 ? ` The ${fr(M.endA.size)} ${M.endA.type === 'flange' ? 'flange' : 'collar'} goes below this line.` : ''}`,
     svg: miniSVG(p, g => ghost(g) + g.line(p.S, INK, 2.4) + sDots(g, true)) });
   steps.push({ t: 'Plot the round-side points', d: `Mark <b style="color:${BLUE}">C0&ndash;C${N}</b> from the table: across from the left edge, then up from the bottom edge. They follow a curve, so plot every one; don't eyeball it.`,
     svg: miniSVG(p, g => ghost(g) + g.line(p.S, '#9aa7b4', 1.6) + sDots(g, false) + p.C.map(q => g.dot(q, BLUE, 4)).join('') + cLabels(g)) });
-  steps.push({ t: 'Connect the dots', d: `Join C0 &rarr; C1 &rarr; &hellip; &rarr; C${N} with straight lines: that's the round side. Then draw the two seam lines, <b style="color:${BEND}">S0&ndash;C0</b> and <b style="color:${BEND}">S${z}&ndash;C${N}</b>, where this piece meets the next one.`,
+  steps.push({ t: 'Connect the dots', d: `Join C0 &rarr; C1 &rarr; &hellip; &rarr; C${N} with straight lines: that's the round side. Then draw the two seam lines, <b style="color:${BEND}">S0&ndash;C0</b> and <b style="color:${BEND}">S${z}&ndash;C${N}</b>, ${M.cons === 'one' ? 'where the piece closes on itself' : 'where this piece meets the next one'}. Both are square to the square side: check them with the framing square.`,
     svg: miniSVG(p, g => ghost(g) + g.line(p.S, INK, 2.2) + g.line(p.C, INK, 2.2) + g.line([p.S[0], p.C[0]], BEND, 2.2, '9 5') + g.line([p.S[z], p.C[N]], BEND, 2.2, '9 5') + sDots(g, false)) });
   steps.push({ t: 'Mark the fold lines', demo: 'folds', d: `Every fold line runs from a square corner to a round point you already marked: ${fanTxt(p)} (${p.folds.length} lines, no new measuring). Pin the straightedge on the corner and swing it from point to point. Draw them light and dashed: they're bend lines, not cut lines.`,
     svg: miniSVG(p, g => { let s = ghost(g) + g.line(p.S, '#9aa7b4', 1.4) + g.line(p.C, '#9aa7b4', 1.4); p.folds.forEach(f => s += g.line([f.a, f.b], FOLD, 1.8, '5 3')); return s + sDots(g, true); }) });
-  steps.push({ t: 'Add the edges and cut', d: `${M.sm === 'hook' ? `Outside both seam lines add <b style="color:${SEAMT}">${fx(M.sa)} for the hook lock</b>: draw the <b style="color:${SEAMT}">hook bend line</b> ${fx(M.sb)} out from each seam line, then the cut line ${fr(M.sf)} past it.` : `Outside both seam lines add the <b style="color:${SEAMT}">${fr(M.sf)} seam flange</b>: it stands back to back with the next piece's flange to be ${joinVerb(M)}.`} Below the square side add the ${endTxt(M.endA)}${z > 1 && M.endA.size > 0 ? ', notched at the S1 bend' : ''}; above the round side add the ${endTxt(M.endB)}. Cut on the outermost line, notching each corner back to the corner point.${(p.relief || []).length ? ' Snip the short relief cuts (red) where two allowances meet.' : ''} Then trace it onto ${others} and cut ${pc.qty > 2 ? 'them' : 'it'} the same: <b>cut ${pc.qty} the same</b>.`,
+  steps.push({ t: 'Add the edges and cut', d: `${M.sm === 'hook' ? `Outside both seam lines add <b style="color:${SEAMT}">${fx(M.sa)} for the hook lock</b>: draw the <b style="color:${SEAMT}">hook bend line</b> ${fx(M.sb)} out from each seam line, then the cut line ${fr(M.sf)} past it.` : `Outside both seam lines add the <b style="color:${SEAMT}">${fr(M.sf)} seam flange</b>: it stands back to back with the ${M.cons === 'one' ? 'other seam edge\'s' : 'next piece\'s'} flange to be ${joinVerb(M)}.`} Below the square side add the ${endTxt(M.endA)}${M.endA.size > 0 ? `, notched at ${cornerList(p)}` : ''}; above the round side add the ${endTxt(M.endB)}. Cut on the outermost line, notching each corner back to the corner point.${(p.relief || []).length ? ' Snip the short relief cuts (red) where two allowances meet.' : ''}${pc.qty > 1 ? ` Then trace it onto ${others} and cut ${pc.qty > 2 ? 'them' : 'it'} the same: <b>cut ${pc.qty} the same</b>.` : ''}`,
     svg: miniSVG(p, g => { let s = ''; p.strips.forEach(st => s += g.poly(st.q, stripFill(st.kind), 'none')); s += g.poly(p.outline, 'none', INK, 2.2); (p.relief || []).forEach(r => s += g.line(r, BEND, 2.6)); return s; }) });
   return steps;
 }
 function guideHTML(M, pc, k) {
-  const st = panelGuideSteps(M, pc), what = /half|panel/i.test(pc.short) ? pc.short.toLowerCase() : pc.short.toLowerCase() + ' panel';
+  const st = panelGuideSteps(M, pc), what = /half|panel|piece/i.test(pc.short) ? pc.short.toLowerCase() : pc.short.toLowerCase() + ' panel';
   return `<div class="guide"><h3>Lay out the ${esc(what)}, step by step</h3><div class="gsteps">${st.map((s, i) => `<div class="gstep"><div class="gh"><span class="gn">${i + 1}</span><b>${s.t}</b></div>${s.demo ? `<div class="demo-fig" data-demo="${s.demo}" data-step="${i + 1}" data-piece="${k}" role="button" tabindex="0" aria-label="Play the short video for step ${i + 1}">${s.svg}<span class="demo-badge" aria-hidden="true">▶</span></div>` : s.svg}<p>${s.d}</p>${s.demo ? `<button type="button" class="demo-btn" data-demo="${s.demo}" data-step="${i + 1}" data-piece="${k}">▶ Watch how: short video</button>` : ''}</div>`).join('')}</div></div>`;
 }
 function panelTable(M, pc) {
-  const p = pc.p, z = lastS(p), tips = new Set(p.flats.map(f => f.tip));
-  const rows = p.S.map((q, i) => [`S${i} (${i === 0 ? 'left' : i === z ? 'right' : 'middle'} square corner)`, q]).concat(p.C.map((q, j) => [`C${j} (round side${j === 0 || j === p.N ? ', seam end' : tips.has(j) ? ', middle of a side' : ''})`, q]));
+  const p = pc.p, z = lastS(p), tips = new Set(p.flats.filter(f => !f.half).map(f => f.tip));
+  const rows = p.S.map((q, i) => [`S${i} (${i === 0 || i === z ? 'square side, seam end' : 'square corner'})`, q]).concat(p.C.map((q, j) => [`C${j} (round side${j === 0 || j === p.N ? ', seam end' : tips.has(j) ? ', middle of a side' : ''})`, q]));
   const flatNames = listAnd(p.flats.map(f => `S${f.s}&ndash;S${f.s + 1}&ndash;C${f.tip}`));
   return `<table class="pt"><thead><tr><th>Point</th><th class="n">From left edge</th><th class="n">Up from bottom</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="n"><b>${fr(r[1][0])}</b></td><td class="n"><b>${fr(r[1][1])}</b></td></tr>`).join('')}</tbody></table>
   <h3>Fold lines (corner to round point, in marking order)</h3><table class="pt"><thead><tr><th>Line</th><th class="n">Length</th><th class="n">Fold angle*</th></tr></thead><tbody>${p.folds.map(f => `<tr><td>S${f.si} &ndash; C${f.cj}</td><td class="n">${fr(f.len)}</td><td class="n">${f.angle.toFixed(0)}°</td></tr>`).join('')}</tbody></table>
-  <p class="small">*Flat = 180°. Every fold bends the <b>same way</b>: marked (outside) face up, bend down, away from you, so the marked face ends up on the outside. The big triangle${p.flats.length > 1 ? 's' : ''} ${flatNames} stay${p.flats.length > 1 ? '' : 's'} flat. Seams: S0&ndash;C0 <b>${fr(p.seamLenL)}</b>, S${z}&ndash;C${p.N} <b>${fr(p.seamLenR)}</b>, the same as the matching seams on the next piece.</p>
+  <p class="small">*Flat = 180°. Every fold bends the <b>same way</b>: marked (outside) face up, bend down, away from you, so the marked face ends up on the outside. The triangles ${flatNames} stay flat; the two at the ends are half of a side's flat triangle, split down the middle by the seam. Seams: S0&ndash;C0 <b>${fr(p.seamLenL)}</b>, S${z}&ndash;C${p.N} <b>${fr(p.seamLenR)}</b>, both square to the square side${M.cons === 'one' ? '; they meet each other' : ', the same as the matching seams on the next piece'}.</p>
   ${foldToHTML(p)}`;
 }
 const f16 = x => fr(x, 16);
-// fold-to check: no angle gauge, just a rule and a tape
+// fold-to check: no angle gauge, just a framing square and a tape
 function foldToHTML(p) {
-  const c = p.check, z = lastS(p), fa = p.flats[0], fz = p.flats[p.flats.length - 1], tri = f => `S${f.s}&ndash;S${f.s + 1}&ndash;C${f.tip}`;
-  const rows = [[`C0 height off the bench (triangle ${tri(fa)} flat on the bench)`, '0"', f16(c.riseA)], [`C${p.N} height off the bench (triangle ${tri(fz)} flat on the bench)`, '0"', f16(c.riseB)]];
-  if (c.diag) rows.push([`Square corner at S1 (framing square)`, `${c.corner.toFixed(0)}°`, '90°'], [`Tape S0 &ndash; S2 (the square end's diagonal)`, f16(c.diag.flat), f16(c.diag.folded)]);
-  rows.push([`Tape straight across C0 &ndash; C${p.N}${c.diag ? ' (the round\'s diameter)' : ''}`, f16(c.all.flat), f16(c.all.folded)]);
-  return `<h3>Fold-to check</h3><p class="small">No angle gauge needed. Lay the folded piece <b>marked face down</b> with the big flat triangle named on the bench: the seam corner should stand the height below, measured straight up. Then check with a tape, point to point.</p>
+  const c = p.check, z = lastS(p), rows = c.corners.map(k => [`Square corner at S${k.s} (framing square)`, `${k.flat.toFixed(0)}°`, '90°']);
+  if (c.across) rows.push([`Tape S0 &ndash; S${z} (${p.n === 2 ? 'straight across the square end' : 'across the corner'})`, f16(c.across.flat), f16(c.across.folded)]);
+  if (c.diag) rows.push([`Tape S1 &ndash; S3 (the square end's diagonal)`, f16(c.diag.flat), f16(c.diag.folded)]);
+  if (c.all) rows.push([`Tape straight across C0 &ndash; C${p.N}${p.n === 2 ? ' (the round\'s diameter)' : ''}`, f16(c.all.flat), f16(c.all.folded)]);
+  else rows.push([`Seam edges S0&ndash;C0 and S${z}&ndash;C${p.N}`, 'apart', 'meet']);
+  return `<h3>Fold-to check</h3><p class="small">No angle gauge needed: a framing square and a tape. Once it's folded, every square corner should take the framing square, and the tapes should read as below.</p>
   <table class="pt"><thead><tr><th>Check</th><th class="n">Flat</th><th class="n">Folded right</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n"><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>`;
 }
 // plasma-cut pieces: which corner each fold-line notch goes to (numbered left to right)
 function plasmaCardHTML(pc) {
-  const p = pc.p, nt = plNotch(p), z = lastS(p), tips = p.flats.map(f => 'C' + f.tip).join(' and ');
+  const p = pc.p, nt = plNotch(p), z = lastS(p), tips = p.flats.filter(f => !f.half && nt.marks.filter(m => m.cj === f.tip).length > 1).map(f => 'C' + f.tip), ends = p.folds.filter(f => f.cj === 0 || f.cj === p.N), sk = notchSkips(p);
   const svg = miniSVG(p, g => {
     let s = g.poly(nt.poly, '#fff', INK, 1.8);
+    ends.concat(nt.skip).forEach(f => s += g.line([p.S[f.si], p.C[f.cj]], sCol(f.si), 1.8, '5 3'));
     nt.marks.forEach(mk => { const S = p.S[mk.si], C = p.C[mk.cj], lab = [C[0] + 0.25 * (S[0] - C[0]), C[1] + 0.25 * (S[1] - C[1])];
       s += g.line([S, mk.tip], sCol(mk.si), 1.8, '5 3') + g.dot(mk.tip, sCol(mk.si), 3.4) + `<circle cx="${g.X(lab[0])}" cy="${g.Y(lab[1])}" r="9" fill="${sCol(mk.si)}"/><text x="${g.X(lab[0])}" y="${(+g.Y(lab[1]) + 4.2).toFixed(1)}" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">${mk.n}</text>`; });
     return s + p.S.map((q, i) => { const l = sLab(p, i); return g.dot(q, sCol(i), 5) + g.text(q, 'S' + i, sCol(i), l.a, l.dx ? Math.sign(l.dx) * 8 : 0, l.dy === 5 ? 5 : 17); }).join('');
   });
   return `<div class="rfc" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:center"><div style="max-width:360px">${svg}</div>
-  <div><h3>Cut on the plasma table? Mark the fold lines from the notches</h3><p class="small">The plasma file cuts a small V-notch where each fold line leaves the round side. Lay the piece outside face up, square side toward you (S0 on the left${z > 1 ? ', S1 at the bend' : ''}). Count the notches <b>left to right</b> and lay a straightedge from each notch point to its corner:</p>
+  <div><h3>Cut on the plasma table? Mark the fold lines from the notches</h3><p class="small">The plasma file cuts a small V-notch where each fold line leaves the round side. Lay the piece outside face up, square side toward you (S0 on the left). Count the notches <b>left to right</b> and lay a straightedge from each notch point to its corner:</p>
   <p style="font-size:16px;margin:6px 0">${nt.marks.map(m => `<b style="color:${sCol(m.si)}">${m.n} → S${m.si}</b>`).join(' &nbsp; ')}</p>
-  <p class="small">The lines that meet at the middle of a side (${tips}) cross there, so their notches swap sides: go by the number, not the nearest corner.</p></div></div>`;
+  <p class="small">The first and last fold lines (${listAnd(ends.map(f => `S${f.si}&ndash;C${f.cj}`))}) run to the seam corners of the round side, where the cut already turns: no notch needed.${tips.length ? ` The lines that meet at the middle of a side (${listAnd(tips)}) cross there, so their notches swap sides: go by the number, not the nearest corner.` : ''}</p>${sk.length ? `<p class="small"><b>No notch for ${listAnd(sk.flatMap(k => k.lines.map(l => l.replace('-', '&ndash;'))))}</b> on this one: on a piece this short their notches would run into the next ones. ${sk.map(k => `Find <b>C${k.cj}</b> with a tape, ${listAnd(k.tapes.map(t => `<b>${t.replace(/ from /, '</b> from ')}`))}`).join('; ')}, then draw the line${sk.reduce((a, k) => a + k.lines.length, 0) > 1 ? 's' : ''} through it.</p>` : ''}</div></div>`;
 }
-// pro layout: the classic way, tape hooked on the corner plus dividers stepping round the points
+// pro layout: the classic way, square up the seam, then tape hooked on the corner plus dividers stepping round the points
 function proHTML(p) {
-  const z = lastS(p), N = p.N, tape = (s, j) => fr(len2(sub2(p.C[j], p.S[s])));
+  const z = lastS(p), N = p.N, n = p.n, q = p.q, tape = (s, j) => fr(len2(sub2(p.C[j], p.S[s]))), tips = new Set(p.flats.filter(f => !f.half).map(f => f.tip));
   const stepTxt = p.steps.length === 1 ? `Set your dividers to <b>${f16(p.steps[0].d)}</b>; that's right for every step.` : `Dividers: ${p.steps.map(s => `<b>${f16(s.d)}</b> between C${s.from} and C${s.to}`).join(', ')}.`;
-  const rows = p.C.map((q, j) => { const by = p.fans.map((f, s) => f.includes(j) ? `S${s} <b>${tape(s, j)}</b>` : '').filter(Boolean).join(' &middot; ');
-    return `<tr><td>C${j}${p.flats.some(f => f.tip === j) ? ' <span class="d">(middle of a side)</span>' : j === 0 || j === N ? ' <span class="d">(seam end)</span>' : ''}</td><td class="n">${by}</td></tr>`; }).join('');
-  const s2 = z > 1 ? `<li>Find S2: <b>${fr(p.flats[1].len)}</b> from S1 and <b>${f16(p.check.diag.flat)}</b> from S0. Swing both and mark where they cross; join S1&ndash;S2.</li>` : '';
-  return `<h3>Pro layout: tape from the corner + dividers</h3><p class="small">Faster once you know it: no across-and-up for every point.</p>
-  <ol class="cl"><li>Draw the square side S0&ndash;S1, exactly <b>${fr(p.flats[0].len)}</b> long.</li>${s2}
-  <li>Find the middle point${p.flats.length > 1 ? ' of each side' : ''}: ${p.flats.map(f => `<b>C${f.tip}</b> is <b>${tape(f.s, f.tip)}</b> from S${f.s} and <b>${tape(f.s + 1, f.tip)}</b> from S${f.s + 1}`).join('; ')}. Swing both tapes (or a trammel) and mark where they cross.</li>
-  <li>${stepTxt} From each middle point, step along the round side one point at a time: each new point is where the dividers cross its tape distance from its corner (table below).${p.flats.length > 1 ? ` Stepping from C${p.flats[0].tip} toward C${p.flats[1].tip} should land right on C${p.flats[1].tip}: a free check.` : ''}</li>
-  <li>Join the dots and draw the fold lines as usual (corner to each point).</li></ol>
+  const li = [`Draw the square side S0&ndash;S1, exactly <b>${fr(p.flats[0].len)}</b> long. At S0, square up the seam line with the framing square and mark <b>C0</b> on it, <b>${fr(p.seamLenL)}</b> up.`, stepTxt];
+  for (let a = 1; a <= n; a++) {
+    li.push(`From C${(a - 1) * q}, step to ${(a - 1) * q + 1 === a * q ? `C${a * q}` : `C${(a - 1) * q + 1} through C${a * q}`}: each new point is where the dividers cross its tape distance from <b>S${a}</b> (table below).`);
+    if (a < n) li.push(`Find <b>S${a + 1}</b>: <b>${fr(p.flats[a].len)}</b> from S${a} and <b>${tape(a + 1, a * q)}</b> from C${a * q}. Swing both and mark where they cross; join S${a}&ndash;S${a + 1}.`);
+  }
+  li.push(`Find <b>S${z}</b>: <b>${fr(p.flats[n].len)}</b> from S${n} and <b>${fr(p.seamLenR)}</b> from C${N}. Check: the seam S${z}&ndash;C${N} is square to the square side.`, 'Join the dots and draw the fold lines as usual (corner to each point).');
+  const rows = p.C.map((qq, j) => { const by = p.byCorner.filter(x => x.cs.includes(j)).map(x => `S${x.s} <b>${tape(x.s, j)}</b>`).join(' &middot; ');
+    return `<tr><td>C${j}${j === 0 || j === N ? ' <span class="d">(seam end)</span>' : tips.has(j) ? ' <span class="d">(middle of a side)</span>' : ''}</td><td class="n">${by}</td></tr>`; }).join('');
+  return `<h3>Pro layout: square up the seam, then tape from the corner + dividers</h3><p class="small">Faster once you know it: no across-and-up for every point.</p>
+  <ol class="cl">${li.map(x => `<li>${x}</li>`).join('')}</ol>
   <table class="pt"><thead><tr><th>Point</th><th class="n">Tape from the corner</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
@@ -601,69 +625,77 @@ function readFirstHTML(M) {
   const tools = ['Tape measure (1/8" marks are all you need)', 'Framing square', 'Scribe or fine marker, straightedge', 'Dividers (for the pro layout)', `Hand seamer or a bar folder for the fold lines and ${M.sm === 'hook' ? 'hooks' : 'seam flanges'}`, 'Brake for the square-end flange', 'Shear and snips', 'Mallet',
     ...(M.sm === 'weld' ? ['Spot welder', 'Locking pliers to clamp the flanges'] : M.sm === 'clinch' ? ['Clinching tool', 'Locking pliers to clamp the flanges'] : []), 'Sealant or foil tape'];
   const safety = ['Gloves on: sheared edges are sharp.', M.sm === 'weld' ? 'Eye protection at the shear and brake, and a welding shield for spot welds.' : 'Eye protection at the shear and brake.', 'Keep fingers clear of the brake leaf.'];
-  const words = [['Piece', M.cons === 'two' ? 'One of the 2 identical halves. Each half covers two sides of the square end.' : 'One of the 4 panels, one per side of the square end.'], ['Triangulation', 'The shop method for square-to-round: each square corner\'s fold lines fan out to points on the round, and the big triangle on each side stays flat.'], ['S0, S1…', 'The square corners along a piece\'s bottom edge, numbered left to right.'], ['C0, C1, …', 'The marked points along a piece\'s round side, numbered left to right.'], ['Fold line', 'A straight line from a square corner to a round point. The piece bends a little on each one, always the same way.'], ['Seam', 'S0–C0 and the last corner to the last C point: where the piece joins the next one.'], M.sm === 'hook' ? ['Hook lock', `Each seam edge is folded back into a ${fr(M.sf)} hook: up on the right edge, down on the left, so every seam gets one of each. Hook them together and hammer tight. The pattern adds ${fx(M.sb)} past the seam line to the hook bend, so the locked seam centers on the line and the size comes out exact.`]
+  const piece = { one: 'The whole fitting in one piece, closed by one seam.', two: 'One of the 2 identical halves. Each half covers two corners of the square end.', four: 'One of the 4 panels, one per corner of the square end.' }[M.cons];
+  const words = [['Piece', piece], ['Triangulation', 'The shop method for square-to-round: each square corner\'s fold lines fan out to points on the round, and the big triangle on each side stays flat.'], ['S0, S1…', 'Points along a piece\'s square side, numbered left to right. S0 and the last one are the seam ends, in the middle of a side; the ones between are the square corners.'], ['C0, C1, …', 'The marked points along a piece\'s round side, numbered left to right.'], ['Fold line', 'A straight line from a square corner to a round point. The piece bends a little on each one, always the same way.'], ['Seam', `S0–C0 and the last S to the last C point: the centerline of a flat side, where the piece ${M.cons === 'one' ? 'closes on itself' : 'joins the next one'}. It's square to the square side and dead flat.`], M.sm === 'hook' ? ['Hook lock', `Each seam edge is folded back into a ${fr(M.sf)} hook: up on the right edge, down on the left, so every seam gets one of each. Hook them together and hammer tight. The pattern adds ${fx(M.sb)} past the seam line to the hook bend, so the locked seam centers on the line and the size comes out exact.`]
     : ['Seam flange', `The ${fr(M.sf)} flange on both edges of every seam. The two stand back to back on the seam line and get ${joinVerb(M)} together through both.`]];
+  const plural = pc => ({ half: 'halves', panel: 'panels', pa: 'A panels', pb: 'B panels', one: 'the piece' })[pc.key] || pc.short.toLowerCase();
   return `<div class="rf"><div class="rfc"><h3>Tools</h3><ul class="ckl">${tools.map(t => `<li>${t}</li>`).join('')}</ul><h3>Safety</h3><ul class="small">${safety.map(t => `<li>${t}</li>`).join('')}</ul></div>
-  <div class="rfc"><h3>How every point is measured</h3><p class="small">Lay the blank <b>outside face up</b>. Zero is the <b>bottom-left corner of the blank</b>. Every point has two numbers: <b>across</b> from the left edge (along the bottom edge), then <b>up</b> from the bottom edge with your square. There are no arcs to swing: every line is straight, between points you've already marked.</p><p class="small">Work in order: ${M.pieces.map(pc => pc.qty > 1 ? (pc.key === 'half' ? 'halves' : pc.short.toLowerCase() + (/panel$/i.test(pc.short) ? 's' : ' panels')) : pc.short.toLowerCase()).join(', then ')}, then forming and assembly. Tick each box as you go.</p></div>
+  <div class="rfc"><h3>How every point is measured</h3><p class="small">Lay the blank <b>outside face up</b>. Zero is the <b>bottom-left corner of the blank</b>. Every point has two numbers: <b>across</b> from the left edge (along the bottom edge), then <b>up</b> from the bottom edge with your square. There are no arcs to swing: every line is straight, between points you've already marked.</p><p class="small">Work in order: ${M.pieces.map(plural).join(', then ')}, then forming and assembly. Tick each box as you go.</p></div>
   <div class="rfc"><h3>Words used here</h3><dl class="gl">${words.map(w => `<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join('')}</dl></div></div>`;
 }
 function finalHTML(M) {
   const rows = [[`${esc(M.j.sqName || 'Square end')} opening (outside)`, `${fr(M.W)} × ${fr(M.H)}`], [`${esc(M.j.rdName || 'Round end')} opening (outside)`, fr(M.D) + ' dia'], ['Length', fr(M.L)]];
   if (M.endA.size > 0) rows.push([`${esc(M.j.sqName || 'Square end')} ${M.endA.type === 'flange' ? 'screw flange' : 'collar'}`, fr(M.endA.size)]);
   if (M.endB.size > 0) rows.push([`${esc(M.j.rdName || 'Round end')} ${M.endB.type === 'flange' ? 'screw flange' : 'collar'}`, fr(M.endB.size)]);
-  rows.push([`All ${M.cons === 'two' ? 'two' : 'four'} seams ${M.sm === 'hook' ? 'hooked and hammered tight, end to end' : `${joinVerb(M)} end to end, flanges tight together`}`, ''], ['Corner notches sealed', ''], ['Round opening true and not oval', '']);
+  const which = { one: 'The seam', two: 'Both seams', four: 'All four seams' }[M.cons];
+  rows.push([`${which} ${M.sm === 'hook' ? 'hooked and hammered tight, end to end' : `${joinVerb(M)} end to end, flanges tight together`}`, ''], ['Corner notches sealed', ''], ['Round opening true and not oval', '']);
   return `<table class="pt fin"><thead><tr><th></th><th>Check</th><th class="n">Should be</th><th class="n">Measured</th></tr></thead><tbody>${rows.map(c => `<tr><td><span class="ckb"></span></td><td>${c[0]}</td><td class="n"><b>${c[1]}</b></td><td class="n"><span class="blank"></span></td></tr>`).join('')}</tbody></table>
   <div class="sign"><div><small>Fabricated by</small><span class="blank w"></span></div><div><small>Date</small><span class="blank w"></span></div><div><small>Checked by</small><span class="blank w"></span></div></div>`;
 }
 function formSteps(M) {
-  const A = esc(M.j.sqName || 'Square end'), B = esc(M.j.rdName || 'Round end'), half = M.cons === 'two', word = half ? 'half' : 'panel';
+  const A = esc(M.j.sqName || 'Square end'), B = esc(M.j.rdName || 'Round end'), one = M.cons === 'one', half = M.cons === 'two', word = { one: 'piece', two: 'half', four: 'panel' }[M.cons], words = { one: 'seam edges', two: 'halves', four: 'panels' }[M.cons];
   const pan = pc => { const p = pc.p, z = lastS(p), c = p.check;
     const fl = M.endA.type === 'flange' && M.endA.size > 0 ? (() => { const ang = p.flats.map(f => 90 - f.beta), same = Math.max(...ang) - Math.min(...ang) < 0.5;
-      return [`Brake the ${fr(M.endA.size)} screw flange UP (toward you) while it's still flat: <b>${same ? ang[0].toFixed(0) + '°' : p.flats.map((f, i) => `${ang[i].toFixed(0)}° on S${f.s}&ndash;S${f.s + 1}`).join(', ')}</b>${z > 1 ? ', one side at a time (it\'s notched at S1)' : ''}. Not 90°: the ${z > 1 ? 'sides lean' : 'panel leans'} ${listAnd([...new Set(p.flats.map(f => Math.abs(f.beta).toFixed(0) + '°'))])} ${p.flats[0].beta >= 0 ? 'in' : 'out'}, so this leaves the flange flat against the ${A}, square to the duct.`]; })() : [];
+      return [`Brake the ${fr(M.endA.size)} screw flange UP (toward you) while it's still flat: <b>${same ? ang[0].toFixed(0) + '°' : p.flats.map((f, i) => `${ang[i].toFixed(0)}° on S${f.s}&ndash;S${f.s + 1}`).join(', ')}</b>, one side at a time (it's notched at ${cornerList(p)}). Not 90°: the sides lean ${listAnd([...new Set(p.flats.map(f => Math.abs(f.beta).toFixed(0) + '°'))])} ${p.flats[0].beta >= 0 ? 'in' : 'out'}, so this leaves the flange flat against the ${A}, square to the duct.`]; })() : [];
+    const chk = [`every square corner (${cornerList(p)}) closes to 90° on the framing square`].concat(c.across ? [`S0 to S${z} tapes <b>${f16(c.across.folded)}</b>`] : [], c.diag ? [`S1 to S3 tapes <b>${f16(c.diag.folded)}</b> (the square end's diagonal)`] : [], c.all ? [`C0 to C${p.N} tapes <b>${f16(c.all.folded)}</b> straight across`] : [`the two seam edges come together`]);
     return [
-    `Shear ${pc.qty} blanks <b class="g">${fr(p.W)} × ${fr(p.H)}</b>.`,
-    `Lay out one with the step-by-step guide (or the pro layout): corners S0&ndash;S${z}, round points C0&ndash;C${p.N}, then the ${p.folds.length} fold lines from the corners (no new measuring for those). <span class="small">Have a plasma table? The <b>Plasma cutter files</b> button cuts them, notches and all${half ? ' (if a half fits your table)' : ''}.</span>`,
-    `Add ${M.sm === 'hook' ? `<b style="color:${SEAMT}">${fx(M.sa)} for the hook lock</b> outside both seam lines (hook bend line ${fx(M.sb)} out)` : `the <b style="color:${SEAMT}">${fr(M.sf)} seam flange</b> outside both seam lines`}, the ${endTxt(M.endA)} below the square side (${A}${z > 1 && M.endA.size > 0 ? ', notched at the S1 bend' : ''}), and the ${endTxt(M.endB)} above the round side (${B}).`,
-    `Cut it out, notching the corners. Trace it onto ${pc.qty > 2 ? `the other ${pc.qty - 1} blanks` : 'the second blank'} and cut ${pc.qty > 2 ? 'them' : 'it'} the same: <b>cut ${pc.qty} the same</b>.`,
-    M.sm === 'hook' ? `Fold the <b style="color:${SEAMT}">${fr(M.sf)} hooks</b> on the hook bend lines: on the right seam edge (S${z}&ndash;C${p.N}) fold it <b>UP</b>, back over the marked face; on the left seam edge (S0&ndash;C0) fold it <b>DOWN</b>, under. Close them almost flat, but leave a gap a little more than the metal thickness so the next ${word}'s hook slides in. Every ${word} gets one up and one down, so every seam gets one of each.`
-      : `Bend both <b style="color:${SEAMT}">${fr(M.sf)} seam flanges</b> UP (toward you) on the seam lines: <b>${seamAng(M)}</b>, not 90°. That way the two flanges stand back to back when the ${half ? 'halves' : 'panels'} meet.`,
+    `Shear ${pc.qty > 1 ? `${pc.qty} blanks` : 'the blank'} <b class="g">${fr(p.W)} × ${fr(p.H)}</b>.`,
+    `Lay out ${pc.qty > 1 ? 'one' : 'the piece'} with the step-by-step guide (or the pro layout): points S0&ndash;S${z} on the square side, round points C0&ndash;C${p.N}, then the ${p.folds.length} fold lines from the corners (no new measuring for those). <span class="small">Have a plasma table? The <b>Plasma cutter files</b> button cuts ${pc.qty > 1 ? 'them' : 'it'}, notches and all (if it fits your table).</span>`,
+    `Add ${M.sm === 'hook' ? `<b style="color:${SEAMT}">${fx(M.sa)} for the hook lock</b> outside both seam lines (hook bend line ${fx(M.sb)} out)` : `the <b style="color:${SEAMT}">${fr(M.sf)} seam flange</b> outside both seam lines`}, the ${endTxt(M.endA)} below the square side (${A}${M.endA.size > 0 ? `, notched at ${cornerList(p)}` : ''}), and the ${endTxt(M.endB)} above the round side (${B}).`,
+    pc.qty > 1 ? `Cut it out, notching the corners. Trace it onto ${pc.qty > 2 ? `the other ${pc.qty - 1} blanks` : 'the second blank'} and cut ${pc.qty > 2 ? 'them' : 'it'} the same: <b>cut ${pc.qty} the same</b>.` : `Cut it out, notching the corners.`,
+    M.sm === 'hook' ? `Fold the <b style="color:${SEAMT}">${fr(M.sf)} hooks</b> on the hook bend lines: on the right seam edge (S${z}&ndash;C${p.N}) fold it <b>UP</b>, back over the marked face; on the left seam edge (S0&ndash;C0) fold it <b>DOWN</b>, under. Close them almost flat, but leave a gap a little more than the metal thickness so the ${one ? 'other edge\'s' : `next ${word}'s`} hook slides in. ${one ? 'One up and one down, so the seam gets one of each.' : `Every ${word} gets one up and one down, so every seam gets one of each.`}`
+      : sqSeam(M) ? `Bend both <b style="color:${SEAMT}">${fr(M.sf)} seam flanges</b> UP (toward you), square: <b>90°</b> on the seam lines. The seam sits on a flat side, so the two flanges stand back to back when the ${words} meet.`
+      : `Bend both <b style="color:${SEAMT}">${fr(M.sf)} seam flanges</b> UP (toward you) on the seam lines: <b>${seamAng(M)}</b>. That way the two flanges stand back to back when the ${words} meet.`,
     ...fl,
-    `Fold every dashed line the <b>same way</b>: marked face up, bend <b>down, away from you</b>, a little at a time, working out from the flat triangle${z > 1 ? 's' : ''}. To check, turn it marked face down: with triangle S${p.flats[0].s}&ndash;S${p.flats[0].s + 1}&ndash;C${p.flats[0].tip} flat on the bench, corner C0 stands <b>${f16(c.riseA)}</b> up; with S${p.flats[p.flats.length - 1].s}&ndash;S${z}&ndash;C${p.flats[p.flats.length - 1].tip} flat, C${p.N} stands <b>${f16(c.riseB)}</b> up.${c.diag ? ` The square side closes to a square corner at S1, and S0 to S2 tapes <b>${f16(c.diag.folded)}</b>.` : ''} C0 to C${p.N} tapes <b>${f16(c.all.folded)}</b> straight across.`]; };
+    `Fold every dashed line the <b>same way</b>: marked face up, bend <b>down, away from you</b>, a little at a time, working out from the flat triangles. To check: ${listAnd(chk)}.`]; };
   const leans = M.phys.flatMap(p => p.lean), lo = Math.min(...leans), hi = Math.max(...leans), inward = (lo + hi) / 2 >= 0;
   const collarAng = Math.abs(hi - lo) < 2 ? `about ${Math.abs((lo + hi) / 2).toFixed(0)}°` : `about ${Math.min(Math.abs(lo), Math.abs(hi)).toFixed(0)}° to ${Math.max(Math.abs(lo), Math.abs(hi)).toFixed(0)}° (steepest at the corners)`;
-  const verb = M.sm === 'hook' ? 'lock' : M.sm === 'weld' ? 'weld' : 'clinch';
-  const lock = M.sm === 'hook' ? `slide each up hook into the matching down hook from one end to the other, then hammer the seam flat and tight with the mallet, end to end`
+  const verb = M.sm === 'hook' ? 'lock' : M.sm === 'weld' ? 'weld' : 'clinch', Verb = verb[0].toUpperCase() + verb.slice(1);
+  const lock = M.sm === 'hook' ? `slide the up hook into the down hook from one end to the other, then hammer the seam flat and tight with the mallet, end to end`
     : `line up the seam lines so the two flanges stand back to back, clamp them, and ${M.sm === 'weld' ? 'spot weld' : 'clinch'} through both flanges, end to end`;
-  const asm = (half ? [`Set the two halves together, square end to square end and round end to round end.`, `${verb[0].toUpperCase() + verb.slice(1)} both seams: ${lock}.`]
-    : [`Start with two panels that meet at a corner and ${verb} that seam: ${lock}.`, `Add the next panel the same way, then the last one, and close the fourth seam.`]).concat([
-    ...(M.sm === 'hook' ? [`Optional, if a spot welder or clincher is on hand: a few spots along each seam keep the lock from working loose.`] : []),
+  const ab = M.pieces.some(pc => pc.key === 'pa');
+  const asm = (one ? [`Bring the two seam edges together, square end to square end and round end to round end.`, `${Verb} the seam: ${lock}.`]
+    : half ? [`Set the two halves together, square end to square end and round end to round end.`, `${Verb} both seams: ${lock}.`]
+    : [`Start with two panels and ${verb} the seam between them: ${lock}.`, `Add the next panel the same way${ab ? ' (alternate A, B, A, B)' : ''}, then the last one, and close the fourth seam.`]).concat([
+    ...(M.sm === 'hook' ? [`Optional, if a spot welder or clincher is on hand: a few spots along ${one ? 'the seam' : 'each seam'} keep the lock from working loose.`] : []),
     `Check: the square end measures <b>${fr(M.W)} × ${fr(M.H)}</b> with equal diagonals, the round end is <b>${fr(M.D)}</b> and true round, and the piece is <b>${fr(M.L)}</b> long.`,
     ...(M.endB.type === 'collar' && M.endB.size > 0 ? [`Turn the ${fr(M.endB.size)} collar on the ${B} <b>${inward ? 'out' : 'in'}</b> so it runs straight, in line with the round duct: ${collarAng}. Work around with a hand seamer, a little at a time, and check it against the duct it joins.`] : []),
-    `Seal the seams and the corner notches.`]);
-  return [...M.pieces.map(pc => ({ h: `${pc.title}: cut ${pc.qty} the same`, items: pan(pc) })), { h: 'Assembly', items: asm }];
+    `Seal the seam${one ? '' : 's'} and the corner notches.`]);
+  return [...M.pieces.map(pc => ({ h: `${pc.title}: cut ${pc.qty}${pc.qty > 1 ? ' the same' : ''}`, items: pan(pc) })), { h: 'Assembly', items: asm }];
 }
 function stepsHTML(M) {
   const fs = formSteps(M), li = a => `<ol class="cl ckl">${a.map(x => `<li>${x}</li>`).join('')}</ol>`, asm = fs[fs.length - 1];
   return `<div class="split"><div>${fs.slice(0, -1).map(s => `<h3>${s.h}</h3>${li(s.items)}`).join('')}</div>
-  <div><h3>${asm.h}</h3>${li(asm.items)}<h3>The seams</h3><p class="small">${M.cons === 'two' ? 'Two seams' : 'Four seams'}, one on each ${M.cons === 'two' ? 'of two opposite' : ''} corner line${M.cons === 'two' ? 's' : ''}. ${M.sm === 'hook' ? `Hook lock: each edge is folded into a <b style="color:${SEAMT}">${fr(M.sf)} hook</b>, up on one side of the seam and down on the other, then hooked and hammered tight. Only hand tools, so it works on the job site.` : `Both edges of every seam get a <b style="color:${SEAMT}">${fr(M.sf)} flange</b>, bent ${seamAng(M)} so the two stand back to back, then ${joinVerb(M)} through both.`}</p></div></div>`;
+  <div><h3>${asm.h}</h3>${li(asm.items)}<h3>The seam${M.cons === 'one' ? '' : 's'}</h3><p class="small">${SEAMS_TXT(M)} ${M.seamAt}, right on the centerline of the flat triangle: the seam is dead flat and square to the square side, so it's easy to line up and lock. ${M.sm === 'hook' ? `Hook lock: each edge is folded into a <b style="color:${SEAMT}">${fr(M.sf)} hook</b>, up on one side of the seam and down on the other, then hooked and hammered tight. Only hand tools, so it works on the job site.` : `Both edges of every seam get a <b style="color:${SEAMT}">${fr(M.sf)} flange</b>, bent ${seamAng(M)} so the two stand back to back, then ${joinVerb(M)} through both.`}</p></div></div>`;
 }
 
 /* ---------- render ---------- */
 let M = null;
 function sheetHTML(M) {
-  const A = esc(M.j.sqName || 'Square end'), B = esc(M.j.rdName || 'Round end'), short = M.D - M.dEq, two = M.cons === 'two';
+  const A = esc(M.j.sqName || 'Square end'), B = esc(M.j.rdName || 'Round end'), short = M.D - M.dEq;
   const key = `<div class="key"><span><i class="sw" style="background:#fff"></i>Net piece</span><span><i class="sw" style="background:${SEAMF}"></i><b style="color:${SEAMT}">${M.sm === 'hook' ? 'Hook lock edge' : `Seam flange (${SMNAME[M.sm]})`}</b></span>${M.sm === 'hook' ? `<span><i class="sw" style="background:#fff;border:0;border-top:2px dashed ${SEAMT};height:2px;vertical-align:3px"></i><b style="color:${SEAMT}">Hook bend line</b></span>` : ''}<span><i class="sw" style="background:${ORF}"></i><b style="color:${ORT}">Screw flange</b></span><span><i class="sw" style="background:${COL}"></i>Collar</span><span><i class="sw" style="background:#fff;border:0;border-top:2px dashed ${FOLD};height:2px;vertical-align:3px"></i><b style="color:${FOLD}">Fold line</b></span><span><i class="sw" style="background:#fff;border:0;border-top:2px dashed ${BEND};height:2px;vertical-align:3px"></i><b style="color:${BEND}">Seam line</b></span><span><b style="color:${GREEN}">Green = blank</b></span></div>`;
-  let h = `<section class="sheet"><h2>Overall: ${fr(M.W)} × ${fr(M.H)} to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${two ? 'two halves' : 'four panels'}</h2>
-  <p class="lead">${A}: ${fr(M.W)} × ${fr(M.H)}, ${endTxt(M.endA)}. ${B}: ${fr(M.D)} diameter, ${endTxt(M.endB)}. Round divided into ${M.parts} parts. ${two ? 'Two' : 'Four'} seams, ${seamSummary(M)}.${M.j.notes ? ' Notes: ' + esc(M.j.notes) : ''}</p>
+  let h = `<section class="sheet"><h2>Overall: ${fr(M.W)} × ${fr(M.H)} to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${CONS[M.cons]}</h2>
+  <p class="lead">${A}: ${fr(M.W)} × ${fr(M.H)}, ${endTxt(M.endA)}. ${B}: ${fr(M.D)} diameter, ${endTxt(M.endB)}. Round divided into ${M.parts} equal parts from the centerlines. ${SEAMS_TXT(M)} ${M.seamAt}, ${seamSummary(M)}.${M.j.notes ? ' Notes: ' + esc(M.j.notes) : ''}</p>
   <div class="body"><table class="pt"><thead><tr><th>Part</th><th class="n">Qty</th><th class="n">Blank (shear first)</th><th>Gets</th></tr></thead><tbody>
   ${M.pieces.map(pc => `<tr><td><b>${esc(pc.title)}</b></td><td class="n">${pc.qty}</td><td class="n g"><b>${fr(pc.p.W)} × ${fr(pc.p.H)}</b>${turnBadge(pc.p.W, pc.p.H)}</td><td>${M.sm === 'hook' ? `${fr(M.sf)} hook on both seam edges (${fx(M.sa)} past the seam line)` : `${fr(M.sf)} seam flange on both seam edges`}, ${pc.p.folds.length} fold lines</td></tr>`).join('')}</tbody></table></div>
   <div class="body"><h3>Read this first</h3>${readFirstHTML(M)}</div></section>`;
-  M.pieces.forEach((pc, k) => { const p = pc.p, z = lastS(p);
-    h += `<section class="sheet"><h2>${esc(pc.title)}: cut ${pc.qty} the same</h2><p class="lead">Blank <b class="g">${fr(p.W)} × ${fr(p.H)}</b>. Shown outside face up: square side (S0&ndash;S${z}) along the bottom, round side (C points) along the top, zero at the blank's bottom-left corner. ${pc.note}</p>${key}${panelSVG(pc)}
+  M.pieces.forEach((pc, k) => { const p = pc.p, z = lastS(p), ring = p.n >= 3;
+    h += `<section class="sheet"><h2>${esc(pc.title)}: cut ${pc.qty}${pc.qty > 1 ? ' the same' : ''}</h2><p class="lead">Blank <b class="g">${fr(p.W)} × ${fr(p.H)}</b>. Shown outside face up: ${ring ? `square side (S0&ndash;S${z}) around the outside, round side (C points) on the inside, the seam ends S0 and S${z} side by side at the top` : `square side (S0&ndash;S${z}) along the bottom, round side (C points) along the top`}, zero at the blank's bottom-left corner. ${pc.note}</p>${key}${panelSVG(pc)}
     <div class="body">${guideHTML(M, pc, k)}</div>
     <div class="body">${plasmaCardHTML(pc)}</div>
-    <div class="body split"><div><h3>Layout</h3>${panelTable(M, pc)}</div><div><h3>Checks</h3><ul>${p.flats.map(f => `<li>Square side S${f.s}&ndash;S${f.s + 1}: <b>${fr(f.len)}</b> exactly.</li>`).join('')}<li>Round side, point to point C0&ndash;C${p.N}: <b>${fr(p.chordSum)}</b> total.</li><li>Seam S0&ndash;C0: <b>${fr(p.seamLenL)}</b>; seam S${z}&ndash;C${p.N}: <b>${fr(p.seamLenR)}</b>. Both match the next piece.</li><li>${p.folds.length} fold lines, all from the corners; the big flat triangle${p.flats.length > 1 ? 's have' : ' has'} none.</li><li>Folded: C0 to C${p.N} measures <b>${f16(p.check.all.folded)}</b> straight across (it's ${f16(p.check.all.flat)} flat).</li></ul>${proHTML(p)}</div></div></section>`; });
-  h += `<section class="sheet"><h2>Forming and assembly</h2><div class="body">${stepsHTML(M)}</div><div class="body"><h3>Basis</h3><ul class="small"><li>Laid out by triangulation, the standard shop method: the round is divided into ${M.parts} parts, each square corner's fold lines fan out to its points, and the big triangle on each side stays flat. Every triangle is held to its true size, so the pieces close exactly.</li><li>${two ? 'Two identical halves, seams on two opposite corner lines.' : 'Four panels, seams on the four corner lines.'} ${M.sm === 'hook' ? `Hook lock: each seam edge gets ${fx(M.sa)} (the ${fr(M.sf)} hook plus ${fx(M.sb)} to its bend line), so the locked seam centers on the seam line and the size comes out exact.` : `Seam flanges ${fr(M.sf)} on both edges of every seam, standing back to back on the seam line, so the size comes out exact.`}</li><li>Sizes are to the outside corner lines. No bend deduction for metal thickness (light gauge).</li><li>Layout rounded to 1/8"; blanks rounded up to the next 1/8".</li>${short > 0.01 ? `<li>The round side runs in straight steps between points, so the formed round end comes out about ${dec(short)}" under ${fr(M.D)} with ${M.parts} parts${M.parts < 32 ? ' (more parts = closer)' : ''}.</li>` : ''}<li>Centered only: the round opening sits on the square/rectangle's center. No off-center (eccentric) round in this version.</li><li>End flanges and collars stop at the corner lines, so the corners are notched. Seal them.</li></ul></div></section>`;
+    <div class="body split"><div><h3>Layout</h3>${panelTable(M, pc)}</div><div><h3>Checks</h3><ul>${p.flats.map(f => `<li>Square side S${f.s}&ndash;S${f.s + 1}: <b>${fr(f.len)}</b> exactly${f.half ? ' (half a side)' : ''}.</li>`).join('')}<li>Round side, point to point C0&ndash;C${p.N}: <b>${fr(p.chordSum)}</b> total.</li><li>Seam S0&ndash;C0: <b>${fr(p.seamLenL)}</b>; seam S${z}&ndash;C${p.N}: <b>${fr(p.seamLenR)}</b>. Both square to the square side${M.cons === 'one' ? ', and they meet each other' : ', and they match the next piece'}.</li><li>${p.folds.length} fold lines, all from the corners; the flat triangles have none.</li>${p.check.all ? `<li>Folded: C0 to C${p.N} measures <b>${f16(p.check.all.folded)}</b> straight across (it's ${f16(p.check.all.flat)} flat).</li>` : ''}</ul>${proHTML(p)}</div></div></section>`; });
+  const consTxt = { one: `One piece, the seam ${M.seamAt}.`, two: `Two identical halves, seams ${M.seamAt}.`, four: `Four panels, seams ${M.seamAt}${M.pieces.length > 1 ? ' (A and B panels are mirror images)' : ''}.` }[M.cons];
+  h += `<section class="sheet"><h2>Forming and assembly</h2><div class="body">${stepsHTML(M)}</div><div class="body"><h3>Basis</h3><ul class="small"><li>Laid out by triangulation, the standard shop method: the round is divided into ${M.parts} equal parts starting from the centerlines, each square corner's fold lines fan out to its points, and the big triangle on each side stays flat. Every triangle is held to its true size, so the pieces close exactly.</li><li>${consTxt} Each seam runs down the centerline of a side's flat triangle, so it's flat and square to the square side. ${M.sm === 'hook' ? `Hook lock: each seam edge gets ${fx(M.sa)} (the ${fr(M.sf)} hook plus ${fx(M.sb)} to its bend line), so the locked seam centers on the seam line and the size comes out exact.` : `Seam flanges ${fr(M.sf)} on both edges of every seam, standing back to back on the seam line, so the size comes out exact.`}</li><li>Sizes are to the outside corner lines. No bend deduction for metal thickness (light gauge).</li><li>Layout rounded to 1/8"; blanks rounded up to the next 1/8".</li>${short > 0.01 ? `<li>The round side runs in straight steps between points, so the formed round end comes out about ${dec(short)}" under ${fr(M.D)} with ${M.parts} parts${M.parts < 32 ? ' (more parts = closer)' : ''}.</li>` : ''}<li>Centered only: the round opening sits on the square/rectangle's center. No off-center (eccentric) round in this version.</li><li>The square-end flange is notched at each square corner and where it meets the seams. Seal the notches.</li></ul></div></section>`;
   h += `<section class="sheet"><h2>Final inspection</h2><p class="lead">Measure the finished transition and write the numbers in. Every check should match before it leaves the shop.</p><div class="body">${finalHTML(M)}</div></section>`;
   return h;
 }
@@ -703,7 +735,7 @@ function foldsScenes(d) {
     S.push({ k: 'fold', i, dur: i ? 2500 : 3100, cap });
   });
   const big = listAnd(d.big.map(f => `<b>S${f.si}&ndash;C${f.cj}</b>`));
-  S.push({ k: 'done', dur: 4200, cap: `<b>Done:</b> ${n} fold lines fan out from the ${p.nS} corners. The big ${p.flats.length > 1 ? 'triangles stay' : 'middle triangle stays'} flat; the fans make the round. Every fold bends the <b>same way: down, away from you</b>, marked face out. Biggest bend${d.big.length > 1 ? 's' : ''}: ${big} (${d.amin.toFixed(0)}°; flat = 180°). Next step: add the edges and cut.` });
+  S.push({ k: 'done', dur: 4200, cap: `<b>Done:</b> ${n} fold lines fan out from ${p.nS - 2 > 1 ? `the ${p.nS - 2} corners` : 'the corner'}. The big ${p.flats.length > 1 ? 'triangles stay' : 'middle triangle stays'} flat; the fans make the round. Every fold bends the <b>same way: down, away from you</b>, marked face out. Biggest bend${d.big.length > 1 ? 's' : ''}: ${big} (${d.amin.toFixed(0)}°; flat = 180°). Next step: add the edges and cut.` });
   return S;
 }
 function foldsFrame(d, S, i, t) {
@@ -748,10 +780,11 @@ function foldsFrame(d, S, i, t) {
   }
   if (sc.k === 'done') {
     const a = dmC(t, 0.35, 0.55);
-    if (a > 0) p.flats.forEach(f => { const c = centroid(p.tris[f.ti]); top += `<g opacity="${a.toFixed(2)}">${tx(X(c[0]), Y(c[1]) + 5, 'stays flat', { c: '#8a6d00', fs: 14 })}</g>`; });
-    if (t > 0.55) { const put = []; d.big.forEach(f => { const { A, B } = side(f.a, f.b), s = `${f.angle.toFixed(0)}°`, w = s.length * 8.4 + 16;
+    const put = p.flats.map(f => { const c = centroid(p.tris[f.ti]); return [X(c[0]), Y(c[1]) + 1, 74]; });   // 'stays flat' labels: the angle bubbles keep clear of them
+    if (a > 0) put.forEach(o => { top += `<g opacity="${a.toFixed(2)}">${tx(o[0], o[1] + 4, 'stays flat', { c: '#8a6d00', fs: 14 })}</g>`; });
+    if (t > 0.55) { d.big.forEach(f => { const { A, B } = side(f.a, f.b), s = `${f.angle.toFixed(0)}°`, w = s.length * 8.4 + 16;
       const at = u => [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u + 4], free = q => put.every(o => Math.abs(o[0] - q[0]) > (o[2] + w) / 2 + 4 || Math.abs(o[1] - q[1]) > 28);
-      const q = [0.5, 0.64, 0.36, 0.78, 0.22, 0.88].map(at).find(free) || at(0.5); put.push([q[0], q[1], w]); top += bub(q[0], q[1], s, CLC); }); }
+      const q = [0.5, 0.64, 0.36, 0.78, 0.22, 0.88, 0.12].map(at).find(free) || at(0.5); put.push([q[0], q[1], w]); top += bub(q[0], q[1], s, CLC); }); }
   }
   // the marks, on top of the lines
   let gap = Infinity; for (let q = 0; q < N; q++) gap = Math.min(gap, Math.hypot(X(p.C[q + 1][0]) - X(p.C[q][0]), Y(p.C[q + 1][1]) - Y(p.C[q][1])));
@@ -819,7 +852,7 @@ function demoOpen(stepNo, opener) {
   const k = opener && opener.dataset ? (+opener.dataset.piece || 0) : 0;
   const ov = demoUI(); DS.d = foldsDemoData(M, k); DS.S = foldsScenes(DS.d); DS.opener = opener || null;
   DS.instant = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  ov.querySelector('#demoT').textContent = `Step ${stepNo || 5}: Mark the fold lines (${DS.d.pc.short.toLowerCase()}${/half|panel/i.test(DS.d.pc.short) ? '' : ' panel'})`;
+  ov.querySelector('#demoT').textContent = `Step ${stepNo || 5}: Mark the fold lines (${DS.d.pc.short.toLowerCase()}${/half|panel|piece/i.test(DS.d.pc.short) ? '' : ' panel'})`;
   ov.classList.add('on'); document.documentElement.classList.add('demo-open');
   DS.i = 0; DS.el = 0; DS.playing = false;
   if (DS.instant) { dsGo(0); } else dsPlay();
@@ -873,25 +906,24 @@ function draw3D(M) {
   const OUT = [[0, -1], [1, 0], [0, 1], [-1, 0]];   // each side's outward direction (x, y)
   const hz = d => new THREE.Vector3(d[0], 0, -d[1]);
   M.phys.forEach((p, i) => {
-    const dir = [0, 0]; for (let a = 0; a < p.sides; a++) { const o = OUT[(p.k0 + a) % 4]; dir[0] += o[0]; dir[1] += o[1]; } const dl = Math.hypot(dir[0], dir[1]) || 1;
-    const g = new THREE.Group(); g.userData.n = hz([dir[0] / dl, dir[1] / dl]); T3.root.add(g);
+    const zc = p.nS - 1, cs = p.S3.slice(1, -1), dir = [cs.reduce((a, q) => a + q[0], 0) / cs.length - M.cx, cs.reduce((a, q) => a + q[1], 0) / cs.length - M.cy], dl = Math.hypot(dir[0], dir[1]);
+    const g = new THREE.Group(); g.userData.n = dl > 1e-6 ? hz([dir[0] / dl, dir[1] / dl]) : new THREE.Vector3(0, 0, 0); T3.root.add(g);   // explodes out toward its corners (one piece stays put)
     const pos = []; p.tri3.forEach(t => t.v.forEach(v => { const q = v < 0 ? p.S3[-1 - v] : p.C3[v]; pos.push(q[0], q[2], -q[1]); }));
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals();
     g.add(new THREE.Mesh(geo, i % 2 ? metalF : metal));
     g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...p.S3, ...p.C3.slice().reverse(), p.S3[0]].map(V3)), edge));
     const fl = []; p.folds.forEach(f => { fl.push(V3(p.S3[f.si]), V3(p.C3[f.cj])); });
     g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fl), new THREE.LineBasicMaterial({ color: 0x2f8f5b, transparent: true, opacity: .55 })));
-    // seam flanges standing out along both seams (they lock with the next piece's flange)
-    const cornerOut = k => { const a = OUT[(k + 3) % 4], b = OUT[k % 4], l = Math.hypot(a[0] + b[0], a[1] + b[1]) || 1; return [(a[0] + b[0]) / l, (a[1] + b[1]) / l]; };
+    // seams on the centerline of a flat side: flanges standing out square (spot weld / clinch), or a flat hooked lock
     const D3 = d => new THREE.Vector3(d[0], d[2], -d[1]);
-    [[p.S3[0], p.C3[0], p.k0, p.C3[1]], [p.S3[p.sides], p.C3[p.N], p.k0 + p.sides, p.C3[p.N - 1]]].forEach(([s, c, k, X]) => {
-      const sd = M.seams.find(x => x.k === k % 4), A = V3(s), B = V3(c), out = D3(sd ? sd.dir : [...cornerOut(k), 0]);
+    [[p.S3[0], p.C3[0], p.s, p.S3[1]], [p.S3[zc], p.C3[p.N], p.s + p.n, p.S3[zc - 1]]].forEach(([s, c, k, X]) => {
+      const sd = M.seams.find(x => x.k === k % 4), A = V3(s), B = V3(c), out = D3(sd ? sd.dir : [...OUT[k % 4], 0]);
       if (M.sm === 'hook') {   // flat lock: a band on this piece's face along the seam, raised a hair so it shows
         const e = nrm3(sub3(c, s)), v = sub3(X, s), dv = dot3(v, e), u = nrm3([v[0] - e[0] * dv, v[1] - e[1] * dv, v[2] - e[2] * dv]), w = D3(u).multiplyScalar(M.sf / 2), lift = out.clone().multiplyScalar(0.04);
         quad([A.clone().add(lift), B.clone().add(lift), B.clone().add(w).add(lift), A.clone().add(w).add(lift)], seamM, g);
       } else { const n = out.multiplyScalar(Math.min(M.sf, 0.6)); quad([A, B, B.clone().add(n), A.clone().add(n)], seamM, g); } });
     // square end screw flange: flat, pointing out of the duct, on each side
-    if (M.endA.type === 'flange' && M.endA.size > 0) for (let a = 0; a < p.sides; a++) { const n = hz(OUT[(p.k0 + a) % 4]).multiplyScalar(M.endA.size), A = V3(p.S3[a]), B = V3(p.S3[a + 1]); quad([A, B, B.clone().add(n), A.clone().add(n)], flM, g); }
+    if (M.endA.type === 'flange' && M.endA.size > 0) for (let a = 0; a <= p.n; a++) { const n = hz(OUT[(p.s + a) % 4]).multiplyScalar(M.endA.size), A = V3(p.S3[a]), B = V3(p.S3[a + 1]); quad([A, B, B.clone().add(n), A.clone().add(n)], flM, g); }
     // round end straight collar: carries on straight past the round end
     if (M.endB.type === 'collar' && M.endB.size > 0) for (let q = 0; q < p.N; q++) { const A = V3(p.C3[q]), B = V3(p.C3[q + 1]), up = new THREE.Vector3(0, M.endB.size, 0); quad([A, B, B.clone().add(up), A.clone().add(up)], colM, g); }
   });
@@ -906,23 +938,27 @@ function draw3D(M) {
 /* ---------- cut list text, PDF, print, copy, save/load ---------- */
 // fold-to and pro-layout lines for the cut list and PDF
 function checkLines(p) {
-  const c = p.check, z = lastS(p), fa = p.flats[0], fz = p.flats[p.flats.length - 1];
-  return [`C0 stands ${f16(c.riseA)} up (triangle S${fa.s}-S${fa.s + 1}-C${fa.tip} flat on the bench, marked face down)`, `C${p.N} stands ${f16(c.riseB)} up (triangle S${fz.s}-S${z}-C${fz.tip} flat on the bench)`]
-    .concat(c.diag ? [`S1 closes to a square corner; S0-S2 tapes ${f16(c.diag.folded)}`] : [], [`C0-C${p.N} tapes ${f16(c.all.folded)} straight across (flat ${f16(c.all.flat)})`]);
+  const c = p.check, z = lastS(p);
+  return c.corners.map(k => `S${k.s} closes to a square corner (90 deg; ${k.flat.toFixed(0)} deg flat)`)
+    .concat(c.across ? [`S0-S${z} tapes ${f16(c.across.folded)} (flat ${f16(c.across.flat)})`] : [], c.diag ? [`S1-S3 tapes ${f16(c.diag.folded)} (the square end's diagonal)`] : [],
+      c.all ? [`C0-C${p.N} tapes ${f16(c.all.folded)} straight across (flat ${f16(c.all.flat)})`] : [`The seam edges S0-C0 and S${z}-C${p.N} meet`]);
 }
 function proLines(p) {
-  return [`Dividers: ${p.steps.map(s => `${f16(s.d)} (C${s.from}-C${s.to})`).join(', ')}`].concat(p.nS > 2 ? [`Find S2: ${fr(p.flats[1].len)} from S1, ${f16(p.check.diag.flat)} from S0`] : [], p.fans.map((f, s) => `Tape from S${s}: ${f.map(j => `C${j} ${fr(len2(sub2(p.C[j], p.S[s])))}`).join(', ')}`));
+  const z = lastS(p), n = p.n, q = p.q, out = [`Dividers: ${p.steps.map(s => `${f16(s.d)} (C${s.from}-C${s.to})`).join(', ')}`, `S0-S1 ${fr(p.flats[0].len)}; seam line square at S0, C0 ${fr(p.seamLenL)} up`];
+  for (let a = 1; a < n; a++) out.push(`Find S${a + 1}: ${fr(p.flats[a].len)} from S${a}, ${fr(len2(sub2(p.C[a * q], p.S[a + 1])))} from C${a * q}`);
+  out.push(`Find S${z}: ${fr(p.flats[n].len)} from S${n}, ${fr(p.seamLenR)} from C${p.N} (square to the square side)`);
+  return out.concat(p.byCorner.map(x => `Tape from S${x.s}: ${x.cs.map(j => `C${j} ${fr(len2(sub2(p.C[j], p.S[x.s])))}`).join(', ')}`));
 }
 const flangeLine = p => `Square-end flange: brake up to ${p.flats.map(f => `${(90 - f.beta).toFixed(0)} deg on S${f.s}-S${f.s + 1}`).join(', ')} (not 90)`;
 const seamCutLine = M => M.sm === 'hook' ? `hook lock: ${fr(M.sf)} hooks. Add ${fx(M.sa)} outside each seam line, hook bend line ${fx(M.sb)} out. Right seam edge hook up, left seam edge down. Hook together and hammer tight.`
   : `${SMNAME[M.sm]}: ${fr(M.sf)} flange on both edges, bent up ${seamAng(M).replace(/°/g, ' deg')} on the seam line so they stand back to back. ${M.sm === 'weld' ? 'Spot weld' : 'Clinch'} through both.`;
-function cutText() { if (!M) return ''; const j = M.j; let t = `${j.name || 'Square to round'}\n${fr(M.W)} x ${fr(M.H)} square to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.parts}-part round, ${M.cons === 'two' ? 'two halves' : 'four panels'}\n`;
-  M.pieces.forEach(pc => { const p = pc.p; t += `\n${pc.title} - cut ${pc.qty}: blank ${fr(p.W)} x ${fr(p.H)}\n  (from the blank's bottom-left corner: across, up)\n`;
+function cutText() { if (!M) return ''; const j = M.j; let t = `${j.name || 'Square to round'}\n${fr(M.W)} x ${fr(M.H)} square to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.parts}-part round, ${CONS[M.cons]}, ${SEAMS_TXT(M).toLowerCase()} ${M.seamAt}\n`;
+  M.pieces.forEach(pc => { const p = pc.p; t += `\n${pc.title} - cut ${pc.qty}${pc.qty > 1 ? ' the same' : ''}: blank ${fr(p.W)} x ${fr(p.H)}\n  (from the blank's bottom-left corner: across, up)\n`;
     p.S.forEach((q, i) => t += `  S${i}: ${fr(q[0])} across, ${fr(q[1])} up\n`); p.C.forEach((q, i) => t += `  C${i}: ${fr(q[0])} across, ${fr(q[1])} up\n`);
     t += `  Fold lines (all bend the same way):\n`; p.folds.forEach(f => t += `    S${f.si}-C${f.cj}: ${fr(f.len)}, ${f.angle.toFixed(0)} deg\n`);
     t += `  Fold-to check:\n${checkLines(p).map(l => '    ' + l).join('\n')}\n  Pro layout:\n${proLines(p).map(l => '    ' + l).join('\n')}\n`;
     if (M.endA.type === 'flange' && M.endA.size > 0) t += `  ${flangeLine(p)}\n`; });
-  t += `\nSeams: ${M.cons === 'two' ? 2 : 4}, ${seamCutLine(M)}\nSquare end (${j.sqName || 'Square end'}): ${endTxt(M.endA)}\nRound end (${j.rdName || 'Round end'}): ${endTxt(M.endB)}\n`;
+  t += `\nSeams: ${nSeams(M)}, ${seamCutLine(M)}\nSquare end (${j.sqName || 'Square end'}): ${endTxt(M.endA)}\nRound end (${j.rdName || 'Round end'}): ${endTxt(M.endB)}\n`;
   if (j.notes) t += `Notes: ${j.notes}\n`; return t; }
 $('copy').addEventListener('click', async () => { if (!M) { toast('Nothing to copy yet'); return; } try { await navigator.clipboard.writeText(cutText()); toast('Cut list copied'); } catch (e) { toast('Could not copy'); } });
 $('pr').addEventListener('click', () => window.print());
@@ -935,7 +971,8 @@ $('pdf').addEventListener('click', async () => {
     const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'pt', format: 'letter' }); const W = 612, H = 792, m = 36;
     let y = m; doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(M.j.name || 'Square to round', m, y); y += 18;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-    doc.text(`${fr(M.W)} x ${fr(M.H)} square to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.parts}-part round, ${M.cons === 'two' ? 'two halves' : 'four panels'}`, m, y); y += 14;
+    doc.text(`${fr(M.W)} x ${fr(M.H)} square to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.parts}-part round, ${CONS[M.cons]}`, m, y); y += 12;
+    doc.text(`${SEAMS_TXT(M)} ${M.seamAt}`, m, y); y += 14;
     if (T3 && T3.r) { try { const png = T3.r.domElement.toDataURL('image/png'); doc.addImage(png, 'PNG', m, y, 240, 180); } catch (e) { } }
     let ty = y; const tx0 = m + 260;
     M.pieces.forEach(pc => { doc.setFont('helvetica', 'bold'); doc.text(`${pc.title}: cut ${pc.qty}, blank ${fr(pc.p.W)} x ${fr(pc.p.H)}`, tx0, ty); ty += 14; });
@@ -943,7 +980,7 @@ $('pdf').addEventListener('click', async () => {
     doc.text(`Square end: ${endTxt(M.endA)}`, tx0, ty); ty += 12;
     doc.text(`Round end: ${endTxt(M.endB)}`, tx0, ty); ty += 12;
     doc.splitTextToSize(`Seams: ${seamCutLine(M)}`, Math.max(160, doc.internal.pageSize.getWidth() - tx0 - 36)).forEach(l => { doc.text(l, tx0, ty); ty += 12; });
-    doc.text('Every fold bends the same way: marked face up, bend down.', tx0, ty);
+    doc.text('Every fold bends the same way: marked face up, bend down.', tx0, ty); ty += 12;
     for (const pc of M.pieces) {
       doc.addPage(); let py = m; doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text(`${pc.title}: cut ${pc.qty}, blank ${fr(pc.p.W)} x ${fr(pc.p.H)}`, m, py); py += 16;
       const wrap = document.createElement('div'); wrap.style.cssText = 'position:absolute;left:-9999px;top:-9999px'; wrap.innerHTML = panelSVG(pc); document.body.appendChild(wrap); const svgEl = wrap.querySelector('svg');
@@ -1016,10 +1053,18 @@ function plTicks(poly, folds) {
 // The two lines that meet at the middle round point cross there, so their notches swap sides: the number says which corner each goes to.
 function plNotch(p) {
   if (p._pl) return p._pl;
-  const cl = plClean(p.outline), r = plTicks(cl.poly, p.folds);
-  return (p._pl = { poly: r.poly, slits: cl.slits, marks: r.marks.slice().sort((a, b) => a.X[0] - b.X[0]).map((m, i) => ({ ...m, n: i + 1 })) });
+  // lines to the seam corners need no notch (the cut already turns there). On a short, squat piece the two lines through a side's middle point
+  // can leave the collar right next to a neighbour's notch: skip any notch that would run into another and find that point by tape instead.
+  const cl = plClean(p.outline), tips = new Set(p.flats.filter(f => !f.half).map(f => f.tip)), gapMin = 2 * TICK.w + 0.08;
+  const cand = p.folds.filter(f => f.cj !== 0 && f.cj !== p.N).map(f => ({ f, X: (plTicks(cl.poly, [f]).marks[0] || {}).X, cross: tips.has(f.cj) })), keep = [], skip = [];
+  [...cand.filter(c => !c.cross), ...cand.filter(c => c.cross)].forEach(c => { if (c.X && keep.every(k => len2(sub2(k.X, c.X)) >= gapMin)) keep.push(c); else skip.push(c.f); });
+  const r = plTicks(cl.poly, p.folds.filter(f => keep.some(k => k.f === f)));
+  return (p._pl = { poly: r.poly, slits: cl.slits, skip: p.folds.filter(f => skip.includes(f)), marks: r.marks.slice().sort((a, b) => a.X[0] - b.X[0]).map((m, i) => ({ ...m, n: i + 1 })) });
 }
-const notchOrder = p => plNotch(p).marks.map(m => `${m.n} → S${m.si}`).join(', ');
+// skipped notches, grouped by round point: "C4: 7 1/4" from S1, 7 1/4" from S2"
+const notchSkips = p => { const by = new Map(); plNotch(p).skip.forEach(f => { if (!by.has(f.cj)) by.set(f.cj, []); by.get(f.cj).push(f); });
+  return [...by].map(([cj, fs]) => { const all = p.folds.filter(f => f.cj === cj); return { cj, lines: fs.map(f => `S${f.si}-C${f.cj}`), tapes: all.map(f => `${fr(f.len)} from S${f.si}`) }; }); };
+const notchOrder = p => plNotch(p).marks.map(m => `${m.n} → S${m.si}`).join(', ') + notchSkips(p).map(k => `; no notch for ${k.lines.join(' and ')}: find C${k.cj} by tape, ${k.tapes.join(' and ')}`).join('');
 function plParts(M) {
   const out = [];
   M.pieces.forEach(pc => { const p = pc.p, nt = plNotch(p);
@@ -1165,9 +1210,10 @@ function plFiles(M, S) {
     (n > 1 ? `THIS JOB NEEDS ${n} TABLE LOADS. Cut them one at a time: load a fresh sheet, open that load's .tap file, cut, unload, repeat.` : 'THIS JOB FITS IN 1 TABLE LOAD: load a sheet, open the .tap file, cut.'), ...loadLines, ...(big.length ? ['', ...big] : []), '',
     'NESTING: matching pieces are cut nose to tail. "Turned around" means that piece is rotated on the sheet to fit, not flipped: every part is still outside face up.', '',
     'FOLD LINES: the torch cannot scribe, so each fold line gets a small V-notch where it leaves the round side. After cutting, lay the part',
-    'outside face up with the square side toward you. S0 = left end of the square side (on a half, S1 is the bend). Count the notches left to right and',
+    'outside face up with the square side toward you. S0 = left seam end of the square side; S1, S2... are the square corners. Count the notches left to right and',
     'lay a straightedge from each notch point to the corner listed below, then mark the fold line. (Lines that meet at the middle of a side',
-    'cross there, so their notches swap sides: follow the list, not the nearest corner.)',
+    'cross there, so their notches swap sides: follow the list, not the nearest corner.) The first and last fold lines run to the seam corners of',
+    'the round side, where the cut already turns, so they get no notch.',
     ...M.pieces.map(pc => `  ${pc.short}: ${notchOrder(pc.p).replace(/→/g, '->')}`),
     'In the DXF the fold lines are on layer BEND_LINES, labeled with their name and fold angle (flat = 180 deg). Every fold bends the same way.', '',
     ...(M.sm === 'hook' ? [`SEAM EDGES (hook lock): each seam edge is cut ${fx(M.sa)} past the seam line. Set the bar folder to ${fr(M.sf)} and fold the hooks:`, '  right seam edge UP (over the outside face), left seam edge DOWN. Every seam then gets one up hook and one down hook.', '']
@@ -1186,7 +1232,7 @@ function plFiles(M, S) {
 // on-screen table check
 function plTableNote(M) {
   const S = plSettings(); const lay = plLayout(M, S); const n = lay.loads.length; const msgs = [];
-  if (lay.tooBig.length) msgs.push(`Too big for your ${fr(lay.TW)} × ${fr(lay.TH)} plasma table: ${[...new Set(lay.tooBig.map(p => `${p.short} (${fr(p.W)} × ${fr(p.H)})`))].join(', ')}. Cut ${lay.tooBig.length > 1 ? 'those' : 'it'} by hand from the drawings${M.cons === 'two' ? ', or switch Construction to "Four panels" so every piece fits' : ''}.`);
+  if (lay.tooBig.length) msgs.push(`Too big for your ${fr(lay.TW)} × ${fr(lay.TH)} plasma table: ${[...new Set(lay.tooBig.map(p => `${p.short} (${fr(p.W)} × ${fr(p.H)})`))].join(', ')}. Cut ${lay.tooBig.length > 1 ? 'those' : 'it'} by hand from the drawings${M.cons === 'one' ? ', or switch Construction to "Two halves" or "Four panels"' : M.cons === 'two' ? ', or switch Construction to "Four panels" so every piece fits' : ''}.`);
   if (n > 1) msgs.push(`Plasma: this square-to-round needs ${n} separate table loads on your ${fr(lay.TW)} × ${fr(lay.TH)} table. Cut one load at a time.`);
   return msgs;
 }
@@ -1303,5 +1349,5 @@ $('ex').addEventListener('click', () => { fillForm(EXAMPLE); render(); });
   try { const d = JSON.parse(localStorage.getItem('airtech_s2r_draft') || 'null'); if (d) fillForm(Object.assign({}, BLANK, d)); } catch (e) { }
   render(); })();
 </script>
-<script src="../js/update-check.js?v=70"></script>
+<script src="../js/update-check.js?v=71"></script>
 </body></html>
