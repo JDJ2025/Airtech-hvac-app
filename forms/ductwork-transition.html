@@ -174,6 +174,8 @@ header{align-items:flex-start}.hb{display:flex;flex-direction:column;gap:6px}.hr
 .hout{border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:6px 12px;align-self:center}
 .sitefoot{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 24px}
 @media print{#air,#times,.sitefoot{display:none!important}}
+
+.scroll{overflow-x:auto}.tw{overflow-x:auto;max-width:100%}@media screen{#sheets.flow .pgw{width:auto!important;height:auto!important;margin:0 0 16px}#sheets.flow .pg{position:relative;width:auto;height:auto;transform:none!important;padding:0;font-size:14px;border:1px solid var(--line);border-radius:6px;box-shadow:none;overflow:hidden}#sheets.flow .pgin{border:0;padding:12px 14px 10px;overflow:visible}#sheets.flow .wmark{display:none}#sheets.flow .ph{flex-wrap:wrap;gap:2px 10px;align-items:center}#sheets.flow .ph h2{font-size:20px}#sheets.flow .ph p{margin:0;text-align:left;width:100%;font-size:13px}#sheets.flow .cover,#sheets.flow .g3,#sheets.flow .gaw,#sheets.flow .steps,#sheets.flow .forms,#sheets.flow .asm{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto}#sheets.flow .cols{flex-direction:column;gap:10px}#sheets.flow .cols>*{width:100%}#sheets.flow .idx{columns:1}#sheets.flow .cover h1{font-size:26px}#sheets.flow .st{padding:10px 12px}#sheets.flow .st-h{font-size:17px}#sheets.flow .st-p svg{height:auto;max-height:260px}#sheets.flow .st p{font-size:14px;line-height:1.45}#sheets.flow .fm-p{height:auto}#sheets.flow .fm-p svg{height:auto;max-height:200px}#sheets.flow .gaw svg,#sheets.flow .fp svg{max-height:none}#sheets.flow .mini svg{max-height:200px}#sheets.flow .pd-w svg{max-height:260px}#sheets.flow .lead2,#sheets.flow .note,#sheets.flow .pg .small,#sheets.flow .gl,#sheets.flow .cap{font-size:13.5px}#sheets.flow .pg table{font-size:13px}#sheets.flow .pg th,#sheets.flow .pg td{padding:4px 6px}#sheets.flow .sign{flex-wrap:wrap;gap:12px 24px}#sheets.flow .tblk{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;border-width:1px 0 0;border-color:var(--line);background:#f6f8fa}#sheets.flow .tblk>div{border-left:0;padding:5px 14px}#sheets.flow .tblk .tb-logo{display:none}#sheets.flow .tblk b{white-space:normal;font-size:13px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header><div class="hb"><a class="hback" href="ductwork-design.html">&larr; All fittings</a>
 <div class="hrow"><img class="hlogo" src="../assets/logo.svg?v=47" alt="AIRTECH HVAC"><div><span class="hco">AIRTECH HVAC &middot; DUCTWORK DESIGN TOOL</span><h1>Transitions</h1><p>Rectangular-to-rectangular sheet metal transitions: type the job sizes, get the 3D model, flat patterns, bends and airflow.</p></div></div></div>
@@ -571,12 +573,12 @@ function flatSVG(M,pc,bends){const p=pc.p;const W=p.W,H=p.H;const tall=H>W*1.3;
 
 function gaSVGs(M){const {AW,AH,BW,BH,L,ox,oy}=M;const A=esc(M.j.aName||'A'),B=esc(M.j.bName||'B');
  // side view: x=depth (A at left), y up
- let th=Math.max(AH,L)*0.06;let sh=new Sheet(-4.5*th,Math.min(0,oy)-3.5*th,L+6*th,Math.max(AH,oy+BH)+2.6*th,22,th);
+ let th=Math.max(AH,L)*0.06;let sh=new Sheet(-4.5*th,Math.min(0,oy)-(Math.abs(oy)>1e-6?3.5:4.6)*th,L+6*th,Math.max(AH,oy+BH)+2.6*th,22,th);
  sh.poly([[0,0],[L,oy],[L,oy+BH],[0,AH]],'#e8edf2',INK,2.4);
  sh.dim([0,Math.min(0,oy)],[L,Math.min(0,oy)],-1.8*th-(0-Math.min(0,oy))*0,`${fr(L)} long`);
  sh.dim([0,0],[0,AH],2.4*th,`${fr(AH)} ${A}`);
  sh.dim([L,oy],[L,oy+BH],-1.6*th,`${fr(BH)} ${B}`);
- if(Math.abs(oy)>1e-6)sh.dim([L,0],[L,oy],-4*th,`${fr(Math.abs(oy))} offset`,null,PINK);else sh.text([L*0.5,-th*3.2],'bottom flush: no offset',th*.7,0,PINK,'middle',800);
+ if(Math.abs(oy)>1e-6)sh.dim([L,0],[L,oy],-4*th,`${fr(Math.abs(oy))} offset`,null,PINK);else sh.text([L*0.5,-th*4.0],'bottom flush: no offset',th*.7,0,PINK,'middle',800);
  const td=AH-(oy+BH);if(Math.abs(td)>1e-6)sh.dim([L,oy+BH],[L,AH],-4*th,`${fr(Math.abs(td))} offset`,null,PINK);
  if(M.topSlope>0.05)sh.text([L/2,(oy+BH+AH)/2+th*1.4],`top ${M.topSlope.toFixed(1)}°`,th*.8,0,DIMC);
  if(M.botSlope>0.05)sh.text([L/2,Math.min(0,oy)+th*1.0+oy/2],`bottom ${M.botSlope.toFixed(1)}°`,th*.8,0,DIMC);
@@ -942,7 +944,10 @@ function buildPlan(M){
   <div class="sign"><div><small>Fabricated by</small><span class="blank w"></span></div><div><small>Date</small><span class="blank w"></span></div><div><small>Checked by</small><span class="blank w"></span></div></div></div>`,{wm:true});
  const tot=pages.length;const idx=pages.map((pg,i)=>`<span><b>${i+1}</b> ${esc(pg.title)}</span>`).join('');pages[0].body=pages[0].body.replace('%%INDEX%%',idx);
  return pages.map((pg,i)=>page(M,i+1,tot,pg.title,pg.body,pg.opt)).join('')}
-function fitPages(){const host=$('sheets');if(!host)return;const w=host.clientWidth;const s=Math.max(0.55,Math.min(1,w/PG_W));
+const FLOW_W=700;function wrapWide(host){host.querySelectorAll('.pb table').forEach(t=>{const p=t.parentElement;if(p.classList.contains('tw'))return;if(t.scrollWidth>p.clientWidth+1){const d=document.createElement('div');d.className='tw';t.replaceWith(d);d.appendChild(t)}})}
+function fitPages(){const host=$('sheets');if(!host)return;const w=host.clientWidth;
+ if(w<FLOW_W){host.classList.add('flow');host.querySelectorAll('.pgw').forEach(el=>{el.style.height='';el.style.width='';el.firstElementChild.style.transform=''});wrapWide(host);return}
+ host.classList.remove('flow');const s=Math.max(0.55,Math.min(1,w/PG_W));
  host.querySelectorAll('.pgw').forEach(el=>{el.style.height=(PG_H*s)+'px';el.style.width=(PG_W*s)+'px';el.firstElementChild.style.transform=`scale(${s})`})}
 
 // ================= PLASMA CUTTER EXPORT (DXF + G-code, zipped) =================
@@ -1503,5 +1508,5 @@ window.__M=()=>M;
 </script>
 <footer class="sitefoot">&copy; <span id="year"></span> AIRTECH HVAC. All rights reserved.</footer>
 <script>document.getElementById("year").textContent=new Date().getFullYear()</script>
-<script src="../js/update-check.js?v=63"></script>
+<script src="../js/update-check.js?v=64"></script>
 </body></html>
