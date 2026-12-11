@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" data-protected data-home="../index.html">
 <head><meta charset="utf-8">
-<script src="../js/auth.js?v=65"></script>
+<script src="../js/auth.js?v=58"></script>
 <!-- Keep this private portal out of Google and other search engines -->
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Square to round | Ductwork Design Tool | AIRTECH HVAC</title>
-<link rel="icon" href="../assets/logo.svg?v=65" type="image/svg+xml">
+<link rel="icon" href="../assets/logo.svg?v=58" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="../assets/icons/apple-touch-icon.png?v=53">
 <link rel="manifest" href="../manifest.webmanifest?v=53">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -114,10 +114,13 @@ table.fin td{padding:8px 6px}.ckb{display:inline-block;width:15px;height:15px;bo
 details.pk-help{margin:4px 0 2px;font-size:13.5px}details.pk-help summary{cursor:pointer;color:#1f5fa8;font-weight:600}details.pk-help ol{margin:6px 0 2px;padding-left:20px}details.pk-help li{margin:3px 0}
 @media print{header,.form,.viewer,.warn,.figs,.toast,.sitefoot{display:none!important}.app{display:block;padding:0}.sheet{break-inside:avoid;border:0}#sheets{gap:0}.sheet{break-after:page}}
 @media print{@page{size:11in 8.5in;margin:.35in}#sheets{zoom:.8}.sheet{break-inside:auto!important;padding:0!important}}
+.dlg{background:var(--card);color:var(--ink);border-radius:8px;padding:18px;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.demo-fig{position:relative;cursor:pointer;border-radius:4px}.demo-fig:focus-visible{outline:3px solid var(--navy);outline-offset:2px}.demo-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:rgba(14,42,74,.85);color:#fff;display:grid;place-items:center;font-size:22px;padding-left:4px;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.25);pointer-events:none}.demo-fig:hover .demo-badge{background:var(--red)}button.demo-btn{margin-top:8px;width:100%;background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}.demo-ov{position:fixed;inset:0;z-index:3000;background:rgba(8,20,36,.62);display:none;align-items:center;justify-content:center;padding:10px}.demo-ov.on{display:flex}html.demo-open,html.demo-open body{overflow:hidden}.dlg.demo-pn{width:min(820px,100%);padding:12px 14px 10px}.demo-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}.demo-hd h3{margin:0;font-size:17px}.demo-stage{background:#fff;border:1px solid var(--line);border-radius:4px;margin-top:8px}.demo-stage svg{display:block;width:100%;height:auto;max-height:56vh}.demo-bar{height:5px;background:#e3e8ee;border-radius:3px;margin-top:8px;overflow:hidden}.demo-bar i{display:block;height:100%;width:0;background:var(--red)}.demo-cap{font-size:15px;line-height:1.4;min-height:4.2em;margin:8px 0 6px}.demo-ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.demo-ctl button{flex:1 1 90px;max-width:170px}.demo-ctl button:disabled{opacity:.45;cursor:default}.demo-n{text-align:center;color:var(--mut);margin:6px 0 0;font-size:12px}
+@media print{.demo-badge,.demo-btn,.demo-ov{display:none!important}.gstep,.rfc,.key,svg,tr,li{break-inside:avoid}}
 </style>
 </head><body>
 <header><div class="hb"><a class="hback" href="ductwork-design.html">&larr; All fittings</a>
-<div class="hrow"><img class="hlogo" src="../assets/logo.svg?v=65" alt="AIRTECH HVAC"><div><span class="hco">AIRTECH HVAC &middot; DUCTWORK DESIGN TOOL</span><h1>Square / rectangular to round</h1><p>Centered transition, 4 triangulated (gore) panels: point-by-point layout, fold lines, cut list.</p></div></div></div>
+<div class="hrow"><img class="hlogo" src="../assets/logo.svg?v=58" alt="AIRTECH HVAC"><div><span class="hco">AIRTECH HVAC &middot; DUCTWORK DESIGN TOOL</span><h1>Square / rectangular to round</h1><p>Centered transition, 4 triangulated panels: corner-fan fold lines, point-by-point layout, cut list.</p></div></div></div>
 <a class="hout" href="../index.html" data-logout>Log out</a></header>
 <div class="app">
 <form class="form" id="f" autocomplete="off">
@@ -141,8 +144,8 @@ details.pk-help{margin:4px 0 2px;font-size:13.5px}details.pk-help summary{cursor
 </fieldset>
 <fieldset><legend>Length and layout</legend>
 <div class="row"><label>Length (square face to round face)<input id="L" inputmode="decimal"><span class="pv"></span></label>
-<label>Facets per corner<select id="n"><option value="3">3 (fewest seams)</option><option value="4" selected>4 (standard)</option><option value="6">6 (smoothest)</option></select></label></div>
-<p class="hint">More facets make a rounder-looking transition with more fold lines to mark. 4 is the usual shop choice.</p>
+<label>Round divided into<select id="parts"><option value="16" selected>16 parts (standard)</option><option value="24">24 parts</option><option value="32">32 parts (smoothest)</option></select></label></div>
+<p class="hint">Each square corner's fold lines fan out to these points; the middle triangle on each side stays flat. 16 is the usual shop choice. More parts = a rounder round end and more lines to mark.</p>
 </fieldset>
 <fieldset><legend>Seams</legend>
 <p class="hint">Top and bottom panels get the Pittsburgh pocket; left and right panels get the male flange that hooks into it &mdash; same convention as the other tools here.</p>
@@ -158,7 +161,7 @@ details.pk-help{margin:4px 0 2px;font-size:13.5px}details.pk-help summary{cursor
 </form>
 <div class="out">
 <div class="viewer" id="vw"><div class="err" id="err">The 3D view needs WebGL. Every dimension is in the sheets below.</div>
-<div class="vctl" role="toolbar" aria-label="3D view"><button data-v="iso" aria-pressed="true">Iso</button><button data-v="top">Top</button><button data-v="a">Square end</button><button data-v="b">Round end</button><button id="bx" aria-pressed="false">Exploded</button></div></div>
+<div class="vctl" role="toolbar" aria-label="3D view"><button data-v="iso" aria-pressed="true">Iso</button><button data-v="side">Side</button><button data-v="a">Square end</button><button data-v="b">Round end</button><button id="bx" aria-pressed="false">Exploded</button></div></div>
 <div class="warn" id="warn" role="status"></div>
 <div class="figs" id="figs"></div>
 <div id="sheets"></div>
@@ -166,17 +169,18 @@ details.pk-help{margin:4px 0 2px;font-size:13.5px}details.pk-help summary{cursor
 </div>
 <footer class="sitefoot">&copy; <span id="year"></span> AIRTECH HVAC. All rights reserved.</footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="../js/vendor/three.min.js?v=65"></script>
-<script src="../js/vendor/OrbitControls.js?v=65"></script>
-<script src="../js/vendor/jspdf.umd.min.js?v=65"></script>
+<script src="../js/vendor/three.min.js?v=58"></script>
+<script src="../js/vendor/OrbitControls.js?v=58"></script>
+<script src="../js/vendor/jspdf.umd.min.js?v=58"></script>
 <script>
 'use strict';
 /* =========================================================
    AIRTECH HVAC — Ductwork Design Tool: Square / rectangular to round
-   Four triangulated ("gore") panels: Bottom, Right side, Top, Left side.
-   Top & bottom: Pittsburgh pocket on both end seams (female). Left & right: male flange (male).
-   Centered only (no eccentric offset in this version). All sizes to the outside corner lines.
-   Inches. Layout rounded to 1/8".
+   Standard triangulation (the convex hull): each square corner's fold lines fan out to the
+   round points; one flat triangle per side. Seams on the corner lines. Four panels:
+   top & bottom (female, Pittsburgh pocket on both seams), left & right (male flange).
+   Every fold bends the same way. Centered only. Sizes to the outside corner lines. Inches,
+   layout rounded to 1/8". Zero = bottom-left corner of the blank.
    ========================================================= */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -185,8 +189,7 @@ const DEN = 8;
 function gcd(a, b) { return b ? gcd(b, a % b) : a; }
 function fr(x, den = DEN) { const neg = x < -1e-9; x = Math.abs(x); let n = Math.round(x * den); const w = Math.floor(n / den), r = n % den; let s; if (r === 0) s = String(w); else { const g = gcd(r, den); s = (w ? w + ' ' : '') + (r / g) + '/' + (den / g); } return (neg ? '-' : '') + s + '"'; }
 const dec = x => x.toFixed(3);
-const anA = s => /^(8|11|18)(?!\d)|^8\d/.test(String(s)) ? 'an' : 'a';
-const deg = r => r * 180 / Math.PI, rad = d => d * Math.PI / 180;
+const deg = r => r * 180 / Math.PI;
 function parseIn(s) {
   s = String(s ?? '').trim().replace(/[″"”]/g, '').replace(/in(ches)?$/i, '').trim(); if (!s) return null;
   let neg = false; if (s[0] === '-') { neg = true; s = s.slice(1).trim(); }
@@ -196,17 +199,17 @@ function parseIn(s) {
 }
 const E8 = 1 / 8;
 const r8 = x => Math.round(x / E8) * E8;
+const up8 = x => Math.ceil(x / E8 - 1e-9) * E8;
 
 /* ---------- form ---------- */
-const FIELDS = ['name', 'notes', 'sqName', 'W', 'H', 'aEnd', 'aSize', 'rdName', 'D', 'bEnd', 'bSize', 'L', 'n', 'pocket', 'male'];
+const FIELDS = ['name', 'notes', 'sqName', 'W', 'H', 'aEnd', 'aSize', 'rdName', 'D', 'bEnd', 'bSize', 'L', 'parts', 'pocket', 'male'];
 const NUMF = ['W', 'H', 'D', 'L', 'aSize', 'bSize', 'pocket', 'male'];
-const EXAMPLE = { name: '16 x 16 plenum to 10in branch (example)', notes: '', sqName: 'Plenum end', W: '16', H: '16', aEnd: 'flange', aSize: '1/2', rdName: 'Branch end', D: '10', bEnd: 'collar', bSize: '1', L: '8', n: '4', pocket: '3/4', male: '1/4' };
-const BLANK = { name: '', notes: '', sqName: 'Square end', W: '', H: '', aEnd: 'flange', aSize: '1/2', rdName: 'Round end', D: '', bEnd: 'collar', bSize: '1', L: '', n: '4', pocket: '3/4', male: '1/4' };
+const EXAMPLE = { name: '16 x 16 plenum to 10in branch (example)', notes: '', sqName: 'Plenum end', W: '16', H: '16', aEnd: 'flange', aSize: '1/2', rdName: 'Branch end', D: '10', bEnd: 'collar', bSize: '1', L: '8', parts: '16', pocket: '3/4', male: '1/4' };
+const BLANK = { name: '', notes: '', sqName: 'Square end', W: '', H: '', aEnd: 'flange', aSize: '1/2', rdName: 'Round end', D: '', bEnd: 'collar', bSize: '1', L: '', parts: '16', pocket: '3/4', male: '1/4' };
 function readForm() { const j = {}; FIELDS.forEach(k => { const e = $(k); j[k] = e ? e.value : ''; }); return j; }
 function fillForm(j) { FIELDS.forEach(k => { const e = $(k); if (e && j[k] !== undefined) e.value = j[k]; }); }
 
 /* ---------- geometry helpers (2D), same conventions as the other ductwork tools ---------- */
-const P2 = (x, y) => [x, y];
 const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]], sub2 = (a, b) => [a[0] - b[0], a[1] - b[1]], mul2 = (a, k) => [a[0] * k, a[1] * k];
 const len2 = a => Math.hypot(a[0], a[1]);
 const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-7;
@@ -239,14 +242,18 @@ function buildOutline(edges) {
 }
 function reliefCuts(ol) { const n = ol.length, r = []; for (let i = 0; i < n; i++) { const a = ol[(i + n - 1) % n], c = ol[(i + 1) % n]; if (same(a, c)) r.push([a, ol[i]]); } return r; }
 function bbox(pts) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }; }
+const centroid = t => [(t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3];
 
-/* ---------- triangulation (gore) flattening, exact SSS — validated separately before being placed here ---------- */
-function circleIntersect(A, rA, B, rB) {
-  const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy); if (d < 1e-9) return null;
-  let a = (rA * rA - rB * rB + d * d) / (2 * d); let h2 = rA * rA - a * a; if (h2 < 0) { if (h2 > -1e-6) h2 = 0; else return null; }
-  const h = Math.sqrt(h2), mx = A[0] + a * dx / d, my = A[1] + a * dy / d, px = -dy / d, py = dx / d;
-  return [[mx + h * px, my + h * py], [mx - h * px, my - h * py]];
+/* ---------- triangulation: exact flattening, every facet kept counter-clockwise (outside face up) ---------- */
+function circleX(A, rA, B, rB) {
+  const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy); if (d < 1e-12) return null;
+  const a = (rA * rA - rB * rB + d * d) / (2 * d); let h2 = rA * rA - a * a; if (h2 < 0) { if (h2 > -1e-9 * Math.max(1, rA * rA)) h2 = 0; else return null; }
+  const h = Math.sqrt(h2), mx = A[0] + a * dx / d, my = A[1] + a * dy / d;
+  return [[mx - h * dy / d, my + h * dx / d], [mx + h * dy / d, my - h * dx / d]];
 }
+const area2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+// the point V with |PV| = rP and |QV| = rQ that makes triangle P, Q, V counter-clockwise
+function placeCCW(P, rP, Q, rQ) { const s = circleX(P, rP, Q, rQ); if (!s) return null; return area2(P, Q, s[0]) > 0 ? s[0] : s[1]; }
 function segInt(p1, p2, p3, p4) {
   const d = (p2[0] - p1[0]) * (p4[1] - p3[1]) - (p2[1] - p1[1]) * (p4[0] - p3[0]); if (Math.abs(d) < 1e-12) return false;
   const t = ((p3[0] - p1[0]) * (p4[1] - p3[1]) - (p3[1] - p1[1]) * (p4[0] - p3[0])) / d;
@@ -255,7 +262,7 @@ function segInt(p1, p2, p3, p4) {
 }
 function selfIntersects(poly) {
   const n = poly.length;
-  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { if (j === i || j === (i + 1) % n || i === (j + 1) % n) continue; if (segInt(poly[i], poly[(i + 1) % n], poly[j], poly[(j + 1) % n])) return true; }
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { if (j === i + 1 || (i === 0 && j === n - 1)) continue; if (segInt(poly[i], poly[(i + 1) % n], poly[j], poly[(j + 1) % n])) return true; }
   return false;
 }
 const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -264,42 +271,11 @@ const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const nrm3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const acosd = c => deg(Math.acos(Math.max(-1, Math.min(1, c))));
-function buildPanel(SA, SB, thetaA, thetaB, C, R, L, n) {
-  const S3 = [], Cc3 = [];
-  for (let i = 0; i <= n; i++) { const t = i / n; S3.push([SA[0] + (SB[0] - SA[0]) * t, SA[1] + (SB[1] - SA[1]) * t, 0]);
-    const th = thetaA + (thetaB - thetaA) * t; Cc3.push([C[0] + R * Math.cos(th), C[1] + R * Math.sin(th), L]); }
-  const rung = [], diag = [], side = [], chord = [];
-  for (let i = 0; i <= n; i++) rung.push(dist3(S3[i], Cc3[i]));
-  for (let i = 0; i < n; i++) { diag.push(dist3(S3[i], Cc3[i + 1])); side.push(dist3(S3[i], S3[i + 1])); chord.push(dist3(Cc3[i], Cc3[i + 1])); }
-  const qS = [[0, 0]], qC = [[0, rung[0]]];
-  for (let i = 0; i < n; i++) {
-    const sol1 = circleIntersect(qS[i], diag[i], qC[i], chord[i]); const cnext = sol1[0][1] >= sol1[1][1] ? sol1[0] : sol1[1]; qC.push(cnext);
-    const sol2 = circleIntersect(qS[i], side[i], cnext, rung[i + 1]); const snext = sol2[0][1] >= sol2[1][1] ? sol2[0] : sol2[1]; qS.push(snext);
-  }
-  const ang0 = Math.atan2(qS[n][1] - qS[0][1], qS[n][0] - qS[0][0]);
-  const rot = p => { const x = p[0] - qS[0][0], y = p[1] - qS[0][1], c = Math.cos(-ang0), s = Math.sin(-ang0); return [x * c - y * s, x * s + y * c]; };
-  let QS = qS.map(rot), QC = qC.map(rot);
-  const avgY = QC.reduce((a, p) => a + p[1], 0); const flip = avgY < 0;
-  if (flip) { QS = QS.map(p => [p[0], -p[1]]); QC = QC.map(p => [p[0], -p[1]]); }
-  const normal = (p0, p1, p2) => nrm3(cross3(sub3(p1, p0), sub3(p2, p0)));
-  const A = [], B = [];
-  for (let i = 0; i < n; i++) { A.push(normal(S3[i], S3[i + 1], Cc3[i + 1])); B.push(normal(S3[i], Cc3[i + 1], Cc3[i])); }
-  const folds = [];
-  for (let i = 0; i < n; i++) folds.push({ type: 'diag', a: QS[i], b: QC[i + 1], angle: 180 - acosd(dot3(A[i], B[i])) });
-  for (let i = 1; i < n; i++) folds.push({ type: 'rung', a: QS[i], b: QC[i], angle: 180 - acosd(dot3(A[i - 1], B[i])) });
-  return { QS, QC, rung, diag, side, chord, folds, S3, Cc3 };
-}
-function cornerAngles(W, H) {
-  const cx = W / 2, cy = H / 2, corners = [[0, 0], [W, 0], [W, H], [0, H]];
-  const angle = p => Math.atan2(p[1] - cy, p[0] - cx);
-  let thetas = corners.map(angle);
-  for (let i = 1; i < 4; i++) while (thetas[i] <= thetas[i - 1]) thetas[i] += 2 * Math.PI;
-  return { corners, thetas, cx, cy };
-}
 
 /* ---------- compute ---------- */
 const FNAME = { W: 'Width', H: 'Height', D: 'Round diameter', L: 'Length', aSize: 'Square end connection size', bSize: 'Round end connection size', pocket: 'Pocket allowance', male: 'Male flange' };
 const PNAMES = ['Bottom', 'Right side', 'Top', 'Left side'];
+const PARTS = { '16': 2, '24': 3, '32': 4 };   // round parts -> slices in each half of a corner fan
 function compute(j) {
   const v = {}, rnd = [], warn = [];
   for (const k of NUMF) {
@@ -312,51 +288,70 @@ function compute(j) {
     v[k] = x;
     const pv = el && el.parentElement.querySelector('.pv'); if (pv) pv.textContent = x === null ? '' : `= ${dec(x)}"`;
   }
-  if (!v.W || !v.H || !v.D || !v.L) return { err: 'Enter the square width, height, round diameter and length to see the transition.' };
-  const n = Math.max(3, Math.min(8, parseInt(j.n, 10) || 4));
-  const W = v.W, H = v.H, D = v.D, R = D / 2, L = v.L;
+  if (!(v.W > 0) || !(v.H > 0) || !(v.D > 0) || !(v.L > 0)) return { err: 'Enter the square width, height, round diameter and length to see the transition.' };
+  const parts = PARTS[j.parts] ? +j.parts : 16, m = PARTS[String(parts)], N = 2 * m, T = m;
+  const W = v.W, H = v.H, D = v.D, R = D / 2, L = v.L, cx = W / 2, cy = H / 2;
   const endA = { type: j.aEnd, size: j.aEnd === 'raw' ? 0 : (v.aSize || 0) }, endB = { type: j.bEnd, size: j.bEnd === 'raw' ? 0 : (v.bSize || 0) };
   const pk = v.pocket || 0, male = v.male || 0;
   if (rnd.length) warn.push('Rounded to the nearest 1/8": ' + rnd.join(' '));
   if (Math.max(W, H) > 48 || D > 48) warn.push('Over 48": check your shear, brake and flanger capacity, and the duct gauge for this size.');
-  if (D >= Math.min(W, H) * 1.6) warn.push(`The round diameter (${fr(D)}) is large next to the square side (${fr(Math.min(W,H))}). Double-check this is the shape you want.`);
-  const { corners, thetas, cx, cy } = cornerAngles(W, H);
-  const female = ['Bottom', 'Top'];
-  let maxSlopeDeg = 0, anySelfX = false;
-  const panels = PNAMES.map((name, q) => {
-    const SA = [...corners[q], 0], SB = [...corners[(q + 1) % 4], 0];
-    const thetaB = (q === 3) ? thetas[0] + 2 * Math.PI : thetas[(q + 1) % 4];
-    const res = buildPanel(SA, SB, thetas[q], thetaB, [cx, cy], R, L, n);
-    for (let i = 0; i <= n; i++) { const t = i / n, Sx = SA[0] + (SB[0] - SA[0]) * t, Sy = SA[1] + (SB[1] - SA[1]) * t;
-      const planar = Math.hypot(res.Cc3[i][0] - Sx, res.Cc3[i][1] - Sy); maxSlopeDeg = Math.max(maxSlopeDeg, deg(Math.atan2(planar, L))); }
-    return { name, isFemale: female.includes(name), ...res };
-  });
-  if (maxSlopeDeg > 65) warn.push(`This piece is abrupt: panels slope up to ${maxSlopeDeg.toFixed(0)}° from straight-through flow. A longer piece or a smaller size change between the two ends will lie flatter and fit together more easily.`);
-  panels.forEach((p, qi) => {
-    const seamKind = p.isFemale ? 'pocket' : 'male', seamA = p.isFemale ? pk : male;
+  if (D >= Math.min(W, H) * 1.6) warn.push(`The round diameter (${fr(D)}) is large next to the square side (${fr(Math.min(W, H))}). Double-check this is the shape you want.`);
+  const Q = [[0, 0], [W, 0], [W, H], [0, H]];
+  const th = [Math.atan2(-cy, -cx), Math.atan2(-cy, cx), Math.atan2(cy, cx), Math.atan2(cy, -cx)]; th[4] = th[0] + 2 * Math.PI;   // seam angle at each corner
+  const phi = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];   // round point facing each side (its flat triangle's tip)
+  let maxSlope = 0;
+  const panels = [];
+  for (let k = 0; k < 4; k++) {
+    const ang = [];
+    for (let i = 0; i <= m; i++) ang.push(th[k] + (phi[k] - th[k]) * i / m);
+    for (let i = 1; i <= m; i++) ang.push(phi[k] + (th[k + 1] - phi[k]) * i / m);
+    const C3 = ang.map(a => [cx + R * Math.cos(a), cy + R * Math.sin(a), L]);
+    const SA = [Q[k][0], Q[k][1], 0], SB = [Q[(k + 1) % 4][0], Q[(k + 1) % 4][1], 0];
+    const tris3 = [];   // outward winding: fan from SA, flat side triangle, fan from SB
+    for (let i = 0; i < T; i++) tris3.push([SA, C3[i + 1], C3[i]]);
+    tris3.push([SA, SB, C3[T]]);
+    for (let i = T; i < N; i++) tris3.push([SB, C3[i + 1], C3[i]]);
+    C3.forEach((c, i) => { if (i <= T) maxSlope = Math.max(maxSlope, deg(Math.atan2(Math.hypot(c[0] - SA[0], c[1] - SA[1]), L))); if (i >= T) maxSlope = Math.max(maxSlope, deg(Math.atan2(Math.hypot(c[0] - SB[0], c[1] - SB[1]), L))); });
+    // flatten: square side along the bottom, every triangle at its true size
+    const side = dist3(SA, SB), s0 = [0, 0], s1 = [side, 0], Cf = new Array(N + 1);
+    Cf[T] = placeCCW(s0, dist3(SA, C3[T]), s1, dist3(SB, C3[T]));
+    for (let i = T - 1; i >= 0 && Cf[i + 1]; i--) Cf[i] = placeCCW(s0, dist3(SA, C3[i]), Cf[i + 1], dist3(C3[i], C3[i + 1]));
+    for (let i = T; i < N && Cf[i]; i++) Cf[i + 1] = placeCCW(Cf[i], dist3(C3[i], C3[i + 1]), s1, dist3(SB, C3[i + 1]));
+    if (Cf.some(q => !q)) return { err: `Can't lay out these proportions. Try a longer length or a smaller difference between the square and round ends.` };
+    // fold lines: the shared edge of each pair of neighbouring triangles, in marking order (S0 fan, then S1 fan)
+    const nT = t => nrm3(cross3(sub3(t[1], t[0]), sub3(t[2], t[0])));
+    const folds = [];
+    for (let i = 0; i < N; i++) folds.push({ si: i < T ? 0 : 1, cj: i < T ? i + 1 : i, angle: 180 - acosd(dot3(nT(tris3[i]), nT(tris3[i + 1]))) });
+    const isFemale = k % 2 === 0, seamKind = isFemale ? 'pocket' : 'male', seamA = isFemale ? pk : male;
     const edges = [
-      { pts: p.QS, a: (endA.type === 'raw' ? 0 : endA.size), kind: endA.type, name: 'square' },
-      { pts: [p.QS[n], p.QC[n]], a: seamA, kind: seamKind, name: 'seamR' },
-      { pts: p.QC.slice().reverse(), a: (endB.type === 'raw' ? 0 : endB.size), kind: endB.type, name: 'round' },
-      { pts: [p.QC[0], p.QS[0]], a: seamA, kind: seamKind, name: 'seamL' }
-    ];
-    const co = buildOutline(edges);
-    p.outline = co.outline; p.strips = co.strips; p.edges = edges;
-    p.W = Math.max(0, ...co.outline.map(o => o[0])); p.H = Math.max(0, ...co.outline.map(o => o[1]));
-    p.selfX = selfIntersects(co.outline); if (p.selfX) anySelfX = true;
-    p.seamLenL = len2(sub2(p.QC[0], p.QS[0])); p.seamLenR = len2(sub2(p.QS[n], p.QC[n]));
-    p.relief = reliefCuts(co.outline);
-  });
-  if (anySelfX) return { err: `At these proportions, one or more panels overlap themselves when flattened — this piece can't be marked out as drawn. Try a longer length, a smaller round diameter, fewer facets, or a smaller difference between the square and round ends.` };
+      { pts: [s0, s1], a: endA.size, kind: endA.type, name: 'square' },
+      { pts: [s1, Cf[N]], a: seamA, kind: seamKind, name: 'seamR' },
+      { pts: Cf.slice().reverse(), a: endB.size, kind: endB.type, name: 'round' },
+      { pts: [Cf[0], s0], a: seamA, kind: seamKind, name: 'seamL' }];
+    const co = buildOutline(edges), bb = bbox(co.outline), sh = q => [q[0] - bb.x0, q[1] - bb.y0];   // zero = blank corner
+    const S = [sh(s0), sh(s1)], C = Cf.map(sh), outline = co.outline.map(sh);
+    const tris = [];
+    for (let i = 0; i < T; i++) tris.push([S[0], C[i + 1], C[i]]);
+    tris.push([S[0], S[1], C[T]]);
+    for (let i = T; i < N; i++) tris.push([S[1], C[i + 1], C[i]]);
+    folds.forEach(f => { f.a = S[f.si]; f.b = C[f.cj]; f.len = len2(sub2(f.b, f.a)); });
+    let chordSum = 0; for (let i = 0; i < N; i++) chordSum += len2(sub2(C[i + 1], C[i]));
+    panels.push({ name: PNAMES[k], k, isFemale, m, N, T, side, S, C, C3, SA, SB, tris, tris3, folds, outline,
+      strips: co.strips.map(s => ({ kind: s.kind, q: s.q.map(sh) })), edges: edges.map(e => ({ ...e, pts: e.pts.map(sh) })),
+      W: up8(bb.x1 - bb.x0), H: up8(bb.y1 - bb.y0), relief: reliefCuts(outline), selfX: selfIntersects(co.outline),
+      seamLenL: dist3(SA, C3[0]), seamLenR: dist3(SB, C3[N]), chordSum });
+  }
+  if (maxSlope > 65) warn.push(`This piece is abrupt: fold lines lean up to ${maxSlope.toFixed(0)}° from straight-through flow. A longer piece or a smaller size change between the two ends will form more easily and flow better.`);
+  if (panels.some(p => p.selfX)) return { err: 'At these proportions a panel overlaps itself when flattened, so it can\'t be marked out as drawn. Try a longer length, a smaller round diameter, or a smaller difference between the square and round ends.' };
+  const perim = 2 * (panels[0].chordSum + panels[1].chordSum), dEq = perim / Math.PI;
   const pieces = [
-    { p: panels[0], qty: 2, key: 'bottom', title: 'Top & bottom (female)', note: 'Identical blanks: shear 2, lay out one, then trace it onto the second.' },
-    { p: panels[1], qty: 2, key: 'side', title: 'Left & right side (male)', note: 'Identical blanks: shear 2, lay out one, then trace it onto the second.' }
-  ];
-  return { j, W, H, D, R, L, n, endA, endB, pk, male, cx, cy, corners, thetas, panels, warn, maxSlopeDeg, pieces };
+    { p: panels[0], qty: 2, key: 'tb', short: 'Top & bottom', title: 'Top & bottom (female)', note: 'Top and bottom are identical: shear 2, lay out one, then trace it onto the second.' },
+    { p: panels[1], qty: 2, key: 'lr', short: 'Left & right side', title: 'Left & right side (male)', note: 'Left and right are identical: shear 2, lay out one, then trace it onto the second.' }];
+  return { j, W, H, D, R, L, parts, m, N, T, endA, endB, pk, male, cx, cy, panels, pieces, warn, maxSlope, perim, dEq };
 }
 
 /* ---------- SVG drawing (same sheetSVG convention as the other tools) ---------- */
-const INK = '#14202e', BEND = '#c8322b', GREEN = '#0f8a3c', ORT = '#c75400', ORF = '#ffc58a', NEON = '#39ff14', NEOT = '#0a8a0a', COL = '#dcefe3', BLUE = '#1f5fa8';
+const INK = '#14202e', BEND = '#c8322b', GREEN = '#0f8a3c', ORT = '#c75400', ORF = '#ffc58a', NEON = '#39ff14', NEOT = '#0a8a0a', COL = '#dcefe3', BLUE = '#1f5fa8', FOLD = '#2f8f5b', CLC = '#6a3fb5';
 function sheetSVG(p, opts = {}) {
   const pad = Math.max(p.W, p.H) * 0.09 + 1.2, padB = pad + (opts.padB || 0), W = p.W + pad * 2, H = p.H + pad + padB; const S = Math.min(900 / W, 620 / H, 60);
   const X = x => ((x + pad) * S).toFixed(1), Y = y => ((p.H - y + pad) * S).toFixed(1); const fs = Math.max(11, Math.min(16, 0.018 * Math.max(W, H) * S));
@@ -368,10 +363,11 @@ function sheetSVG(p, opts = {}) {
   (opts.lines || []).forEach(l => el.push(`<polyline points="${pts(l.p)}" fill="none" stroke="${l.c || BEND}" stroke-width="${l.w || 2}" ${l.d ? `stroke-dasharray="${l.d}"` : ''} stroke-linejoin="round"/>`));
   el.push(`<polygon points="${pts(p.outline)}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`);
   reliefCuts(p.outline).forEach(r => el.push(`<polyline points="${pts(r)}" fill="none" stroke="${BEND}" stroke-width="3.4" stroke-linecap="round"/>`));
-  (opts.dots || []).forEach(d => { el.push(`<circle cx="${X(d.p[0])}" cy="${Y(d.p[1])}" r="${d.r || 4}" fill="${d.c || INK}"/>`); if (d.t) el.push(`<text x="${(+X(d.p[0]) + (d.dx || 8)).toFixed(1)}" y="${(+Y(d.p[1]) + (d.dy || -8)).toFixed(1)}" font-size="${fs * 0.85}" font-weight="700" fill="${d.c || INK}" text-anchor="${d.a || 'start'}" class="halo">${d.t}</text>`); });
-  (opts.texts || []).forEach(t => el.push(`<text x="${X(t.p[0])}" y="${Y(t.p[1])}" font-size="${fs * (t.s || 1)}" font-weight="${t.w || 700}" fill="${t.c || INK}" text-anchor="${t.a || 'middle'}" class="halo"${t.rot ? ` transform="rotate(${t.rot} ${X(t.p[0])} ${Y(t.p[1])})"` : ''}>${t.t}</text>`));
+  (opts.dots || []).forEach(d => { el.push(`<circle cx="${X(d.p[0])}" cy="${Y(d.p[1])}" r="${d.r || 4}" fill="${d.c || INK}"/>`); if (d.t) el.push(`<text x="${(+X(d.p[0]) + (d.dx ?? 8)).toFixed(1)}" y="${(+Y(d.p[1]) + (d.dy ?? -8)).toFixed(1)}" font-size="${fs * 0.85}" font-weight="700" fill="${d.c || INK}" text-anchor="${d.a || 'start'}" class="halo">${d.t}</text>`); });
+  (opts.texts || []).forEach(t => el.push(`<text x="${X(t.p[0])}" y="${Y(t.p[1])}" font-size="${fs * (t.s || 1)}" font-weight="${t.w || 700}" fill="${t.c || INK}" text-anchor="${t.a || 'middle'}" class="halo">${t.t}</text>`));
   el.push(`<text x="${X(p.W / 2)}" y="${(+Y(0) + fs * 2.1 + (opts.padB || 0) * S).toFixed(1)}" font-size="${fs}" font-weight="700" fill="${GREEN}" text-anchor="middle">BLANK ${fr(p.W)} (${dec(p.W)})</text>`);
   el.push(`<text x="${(+X(p.W) + fs * 1.4).toFixed(1)}" y="${Y(p.H / 2)}" font-size="${fs}" font-weight="700" fill="${GREEN}" text-anchor="middle" transform="rotate(-90 ${(+X(p.W) + fs * 1.4).toFixed(1)} ${Y(p.H / 2)})">BLANK ${fr(p.H)} (${dec(p.H)})</text>`);
+  el.push(`<circle cx="${X(0)}" cy="${Y(0)}" r="4" fill="${INK}"/><text x="${(+X(0) - 6).toFixed(1)}" y="${(+Y(0) + fs * 1.1).toFixed(1)}" font-size="${fs * 0.8}" font-weight="700" fill="#4b5a6b" text-anchor="end">ZERO</text>`);
   return `<svg viewBox="0 0 ${(W * S).toFixed(0)} ${(H * S).toFixed(0)}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Condensed, Arial Narrow, Arial, sans-serif" class="fp">${el.join('')}</svg>`;
 }
 function miniSVG(c, draw) {
@@ -394,67 +390,61 @@ function cornerTag(g, c) {
   const x = +g.X(ax), y0 = +g.Y(ay0), y1 = +g.Y(ay1);
   return `<circle cx="${g.X(0)}" cy="${g.Y(0)}" r="6" fill="none" stroke="#c8322b" stroke-width="2.6"/><line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#c8322b" stroke-width="2.6" stroke-linecap="round"/><polygon points="${x},${(y1 - 9).toFixed(1)} ${(x - 5).toFixed(1)},${(y1 + 1).toFixed(1)} ${(x + 5).toFixed(1)},${(y1 + 1).toFixed(1)}" fill="#c8322b"/>`;
 }
-/* ---------- panel layout: point-by-point (no arcs, no pivots — every fold line joins two marked points) ---------- */
-function panelPoints(p) { return p.QS.map((q, i) => ({ k: `S${i}`, p: q, chain: 'square' })).concat(p.QC.map((q, i) => ({ k: `C${i}`, p: q, chain: 'round' }))); }
-function panelSVG(p) {
-  const flagged = easyTurn(p.W, p.H);
-  const lines = [], dots = [], texts = [];
-  p.edges.forEach(e => { if (e.name === 'seamL' || e.name === 'seamR') lines.push({ p: e.pts, c: BEND, d: '9 5', w: 2 }); });
-  p.folds.forEach(f => lines.push({ p: [f.a, f.b], c: '#2f8f5b', d: '4 3', w: 1.4 }));
-  p.QS.forEach((q, i) => dots.push({ p: q, c: GREEN, r: 3.6 }));
-  p.QC.forEach((q, i) => dots.push({ p: q, c: BLUE, r: 3.6 }));
-  texts.push({ p: [(p.QS[0][0] + p.QS[p.QS.length - 1][0]) / 2, Math.max(0.01, p.QS[0][1] - 0.001)], t: `${p.name.toUpperCase()} · cut 2 the same`, s: 1.05, c: '#2f6b4a' });
-  if (flagged) { /* tag drawn via miniSVG ghost when used in the guide; main sheet SVG keeps a corner note */ }
+const cEvery = p => p.N > 6 ? 2 : 1;   // label every round point, or every other one when they crowd
+function panelSVG(pc) {
+  const p = pc.p, lines = [], dots = [], texts = [], ev = cEvery(p);
+  lines.push({ p: [p.C[0], p.S[0]], c: BEND, d: '9 5', w: 2 }, { p: [p.S[1], p.C[p.N]], c: BEND, d: '9 5', w: 2 });
+  p.folds.forEach(f => lines.push({ p: [f.a, f.b], c: FOLD, d: '6 4', w: 1.6 }));
+  p.S.forEach((q, i) => dots.push({ p: q, c: GREEN, r: 4.6, t: 'S' + i, dx: i ? 9 : -9, dy: 5, a: i ? 'start' : 'end' }));
+  p.C.forEach((q, i) => dots.push({ p: q, c: BLUE, r: 3.8, t: (i % ev === 0 || i === p.N) ? 'C' + i : '', dx: 0, dy: -10, a: 'middle' }));
+  const g = centroid(p.tris[p.T]);
+  texts.push({ p: g, t: esc(pc.short.toUpperCase()), s: 1.0, c: '#2f6b4a' });
+  texts.push({ p: [g[0], g[1] - Math.max(p.W, p.H) * 0.045], t: 'cut 2 the same', s: 0.8, w: 600, c: '#4b5a6b' });
   return sheetSVG(p, { lines, dots, texts });
 }
 
 /* ---------- step-by-step layout guide ---------- */
-function panelGuideSteps(M, p) {
-  const n = M.n, flagged = easyTurn(p.W, p.H), scrap = !p.outline.some(q => Math.abs(q[0]) < 1e-6 && Math.abs(q[1]) < 1e-6);
+const endTxt = e => e.type === 'raw' ? 'raw edge' : `${fr(e.size)} ${e.type === 'flange' ? 'screw flange' : 'straight collar'}`;
+function panelGuideSteps(M, pc) {
+  const p = pc.p, N = p.N, T = p.T, ev = cEvery(p), flagged = easyTurn(p.W, p.H), scrap = !p.outline.some(q => Math.abs(q[0]) < 1e-6 && Math.abs(q[1]) < 1e-6);
   const ghost = g => g.poly(p.outline, 'none', '#b9c3ce', 1, '4 3') + (flagged ? cornerTag(g, p) : '');
+  const cLabels = g => p.C.map((q, i) => (i % ev === 0 || i === N) ? g.text(q, 'C' + i, BLUE, 'middle', 0, -9) : '').join('');
+  const sDots = (g, lab) => p.S.map((q, i) => g.dot(q, GREEN, 5) + (lab ? g.text(q, 'S' + i, GREEN, i ? 'start' : 'end', i ? 8 : -8, 5) : '')).join('');
+  const checkFirst = flagged ? `<b style="color:#c8322b">Check first:</b> the tag should read "Bottom ${fr(p.W)} in" along the bottom edge. Reads ${fr(p.H)} in instead? Turn it a quarter turn before you mark anything. ` : '';
+  const tagNote = flagged ? ` <b style="color:#c8322b">This blank is easy to turn — the sides are close.</b> Right after shearing, circle the zero corner, write "Bottom ${fr(p.W)} in" along the bottom edge, and draw an Up arrow on the outside face.${scrap ? ' You can also snip a small 45° clip off that corner now (it falls in the scrap here) so you can feel which corner is zero.' : ''} If the tag ever reads sideways or upside down, the blank got turned: stop and turn it back.` : '';
   const steps = [];
-  const tagNote = flagged ? ` <b style="color:#c8322b">This blank is easy to turn — the sides are close.</b> Right after shearing, circle the zero corner, write "Square side ${fr(p.W)} in" along the bottom edge, and draw an Up arrow on the outside face.${scrap ? ' You can also snip a small 45° clip off that corner now (it falls in the scrap here) so you can feel which corner is zero.' : ''}` : '';
-  steps.push({ t: 'Find zero', d: `Shear the blank <b class="g">${fr(p.W)} × ${fr(p.H)}</b> and lay it <b>outside face up</b>. The <b>bottom-left corner (S0) is zero</b>: every point below is measured from the left edge, then up from the bottom edge.${tagNote}`,
+  steps.push({ t: 'Find zero', d: `Shear the blank <b class="g">${fr(p.W)} × ${fr(p.H)}</b> and lay it <b>outside face up</b>. The <b>bottom-left corner of the blank is zero</b>: every point is measured across from the left edge, then straight up from the bottom edge.${tagNote}`,
     svg: miniSVG(p, g => ghost(g) + g.dot([0, 0], INK, 6) + g.text([0, 0], 'ZERO', INK, 'start', 9, -9)) });
-  steps.push({ t: 'Plot the square-side points', d: `Along the bottom, mark points S0&ndash;S${n} from the table: each is a distance across from zero, at 0" up (they sit right on the bottom edge, in a very slight straight-ish line — mark each one, don't assume they're evenly spaced).`,
-    svg: miniSVG(p, g => { let s = ghost(g); p.QS.forEach((q, i) => s += g.dot(q, GREEN, 4) + g.text(q, 'S' + i, GREEN, 'middle', 0, -9, 700)); return s; }) });
-  steps.push({ t: 'Plot the round-side points', d: `Mark points C0&ndash;C${n} from the table: each is a distance across from zero, then a distance up from the bottom edge. These step up and across — plot every one, don't try to eyeball a curve.`,
-    svg: miniSVG(p, g => { let s = ghost(g); p.QS.forEach(q => s += g.dot(q, GREEN, 3)); p.QC.forEach((q, i) => s += g.dot(q, BLUE, 4) + g.text(q, 'C' + i, BLUE, 'middle', 0, -9, 700)); return s; }) });
-  steps.push({ t: 'Connect the dots', d: `With a straightedge, join S0&rarr;S1&rarr;&hellip;&rarr;S${n} along the bottom, and C0&rarr;C1&rarr;&hellip;&rarr;C${n} along the top: these are the <b>cut</b> lines for the square and round edges (unless an allowance is added outside them &mdash; see the next step). Then join the two ends: S0&ndash;C0 and S${n}&ndash;C${n} (the seam lines to the next panel).`,
-    svg: miniSVG(p, g => { let s = ghost(g); s += g.line(p.QS, INK, 2.2); s += g.line(p.QC, INK, 2.2); s += g.line([p.QS[0], p.QC[0]], BEND, 2.2, '9 5'); s += g.line([p.QS[n], p.QC[n]], BEND, 2.2, '9 5'); return s; }) });
-  steps.push({ t: 'Mark the fold lines', d: `Every fold line simply joins two points you've already marked &mdash; no new measuring. Draw them all as light dashed lines: ${n} lines from each S point to the next C point (S<sub>i</sub>&ndash;C<sub>i+1</sub>), plus ${n - 1} more straight across from each inner S point to the C point directly above it (S<sub>i</sub>&ndash;C<sub>i</sub>, i = 1 to ${n - 1}). Use the fold angle table to see which lines bend more.`,
-    svg: miniSVG(p, g => { let s = ghost(g) + g.line(p.QS, '#b9c3ce', 1.4) + g.line(p.QC, '#b9c3ce', 1.4); p.folds.forEach(f => s += g.line([f.a, f.b], GREEN, 1.8, '4 3')); return s; }) });
-  const seamKind = p.isFemale ? `${fr(M.pk)} Pittsburgh pocket` : `${fr(M.male)} male flange`;
-  const endTxt = e => e.type === 'raw' ? 'raw edge' : `${fr(e.size)} ${e.type === 'flange' ? 'screw flange' : 'straight collar'}`;
-  steps.push({ t: 'Add the edges and cut', d: `Outside the two seam lines (S0&ndash;C0 and S${n}&ndash;C${n}) add the <b>${seamKind}</b> allowance &mdash; these hook into the matching allowance on the next panel around. Outside the square-side line add the ${endTxt(M.endA)} (if any); outside the round-side line add the ${endTxt(M.endB)} (if any). Cut on the outermost line, notching each corner back to the net corner point.${(p.relief || []).length ? ' Snip the short relief cuts shown in red where two allowances meet at a corner.' : ''} Then trace this panel onto the second blank and cut it the same: <b>cut 2 the same</b>.`,
-    svg: miniSVG(p, g => { let s = ''; p.strips.forEach(st => s += g.poly(st.q, st.kind === 'male' ? ORF : st.kind === 'pocket' ? NEON : COL, 'none')); s += g.poly(p.outline, 'none', INK, 2.2); (p.relief || []).forEach(r => s += g.line(r, BEND, 2.6)); return s; }) });
+  steps.push({ t: 'Mark the square side', d: `${checkFirst}Mark corner <b style="color:${GREEN}">S0</b> (<b>${fr(p.S[0][0])}</b> across, <b>${fr(p.S[0][1])}</b> up) and corner <b style="color:${GREEN}">S1</b> (<b>${fr(p.S[1][0])}</b> across, <b>${fr(p.S[1][1])}</b> up). Join them with a straightedge: that's the square side, exactly <b>${fr(p.side)}</b> long.${M.endA.size > 0 ? ` The ${fr(M.endA.size)} ${M.endA.type === 'flange' ? 'flange' : 'collar'} goes below this line.` : ''}`,
+    svg: miniSVG(p, g => ghost(g) + g.line(p.S, INK, 2.4) + sDots(g, true)) });
+  steps.push({ t: 'Plot the round-side points', d: `Mark <b style="color:${BLUE}">C0&ndash;C${N}</b> from the table: across from the left edge, then up from the bottom edge. They follow a curve, so plot every one; don't eyeball it.`,
+    svg: miniSVG(p, g => ghost(g) + g.line(p.S, '#9aa7b4', 1.6) + sDots(g, false) + p.C.map(q => g.dot(q, BLUE, 4)).join('') + cLabels(g)) });
+  steps.push({ t: 'Connect the dots', d: `Join C0 &rarr; C1 &rarr; &hellip; &rarr; C${N} with straight lines: that's the round side. Then draw the two seam lines, <b style="color:${BEND}">S0&ndash;C0</b> and <b style="color:${BEND}">S1&ndash;C${N}</b>, where this panel meets the next one.`,
+    svg: miniSVG(p, g => ghost(g) + g.line(p.S, INK, 2.2) + g.line(p.C, INK, 2.2) + g.line([p.S[0], p.C[0]], BEND, 2.2, '9 5') + g.line([p.S[1], p.C[N]], BEND, 2.2, '9 5') + sDots(g, false)) });
+  steps.push({ t: 'Mark the fold lines', demo: 'folds', d: `Every fold line runs from a square corner to a round-side point you already marked: from <b>S0</b> to each of C1&ndash;C${T}, then from <b>S1</b> to each of C${T}&ndash;C${N - 1} (${N} lines, no new measuring). Pin the straightedge on the corner and swing it from point to point. Draw them light and dashed: they're bend lines, not cut lines.`,
+    svg: miniSVG(p, g => { let s = ghost(g) + g.line(p.S, '#9aa7b4', 1.4) + g.line(p.C, '#9aa7b4', 1.4); p.folds.forEach(f => s += g.line([f.a, f.b], FOLD, 1.8, '5 3')); return s + sDots(g, true); }) });
+  steps.push({ t: 'Add the edges and cut', d: `Outside the two seam lines add the <b>${p.isFemale ? fr(M.pk) + ' Pittsburgh pocket' : fr(M.male) + ' male flange'}</b> allowance: it hooks into the matching edge on the next panel. Below the square side add the ${endTxt(M.endA)}; above the round side add the ${endTxt(M.endB)}. Cut on the outermost line, notching each corner back to the corner point.${(p.relief || []).length ? ' Snip the short relief cuts (red) where two allowances meet.' : ''} Then trace this panel onto the second blank and cut it the same: <b>cut 2 the same</b>.`,
+    svg: miniSVG(p, g => { let s = ''; p.strips.forEach(st => s += g.poly(st.q, st.kind === 'male' || st.kind === 'flange' ? ORF : st.kind === 'pocket' ? NEON : COL, 'none')); s += g.poly(p.outline, 'none', INK, 2.2); (p.relief || []).forEach(r => s += g.line(r, BEND, 2.6)); return s; }) });
   return steps;
 }
-function guideHTML(M, p) {
-  const st = panelGuideSteps(M, p);
-  return `<div class="guide"><h3>Lay out ${esc(p.name.toLowerCase())} panel, step by step</h3><div class="gsteps">${st.map((s, i) => `<div class="gstep"><div class="gh"><span class="gn">${i + 1}</span><b>${s.t}</b></div>${s.svg}<p>${s.d}</p></div>`).join('')}</div></div>`;
+function guideHTML(M, pc, k) {
+  const st = panelGuideSteps(M, pc);
+  return `<div class="guide"><h3>Lay out the ${esc(pc.short.toLowerCase())} panel, step by step</h3><div class="gsteps">${st.map((s, i) => `<div class="gstep"><div class="gh"><span class="gn">${i + 1}</span><b>${s.t}</b></div>${s.demo ? `<div class="demo-fig" data-demo="${s.demo}" data-step="${i + 1}" data-piece="${k}" role="button" tabindex="0" aria-label="Play the short video for step ${i + 1}">${s.svg}<span class="demo-badge" aria-hidden="true">▶</span></div>` : s.svg}<p>${s.d}</p>${s.demo ? `<button type="button" class="demo-btn" data-demo="${s.demo}" data-step="${i + 1}" data-piece="${k}">▶ Watch how: short video</button>` : ''}</div>`).join('')}</div></div>`;
 }
 function panelTable(M, p) {
-  const n = M.n, rows = [];
-  p.QS.forEach((q, i) => rows.push([`S${i} (square side)`, fr(q[0]), fr(q[1])]));
-  p.QC.forEach((q, i) => rows.push([`C${i} (round side)`, fr(q[0]), fr(q[1])]));
-  const foldRows = p.folds.map(f => [`${f.a === p.QS[0] ? '' : ''}fold`, fr(len2(sub2(f.b, f.a))), `${f.angle.toFixed(0)}°`]);
-  // name the fold rows properly: find indices
-  const foldNamed = [];
-  for (let i = 0; i < n; i++) foldNamed.push([`S${i} – C${i + 1}`, fr(len2(sub2(p.folds[i].a, p.folds[i].b))), `${p.folds[i].angle.toFixed(0)}°`]);
-  for (let i = n; i < p.folds.length; i++) { const k = i - n + 1; foldNamed.push([`S${k} – C${k}`, fr(len2(sub2(p.folds[i].a, p.folds[i].b))), `${p.folds[i].angle.toFixed(0)}°`]); }
-  return `<table class="pt"><thead><tr><th>Point</th><th class="n">From left edge</th><th class="n">Up from bottom</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="n"><b>${r[1]}</b></td><td class="n"><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>
-  <h3>Fold lines (each joins two points already marked)</h3><table class="pt"><thead><tr><th>Line</th><th class="n">Length</th><th class="n">Fold angle*</th></tr></thead><tbody>${foldNamed.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')}</tbody></table>
-  <p class="small">*Fold angle is measured flat-out = 180°. Every fold bends the same way: the outside face stays convex (it becomes the outside of the gentle curve). Seam lengths: left seam (S0–C0) <b>${fr(p.seamLenL)}</b>, right seam (S${n}–C${n}) <b>${fr(p.seamLenR)}</b> — these match the neighboring panel exactly.</p>`;
+  const rows = p.S.map((q, i) => [`S${i} (${i ? 'right' : 'left'} square corner)`, q]).concat(p.C.map((q, i) => [`C${i} (round side${i === 0 || i === p.N ? ', seam end' : i === p.T ? ', middle' : ''})`, q]));
+  return `<table class="pt"><thead><tr><th>Point</th><th class="n">From left edge</th><th class="n">Up from bottom</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="n"><b>${fr(r[1][0])}</b></td><td class="n"><b>${fr(r[1][1])}</b></td></tr>`).join('')}</tbody></table>
+  <h3>Fold lines (corner to round point, in marking order)</h3><table class="pt"><thead><tr><th>Line</th><th class="n">Length</th><th class="n">Fold angle*</th></tr></thead><tbody>${p.folds.map(f => `<tr><td>S${f.si} &ndash; C${f.cj}</td><td class="n">${fr(f.len)}</td><td class="n">${f.angle.toFixed(0)}°</td></tr>`).join('')}</tbody></table>
+  <p class="small">*Flat = 180°. Every fold bends the <b>same way</b>: marked (outside) face up, bend down, away from you, so the marked face ends up on the outside. The middle triangle S0&ndash;S1&ndash;C${p.T} stays flat. Seams: S0&ndash;C0 <b>${fr(p.seamLenL)}</b>, S1&ndash;C${p.N} <b>${fr(p.seamLenR)}</b>, the same as the neighboring panel's seams.</p>`;
 }
 
 /* ---------- read first / final checks / Pittsburgh diagram (same pattern as the other tools) ---------- */
 function readFirstHTML(M) {
-  const tools = ['Tape measure (1/8" marks are all you need)', 'Framing square', 'Scribe or fine marker, straightedge', 'Hand seamer or a bar folder for the short fold lines', 'Shear and snips', 'Pittsburgh machine', 'Power flanger or hand seamer for the end flange/collar', 'Mallet', 'Sealant or foil tape'];
+  const tools = ['Tape measure (1/8" marks are all you need)', 'Framing square', 'Scribe or fine marker, straightedge', 'Hand seamer or a bar folder for the fold lines', 'Shear and snips', 'Pittsburgh machine', 'Brake for the square-end flange', 'Mallet', 'Sealant or foil tape'];
   const safety = ['Gloves on: sheared edges are sharp.', 'Eye protection at the shear, brake and Pittsburgh.', 'Keep fingers clear of the brake leaf and the Pittsburgh rolls.'];
-  const words = [['Panel', 'One of the 4 flat pieces (bottom, right, top, left) that together make the transition.'], ['Gore / triangulation', 'The method: the warped square-to-round surface is approximated by flat triangular facets so it can be laid out flat.'], ['S point / C point', 'A marked point on the square-side edge (S) or the round-side edge (C) of a panel, numbered 0 upward.'], ['Fold line', 'A line between two marked points where the flat panel bends slightly to approximate the curve. Every fold line here is straight — there are no arcs to swing.'], ['Seam', 'The S0–C0 or Sn–Cn edge where one panel joins the next panel around.'], ['Pittsburgh pocket', `The ${fr(M.pk)} folded pocket on the top & bottom panels' seam edges.`], ['Male flange', `The ${fr(M.male)} lip on the left & right panels' seam edges that hooks into the pocket.`]];
+  const words = [['Panel', 'One of the 4 flat pieces (bottom, right, top, left). Top & bottom are identical; so are left & right.'], ['Triangulation', 'The shop method for square-to-round: each square corner\'s fold lines fan out to points on the round, and the middle triangle on each side stays flat.'], ['S0, S1', 'The two square corners of a panel, at the ends of its straight bottom edge.'], ['C0, C1, …', 'The marked points along a panel\'s round side, numbered left to right.'], ['Fold line', 'A straight line from a square corner to a round point. The panel bends a little on each one, always the same way.'], ['Seam', 'S0–C0 and the last S1–C line: where the panel joins the next panel around.'], ['Pittsburgh pocket', `The ${fr(M.pk)} folded pocket on the top & bottom panels' seam edges.`], ['Male flange', `The ${fr(M.male)} lip on the left & right panels' seam edges that hooks into the pocket.`]];
   return `<div class="rf"><div class="rfc"><h3>Tools</h3><ul class="ckl">${tools.map(t => `<li>${t}</li>`).join('')}</ul><h3>Safety</h3><ul class="small">${safety.map(t => `<li>${t}</li>`).join('')}</ul></div>
-  <div class="rfc"><h3>How every point is measured</h3><p class="small">Lay the blank <b>outside face up</b>. Every point has two numbers: <b>from the left edge</b> (along the bottom edge), then <b>up</b> from the bottom edge with your square. There are no pivots or arcs to swing — every line is straight, between two points you've already marked.</p><p class="small">Work in order: bottom & top panels, then left & right panels, then forming and assembly. Tick each box as you go.</p></div>
+  <div class="rfc"><h3>How every point is measured</h3><p class="small">Lay the blank <b>outside face up</b>. Zero is the <b>bottom-left corner of the blank</b>. Every point has two numbers: <b>across</b> from the left edge (along the bottom edge), then <b>up</b> from the bottom edge with your square. There are no arcs to swing: every line is straight, between points you've already marked.</p><p class="small">Work in order: top & bottom panels, then left & right panels, then forming and assembly. Tick each box as you go.</p></div>
   <div class="rfc"><h3>Words used here</h3><dl class="gl">${words.map(w => `<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join('')}</dl></div></div>`;
 }
 function finalHTML(M) {
@@ -479,46 +469,44 @@ function pittDetail(M) {
   ${wrap(o2, true)}${cheek(o2)}${tx(o2 + 8, 126, 'POCKET', '#4b5a6b')}${tx(o2 + 8, 141, 'locked: tail flat', NEOT, 600, '', 12)}</svg>`;
 }
 function formSteps(M) {
-  const A = esc(M.j.sqName || 'Square end'), B = esc(M.j.rdName || 'Round end'), [bot, right, top, left] = M.panels;
-  const endTxt = e => e.type === 'raw' ? 'raw edge' : `${fr(e.size)} ${e.type === 'flange' ? 'screw flange' : 'straight collar'}`;
-  const pan = (p) => [`Shear 2 blanks <b class="g">${fr(p.W)} × ${fr(p.H)}</b> for the ${p.name.toLowerCase()} panel.`,
-    `Lay out panel 1 with the step-by-step guide: plot S0&ndash;S${M.n} and C0&ndash;C${M.n} from the point table, connect the dots, then mark the fold lines (each one joins two points already marked — no pivots, no arcs).`,
-    `Add the seam allowance (${p.isFemale ? fr(M.pk) + ' Pittsburgh pocket' : fr(M.male) + ' male flange'}) outside the S0–C0 and S${M.n}–C${M.n} lines.`,
-    `Add the ${A} edge treatment (${endTxt(M.endA)}) outside the square-side line, and the ${B} edge treatment (${endTxt(M.endB)}) outside the round-side line.`,
+  const A = esc(M.j.sqName || 'Square end'), B = esc(M.j.rdName || 'Round end');
+  const pan = pc => { const p = pc.p; return [
+    `Shear 2 blanks <b class="g">${fr(p.W)} × ${fr(p.H)}</b>.`,
+    `Lay out panel 1 with the step-by-step guide: corners S0 and S1, round points C0&ndash;C${p.N}, then the ${p.N} fold lines from the corners (no new measuring for those).`,
+    `Add the seam allowance (${p.isFemale ? fr(M.pk) + ' Pittsburgh pocket' : fr(M.male) + ' male flange'}) outside both seam lines, the ${endTxt(M.endA)} below the square side (${A}), and the ${endTxt(M.endB)} above the round side (${B}).`,
     `Cut out panel 1, notching the corners. Trace it onto the second blank and cut that one the same: <b>cut 2 the same</b>.`,
-    `Fold every marked fold line the same way, a little at a time, so the panel curls into a gentle trough: outside face stays on the outside of the curve. Use the fold-angle table — the middle folds usually bend the least, the end folds the most.`,
-    p.isFemale ? `Run the ${fr(M.pk)} Pittsburgh on both seam edges (pocket on the outside face).` : `Brake the ${fr(M.male)} male flange on both seam edges, bent IN (toward the inside of the duct), so it will hook into the matching pocket.`];
-  const asm = [`Set the <b>bottom</b> panel down, pocket seams up. Hook the <b>right side</b> panel's flange into the bottom's right-hand pocket.`,
-    `Hook the <b>top</b> panel's pocket onto the right side panel's other flange.`,
-    `Hook the <b>left side</b> panel's flange into the top's remaining pocket, then into the bottom's remaining pocket, closing the ring.`,
-    `Check: the square end measures <b>${fr(M.W)} × ${fr(M.H)}</b>, the round end is <b>${fr(M.D)}</b> true round, and the piece is <b>${fr(M.L)}</b> long.`,
+    p.isFemale ? `Run the <b style="color:${NEOT}">${fr(M.pk)} Pittsburgh</b> on both seam edges (pocket on the outside face).` : `Brake the <b class="o">${fr(M.male)} male flange</b> on both seam edges, bent IN (toward the inside of the duct), so it hooks into the pocket.`,
+    ...(M.endA.type === 'flange' && M.endA.size > 0 ? [`Brake the ${fr(M.endA.size)} screw flange on the square side 90°, <b>UP</b> (toward you, out of the duct), while the panel is still flat.`] : []),
+    `Fold every dashed line the <b>same way</b>: marked face up, bend <b>down, away from you</b>, a little at a time, working out from the flat middle triangle. Check each fold against the fold-angle table.`]; };
+  const asm = [`Set a <b>bottom</b> panel down, pocket seams up. Hook a <b>side</b> panel's male flange into one of its pockets.`,
+    `Hook the <b>top</b> panel's pocket onto that side panel's other flange.`,
+    `Hook the second <b>side</b> panel into the top's remaining pocket, then into the bottom's remaining pocket, closing the ring.`,
+    `Check: the square end measures <b>${fr(M.W)} × ${fr(M.H)}</b>, the round end is <b>${fr(M.D)}</b> and true round, and the piece is <b>${fr(M.L)}</b> long.`,
     `Close every Pittsburgh: hammer each tail down flat against the matching flange, all four seams.`,
     `Seal the seams and the corner notches.`];
-  return [{ h: 'Bottom panel: cut 2 the same (female)', items: pan(bot) }, { h: 'Right side panel: cut 2 the same (male)', items: pan(right) }, { h: 'Assembly', items: asm }];
+  return [{ h: 'Top & bottom panels: cut 2 the same (female)', items: pan(M.pieces[0]) }, { h: 'Left & right side panels: cut 2 the same (male)', items: pan(M.pieces[1]) }, { h: 'Assembly', items: asm }];
 }
 function stepsHTML(M) {
   const fs = formSteps(M), li = a => `<ol class="cl ckl">${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
   return `<div class="split"><div>${fs.slice(0, 2).map(s => `<h3>${s.h}</h3>${li(s.items)}`).join('')}</div>
-  <div><h3>${fs[2].h}</h3>${li(fs[2].items)}<h3>How the Pittsburgh goes together</h3><div class="pd-w">${pittDetail(M)}</div></div></div>
-  <p class="small">The top panel is identical to the bottom panel (cut 2 for each pair, 4 panels total). The left side panel is identical to the right side panel.</p>`;
+  <div><h3>${fs[2].h}</h3>${li(fs[2].items)}<h3>How the Pittsburgh goes together</h3><div class="pd-w">${pittDetail(M)}</div></div></div>`;
 }
 
 /* ---------- render ---------- */
 let M = null;
 function sheetHTML(M) {
-  const A = esc(M.j.sqName || 'Square end'), B = esc(M.j.rdName || 'Round end');
-  const endTxt = e => e.type === 'raw' ? 'raw edge' : `${fr(e.size)} ${e.type === 'flange' ? 'screw flange' : 'straight collar'}`;
-  const key = `<div class="key"><span><i class="sw" style="background:#fff"></i>Net piece</span><span><i class="sw" style="background:${ORF}"></i><b style="color:${ORT}">Flange</b></span><span><i class="sw" style="background:${NEON}"></i><b style="color:${NEOT}">Pittsburgh pocket</b></span><span><i class="sw" style="background:${COL}"></i>Collar</span><span><i class="sw" style="background:#fff;border:0;border-top:2px dashed #2f8f5b;height:2px;vertical-align:3px"></i>Fold line</span><span><i class="sw" style="background:#fff;border:0;border-top:2px dashed ${BEND};height:2px;vertical-align:3px"></i><b style="color:${BEND}">Seam line</b></span><span><b style="color:${GREEN}">Green = blank</b></span></div>`;
-  let h = `<section class="sheet"><h2>Overall: ${fr(M.W)} × ${fr(M.H)} to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.n}-facet</h2>
+  const A = esc(M.j.sqName || 'Square end'), B = esc(M.j.rdName || 'Round end'), short = M.D - M.dEq;
+  const key = `<div class="key"><span><i class="sw" style="background:#fff"></i>Net piece</span><span><i class="sw" style="background:${ORF}"></i><b style="color:${ORT}">Flange</b></span><span><i class="sw" style="background:${NEON}"></i><b style="color:${NEOT}">Pittsburgh pocket</b></span><span><i class="sw" style="background:${COL}"></i>Collar</span><span><i class="sw" style="background:#fff;border:0;border-top:2px dashed ${FOLD};height:2px;vertical-align:3px"></i><b style="color:${FOLD}">Fold line</b></span><span><i class="sw" style="background:#fff;border:0;border-top:2px dashed ${BEND};height:2px;vertical-align:3px"></i><b style="color:${BEND}">Seam line</b></span><span><b style="color:${GREEN}">Green = blank</b></span></div>`;
+  let h = `<section class="sheet"><h2>Overall: ${fr(M.W)} × ${fr(M.H)} to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.parts}-part round</h2>
   <p class="lead">${A}: ${fr(M.W)} × ${fr(M.H)}, ${endTxt(M.endA)}. ${B}: ${fr(M.D)} diameter, ${endTxt(M.endB)}. Seams: ${fr(M.pk)} Pittsburgh pockets on the top & bottom panels, ${fr(M.male)} male flange on the left & right panels.${M.j.notes ? ' Notes: ' + esc(M.j.notes) : ''}</p>
   <div class="body"><table class="pt"><thead><tr><th>Part</th><th class="n">Qty</th><th class="n">Blank (shear first)</th><th>Gets</th></tr></thead><tbody>
-  ${M.pieces.map(pc => `<tr><td><b>${esc(pc.title)}</b></td><td class="n">${pc.qty}</td><td class="n g"><b>${fr(pc.p.W)} × ${fr(pc.p.H)}</b>${turnBadge(pc.p.W, pc.p.H)}</td><td>${pc.p.isFemale ? fr(M.pk) + ' Pittsburgh pocket' : fr(M.male) + ' male flange'} on both seam edges</td></tr>`).join('')}</tbody></table></div>
+  ${M.pieces.map(pc => `<tr><td><b>${esc(pc.title)}</b></td><td class="n">${pc.qty}</td><td class="n g"><b>${fr(pc.p.W)} × ${fr(pc.p.H)}</b>${turnBadge(pc.p.W, pc.p.H)}</td><td>${pc.p.isFemale ? fr(M.pk) + ' Pittsburgh pocket' : fr(M.male) + ' male flange'} on both seam edges, ${pc.p.N} fold lines</td></tr>`).join('')}</tbody></table></div>
   <div class="body"><h3>Read this first</h3>${readFirstHTML(M)}</div></section>`;
-  M.pieces.forEach(pc => { const p = pc.p;
-    h += `<section class="sheet"><h2>${esc(pc.title)}: cut 2 the same</h2><p class="lead">Blank <b class="g">${fr(p.W)} × ${fr(p.H)}</b>. Shown outside face up, square side (S points) along the bottom, round side (C points) along the top. ${pc.note}</p>${key}${panelSVG(p)}
-    <div class="body">${guideHTML(M, p)}</div>
-    <div class="body split"><div><h3>Layout</h3>${panelTable(M, p)}</div><div><h3>Checks</h3><ul><li>Square-side length S0&ndash;S${M.n}: should read <b>${fr(p.side.reduce((a,b)=>a+b,0))}</b> total along the bottom.</li><li>Round-side length C0&ndash;C${M.n}: should read <b>${fr(p.chord.reduce((a,b)=>a+b,0))}</b> total along the top.</li><li>Left seam S0&ndash;C0: <b>${fr(p.seamLenL)}</b> (must match the neighboring panel's seam).</li><li>Right seam S${M.n}&ndash;C${M.n}: <b>${fr(p.seamLenR)}</b> (must match the neighboring panel's seam).</li></ul></div></div></section>`; });
-  h += `<section class="sheet"><h2>Forming and assembly</h2><div class="body">${stepsHTML(M)}</div><div class="body"><h3>Basis</h3><ul class="small"><li>Sizes are to the outside corner lines; Pittsburgh beads stand just proud of the corners.</li><li>No bend deduction for metal thickness (light gauge).</li><li>Layout rounded to 1/8". This version is centered only — the round opening sits on the square/rectangular center; it does not support an off-center (eccentric) round opening.</li><li>Each panel is divided into ${M.n} triangulated facets. Every triangle's 3 edges are held to its true 3D length exactly, so the square-side and round-side boundaries have a very slight natural curve rather than being perfectly straight — this is normal and already built into the point table above.</li><li>End flanges and collars stop at the corner lines, so the corners are notched. Seal them.</li></ul></div></section>`;
+  M.pieces.forEach((pc, k) => { const p = pc.p;
+    h += `<section class="sheet"><h2>${esc(pc.title)}: cut 2 the same</h2><p class="lead">Blank <b class="g">${fr(p.W)} × ${fr(p.H)}</b>. Shown outside face up: square side (S0&ndash;S1) along the bottom, round side (C points) along the top, zero at the blank's bottom-left corner. ${pc.note}</p>${key}${panelSVG(pc)}
+    <div class="body">${guideHTML(M, pc, k)}</div>
+    <div class="body split"><div><h3>Layout</h3>${panelTable(M, p)}</div><div><h3>Checks</h3><ul><li>Square side S0&ndash;S1: <b>${fr(p.side)}</b> exactly.</li><li>Round side, point to point C0&ndash;C${p.N}: <b>${fr(p.chordSum)}</b> total.</li><li>Seam S0&ndash;C0: <b>${fr(p.seamLenL)}</b>; seam S1&ndash;C${p.N}: <b>${fr(p.seamLenR)}</b>. Both match the neighboring panel.</li><li>${p.N} fold lines, all from the two corners; the middle triangle has none.</li></ul></div></div></section>`; });
+  h += `<section class="sheet"><h2>Forming and assembly</h2><div class="body">${stepsHTML(M)}</div><div class="body"><h3>Basis</h3><ul class="small"><li>Laid out by triangulation, the standard shop method: the round is divided into ${M.parts} parts, each square corner's fold lines fan out to its points, and the middle triangle on each side stays flat. Every triangle is held to its true size, so the four panels close exactly.</li><li>Sizes are to the outside corner lines; Pittsburgh beads stand just proud of the corners. No bend deduction for metal thickness (light gauge).</li><li>Layout rounded to 1/8"; blanks rounded up to the next 1/8".</li>${short > 0.01 ? `<li>The round side runs in straight steps between points, so the formed round end comes out about ${dec(short)}" under ${fr(M.D)} with ${M.parts} parts${M.parts < 32 ? ' (more parts = closer)' : ''}.</li>` : ''}<li>Centered only: the round opening sits on the square/rectangle's center. No off-center (eccentric) round in this version.</li><li>End flanges and collars stop at the corner lines, so the corners are notched. Seal them.</li></ul></div></section>`;
   h += `<section class="sheet"><h2>Final inspection</h2><p class="lead">Measure the finished transition and write the numbers in. Every check should match before it leaves the shop.</p><div class="body">${finalHTML(M)}</div></section>`;
   return h;
 }
@@ -529,7 +517,7 @@ function render() {
   if (m.err) { M = null; $('warn').textContent = m.err; $('figs').innerHTML = ''; $('sheets').innerHTML = ''; clear3D(); return; }
   M = m;
   $('warn').innerHTML = m.warn.map(esc).join('<br>');
-  $('figs').innerHTML = m.pieces.map(pc => `<div class="fig1"><b>${fr(pc.p.W)} × ${fr(pc.p.H)}</b>${turnBadge(pc.p.W,pc.p.H)}<span>${esc(pc.title)} blank, cut ${pc.qty} (${dec(pc.p.W)} × ${dec(pc.p.H)})</span></div>`).join('');
+  $('figs').innerHTML = m.pieces.map(pc => `<div class="fig1"><b>${fr(pc.p.W)} × ${fr(pc.p.H)}</b>${turnBadge(pc.p.W, pc.p.H)}<span>${esc(pc.title)} blank, cut ${pc.qty} (${dec(pc.p.W)} × ${dec(pc.p.H)})</span></div>`).join('');
   $('sheets').innerHTML = sheetHTML(m);
   draw3D(m);
   try { localStorage.setItem('airtech_s2r_draft', JSON.stringify(j)); } catch (e) { }
@@ -537,7 +525,155 @@ function render() {
 let tm = null; $('f').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(render, 180); });
 $('f').addEventListener('change', render); $('f').addEventListener('submit', e => e.preventDefault());
 
-/* ---------- 3D (same engine pattern as the other tools; mesh built directly from the real 3D points) ---------- */
+/* ---------- step video: marking the fold lines, played with this job's own numbers ---------- */
+const dmE = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, dmC = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+function foldsDemoData(M, k) {
+  const pc = M.pieces[k] || M.pieces[0], p = pc.p;
+  // each line pivots on the point it shares with the line before: the corner (S) or, when moving to the other corner, the round point (C)
+  const seq = p.folds.map((f, i) => { const prev = i ? p.folds[i - 1] : null; return { ...f, prev, piv: !prev ? '' : prev.si === f.si ? 's' : 'c' }; });
+  const amin = Math.min(...p.folds.map(f => f.angle));
+  return { p, pc, seq, amin, big: p.folds.filter(f => f.angle - amin < 0.5) };
+}
+function foldsScenes(d) {
+  const S = [], n = d.seq.length, p = d.p;
+  S.push({ k: 'intro', dur: 3400, cap: `<b>Ready:</b> the square side <b style="color:${GREEN}">S0&ndash;S1</b>, the round side <b style="color:${BLUE}">C0&ndash;C${p.N}</b> and both seams are already drawn (steps 2&ndash;4). Every fold line runs from a <b>square corner</b> to a <b>round point</b> you already marked: no new measuring.` });
+  d.seq.forEach((f, i) => {
+    const who = `<b>Fold line ${i + 1} of ${n}:</b>`, ln = `<b>${fr(f.len)}</b>`;
+    const cap = !f.piv ? `${who} lay your straightedge on corner <b>S${f.si}</b> and point <b>C${f.cj}</b>. Draw a light dashed line from the corner out to the point. Check it: about ${ln} long.`
+      : f.piv === 's' ? `${who} keep the straightedge pinned on corner <b>S${f.si}</b> and swing it to <b>C${f.cj}</b>. Draw the line (about ${ln}).`
+      : `${who} that was the last line from S${f.prev.si}. Keep the straightedge on <b>C${f.cj}</b> and swing the bottom end over to the other corner, <b>S${f.si}</b>. Draw the line (about ${ln}).`;
+    S.push({ k: 'fold', i, dur: i ? 2500 : 3100, cap });
+  });
+  const big = d.big.slice(0, 2).map(f => `<b>S${f.si}&ndash;C${f.cj}</b>`).join(' and ');
+  S.push({ k: 'done', dur: 4200, cap: `<b>Done:</b> ${n} fold lines fan out from the two corners. The big middle triangle stays flat; the fans make the round. Every fold bends the <b>same way: down, away from you</b>, marked face out. Biggest bend${d.big.length > 1 ? 's' : ''}: ${big} (${d.amin.toFixed(0)}°; flat = 180°). Next step: add the edges and cut.` });
+  return S;
+}
+function foldsFrame(d, S, i, t) {
+  const p = d.p, W = p.W, H = p.H, u = Math.max(W, H), N = p.N, sc = S[i];
+  const pl = u * 0.05 + 1, pr = u * 0.05 + 1, pt = u * 0.06 + 1.2, pb = u * 0.06 + 1.4;
+  const VW = 500, K = VW / (W + pl + pr), VH = (H + pt + pb) * K;
+  const X = x => +((x + pl) * K).toFixed(1), Y = y => +((H - y + pt) * K).toFixed(1), PT = a => a.map(q => X(q[0]) + ',' + Y(q[1])).join(' ');
+  const lerp = (a, b, s) => [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s];
+  const tx = (x, y, s, o = {}) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${o.fs || 13}" font-weight="${o.w || 700}" fill="${o.c || INK}" text-anchor="${o.a || 'middle'}" class="halo">${s}</text>`;
+  const bub = (x, y, s, col) => { const w = s.length * 8.4 + 16; x = Math.max(w / 2 + 2, Math.min(VW - w / 2 - 2, x)); y = Math.max(17, Math.min(VH - 11, y)); return `<rect x="${(x - w / 2).toFixed(1)}" y="${(y - 15).toFixed(1)}" width="${w.toFixed(1)}" height="24" rx="5" fill="${col || INK}"/><text x="${x.toFixed(1)}" y="${(y + 2).toFixed(1)}" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">${s}</text>`; };
+  const seg = (a, b, col, w, dash) => `<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linecap="round"/>`;
+  const side = (a, b) => { const A = [X(a[0]), Y(a[1])], B = [X(b[0]), Y(b[1])], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, dv = [(B[0] - A[0]) / L, (B[1] - A[1]) / L]; return { A, B, dv, no: [-dv[1], dv[0]] }; };   // no = right-hand side, looking from the corner to the round point
+  let bg = '', fg = '', top = '';
+  bg += `<rect x="${X(0)}" y="${Y(H)}" width="${(W * K).toFixed(1)}" height="${(H * K).toFixed(1)}" fill="#f6faf7" stroke="${GREEN}" stroke-width="1.6"/>`;
+  if (sc.k === 'done') { const a = dmC(t, 0.04, 0.4); p.tris.forEach((tr, n) => { bg += `<polygon points="${PT(tr)}" fill="${n === p.T ? '#fdf0c2' : n % 2 ? '#dbe8f6' : '#e1f1e5'}" opacity="${(0.95 * a).toFixed(2)}"/>`; }); }
+  // what steps 2-4 already put on the blank
+  bg += seg(p.S[0], p.S[1], INK, 2.6) + `<polyline points="${PT(p.C)}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  bg += seg(p.C[0], p.S[0], BEND, 2.2, '8 4') + seg(p.S[1], p.C[N], BEND, 2.2, '8 4');
+  const nDone = sc.k === 'done' ? d.seq.length : sc.k === 'fold' ? sc.i : 0;
+  for (let q = 0; q < nDone; q++) fg += seg(d.seq[q].a, d.seq[q].b, FOLD, 2.6, '7 4');
+  const cur = sc.k === 'fold' ? d.seq[sc.i] : null;
+  if (cur) {
+    const f = cur, rot = f.piv ? dmE(dmC(t, 0, 0.3)) : 1, alpha = (f.piv ? 1 : dmC(t, 0, 0.18)) * (1 - dmC(t, 0.86, 0.98));
+    let sE = f.a, cE = f.b;
+    if (f.piv && rot < 1) {   // swing the straightedge about the shared point
+      const P = f.piv === 's' ? f.a : f.b, A0 = f.piv === 's' ? f.prev.b : f.prev.a, A1 = f.piv === 's' ? f.b : f.a;
+      const a0 = Math.atan2(A0[1] - P[1], A0[0] - P[0]), a1 = Math.atan2(A1[1] - P[1], A1[0] - P[0]); let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+      const r0 = len2(sub2(A0, P)), r1 = len2(sub2(A1, P)), aa = a0 + da * rot, sn = Math.sin(aa);
+      // swinging about a round point: the lower end rides along the square side instead of dipping off the sheet
+      const rr = f.piv === 'c' && sn < -0.05 ? (f.a[1] - P[1]) / sn : r0 + (r1 - r0) * rot, E = [P[0] + rr * Math.cos(aa), P[1] + rr * sn];
+      if (f.piv === 's') cE = E; else sE = E;
+    }
+    if (alpha > 0.01) {
+      const { A, B, dv, no } = side(sE, cE), e = 18, off = (q, w) => [q[0] + no[0] * w, q[1] + no[1] * w], s1 = [A[0] - dv[0] * e, A[1] - dv[1] * e], s2 = [B[0] + dv[0] * e, B[1] + dv[1] * e];
+      top += `<polygon points="${[off(s1, 2), off(s2, 2), off(s2, 17), off(s1, 17)].map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" fill="#d8dde3" stroke="#8d99a6" stroke-width="1" opacity="${(0.92 * alpha).toFixed(2)}"/>`;
+      if (f.piv) { const P = f.piv === 's' ? f.a : f.b; top += `<circle cx="${X(P[0])}" cy="${Y(P[1])}" r="7" fill="none" stroke="${CLC}" stroke-width="3" opacity="${alpha.toFixed(2)}"/>`; }
+    }
+    const pd = dmE(dmC(t, 0.32, 0.82));
+    if (pd > 0) { const Qp = lerp(f.a, f.b, pd); fg += seg(f.a, Qp, FOLD, 3, '7 4'); if (pd < 1) top += `<circle cx="${X(Qp[0])}" cy="${Y(Qp[1])}" r="5" fill="${CLC}" stroke="#fff" stroke-width="2"/>`; }
+    if (t < 0.84) { const r = (9 + 2.2 * Math.sin(t * Math.PI * 5)).toFixed(1); [f.a, f.b].forEach(q => { top += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${r}" fill="none" stroke="${CLC}" stroke-width="2.4"/>`; }); }
+    if (t > 0.84) { const { A, B, no } = side(f.a, f.b); top += bub((A[0] + B[0]) / 2 + no[0] * 30, (A[1] + B[1]) / 2 + no[1] * 30 + 4, fr(f.len), FOLD); }
+  }
+  if (sc.k === 'done') {
+    const a = dmC(t, 0.35, 0.55);
+    if (a > 0) { const c = centroid(p.tris[p.T]); top += `<g opacity="${a.toFixed(2)}">${tx(X(c[0]), Y(c[1]) + 5, 'stays flat', { c: '#8a6d00', fs: 14 })}</g>`; }
+    if (t > 0.55) d.big.forEach(f => { const { A, B } = side(f.a, f.b); top += bub((A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 4, `${f.angle.toFixed(0)}°`, CLC); });
+  }
+  // the marks, on top of the lines
+  let gap = Infinity; for (let q = 0; q < N; q++) gap = Math.min(gap, Math.hypot(X(p.C[q + 1][0]) - X(p.C[q][0]), Y(p.C[q + 1][1]) - Y(p.C[q][1])));
+  const every = gap < 22 ? 2 : 1;
+  p.C.forEach((q, j) => {
+    const hot = cur && cur.cj === j, bump = sc.k === 'intro' ? Math.max(0, 1 - Math.abs(t - (0.2 + 0.6 * j / N)) / 0.1) : 0;
+    fg += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${(4.2 + 3 * bump).toFixed(1)}" fill="${BLUE}"/>`;
+    if (hot) top += tx(X(q[0]), Y(q[1]) - 13, 'C' + j, { c: CLC, fs: 15, w: 800 });
+    else if (j % every === 0 || j === N) fg += tx(X(q[0]), Y(q[1]) - 10, 'C' + j, { c: BLUE, fs: 12 });
+  });
+  p.S.forEach((q, s) => {
+    const hot = cur && cur.si === s, bump = sc.k === 'intro' ? Math.max(0, 1 - Math.abs(t - 0.12) / 0.1) : 0, x = X(q[0]) + (s ? 10 : -10), a = s ? 'start' : 'end';
+    fg += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${(5 + 3 * bump).toFixed(1)}" fill="${GREEN}"/>`;
+    if (hot) top += tx(x, Y(q[1]) + 5, 'S' + s, { c: CLC, fs: 15, w: 800, a }); else fg += tx(x, Y(q[1]) + 5, 'S' + s, { c: GREEN, fs: 13, a });
+  });
+  fg += `<circle cx="${X(0)}" cy="${Y(0)}" r="4" fill="${INK}"/>` + tx(X(0) - 5, Y(0) + 16, 'ZERO', { a: 'end', fs: 11, c: '#4b5a6b' });
+  return `<svg viewBox="0 0 ${VW} ${VH.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Condensed, Arial Narrow, Arial, sans-serif" role="img" aria-label="Animated drawing of the fold lines">${bg}${fg}${top}</svg>`;
+}
+const DS = { d: null, S: [], i: 0, el: 0, playing: false, last: 0, raf: 0, stopAt: -1, opener: null, instant: false };
+function demoUI() {
+  let ov = document.getElementById('demo'); if (ov) return ov;
+  ov = document.createElement('div'); ov.id = 'demo'; ov.className = 'demo-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'demoT');
+  ov.innerHTML = `<div class="dlg demo-pn"><div class="demo-hd"><h3 id="demoT"></h3><button type="button" class="x demo-x" aria-label="Close the video">✕</button></div><div class="demo-stage"></div><div class="demo-bar"><i></i></div><p class="demo-cap" aria-live="polite"></p><div class="demo-ctl"><button type="button" data-dc="prev">◀ Back</button><button type="button" class="pri" data-dc="play">❚❚ Pause</button><button type="button" data-dc="next">Next ▶</button><button type="button" data-dc="again">↺ Replay</button></div><p class="demo-n"></p></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.demo-x')) { demoClose(); return; } const b = e.target.closest('[data-dc]'); if (!b) return;
+    const k = b.dataset.dc; if (k === 'play') DS.playing ? dsPause() : dsPlay(); else if (k === 'again') { dsGo(0); dsPlay(); } else dsStep(k === 'next' ? 1 : -1); });
+  document.addEventListener('keydown', e => { if (!ov.classList.contains('on')) return;
+    if (e.key === 'Escape') demoClose(); else if (e.key === 'ArrowRight') dsStep(1); else if (e.key === 'ArrowLeft') dsStep(-1);
+    else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); DS.playing ? dsPause() : dsPlay(); } });
+  return ov;
+}
+function dsDraw() {
+  const ov = demoUI(), sc = DS.S[DS.i], t = Math.min(1, DS.el / sc.dur), end = DS.i === DS.S.length - 1 && t >= 1;
+  ov.querySelector('.demo-stage').innerHTML = foldsFrame(DS.d, DS.S, DS.i, t);
+  ov.querySelector('.demo-cap').innerHTML = sc.cap;
+  ov.querySelector('.demo-bar i').style.width = ((DS.i + t) / DS.S.length * 100).toFixed(1) + '%';
+  ov.querySelector('.demo-n').textContent = `Part ${DS.i + 1} of ${DS.S.length}`;
+  ov.querySelector('[data-dc=play]').textContent = DS.playing ? '❚❚ Pause' : end ? '↺ Play again' : '▶ Play';
+  ov.querySelector('[data-dc=prev]').disabled = DS.i === 0; ov.querySelector('[data-dc=next]').disabled = DS.i === DS.S.length - 1;
+}
+function dsTick(now) {
+  if (!DS.playing) return;
+  DS.el += Math.min(250, now - DS.last); DS.last = now;
+  const sc = DS.S[DS.i];
+  if (DS.el >= sc.dur) {
+    if (DS.stopAt === DS.i || DS.i === DS.S.length - 1) { DS.el = sc.dur; DS.playing = false; DS.stopAt = -1; }
+    else { DS.i++; DS.el = 0; }
+  }
+  dsDraw(); if (DS.playing) DS.raf = requestAnimationFrame(dsTick);
+}
+function dsPlay() {
+  if (DS.i === DS.S.length - 1 && DS.el >= DS.S[DS.i].dur) { DS.i = 0; DS.el = 0; }
+  if (DS.el >= DS.S[DS.i].dur) { DS.i = Math.min(DS.S.length - 1, DS.i + 1); DS.el = 0; }
+  DS.playing = true; DS.stopAt = -1; DS.last = performance.now(); cancelAnimationFrame(DS.raf); DS.raf = requestAnimationFrame(dsTick); dsDraw();
+}
+function dsPause() { DS.playing = false; cancelAnimationFrame(DS.raf); dsDraw(); }
+function dsGo(i) { DS.i = Math.max(0, Math.min(DS.S.length - 1, i)); DS.el = DS.instant && !DS.playing ? DS.S[DS.i].dur : 0; DS.last = performance.now(); dsDraw(); }
+function dsStep(n) {
+  // while paused, Back/Next plays just that one part and stops again
+  const was = DS.playing; dsGo(DS.i + n);
+  if (!was && !DS.instant) { DS.playing = true; DS.stopAt = DS.i; DS.last = performance.now(); cancelAnimationFrame(DS.raf); DS.raf = requestAnimationFrame(dsTick); dsDraw(); }
+}
+function demoOpen(stepNo, opener) {
+  if (!M) { toast('Enter the transition sizes first'); return; }
+  const k = opener && opener.dataset ? (+opener.dataset.piece || 0) : 0;
+  const ov = demoUI(); DS.d = foldsDemoData(M, k); DS.S = foldsScenes(DS.d); DS.opener = opener || null;
+  DS.instant = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  ov.querySelector('#demoT').textContent = `Step ${stepNo || 5}: Mark the fold lines (${DS.d.pc.short.toLowerCase()} panel)`;
+  ov.classList.add('on'); document.documentElement.classList.add('demo-open');
+  DS.i = 0; DS.el = 0; DS.playing = false;
+  if (DS.instant) { dsGo(0); } else dsPlay();
+  ov.querySelector('[data-dc=play]').focus();
+}
+function demoClose() {
+  const ov = document.getElementById('demo'); if (!ov) return;
+  DS.playing = false; cancelAnimationFrame(DS.raf); ov.classList.remove('on'); document.documentElement.classList.remove('demo-open');
+  if (DS.opener && DS.opener.focus) DS.opener.focus();
+}
+document.addEventListener('click', e => { const t = e.target.closest('[data-demo]'); if (t) demoOpen(+t.dataset.step, t); });
+document.addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('.demo-fig'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); demoOpen(+t.dataset.step, t); } });
+
+/* ---------- 3D (same engine pattern as the other tools; built from the real 3D facets) ---------- */
 let T3 = null;
 function init3D() {
   const vw = $('vw'); let ok = !!window.THREE;
@@ -561,11 +697,11 @@ function init3D() {
   document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
   $('bx').addEventListener('click', () => { const v = $('bx').getAttribute('aria-pressed') !== 'true'; $('bx').setAttribute('aria-pressed', v); T3.exGoal = v ? T3.size * 0.12 : 0; });
 }
-function setView(k) { if (!T3) return; const c = T3.center, s = T3.size * 2.6; const dirs = { iso: [0.9, 0.85, 1.0], top: [0.001, 1, 0.02], a: [0.05, 0.25, -1], b: [-0.05, 0.25, 1] }; const d = new THREE.Vector3(...dirs[k]).normalize().multiplyScalar(s); T3.goal = c.clone().add(d); T3.ctl.target.copy(c); document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === k)); }
+function setView(k) { if (!T3) return; const c = T3.center, s = T3.size * 2.6; const dirs = { iso: [0.9, 0.85, 1.0], side: [0.02, 0.18, 1], a: [0.03, -1, 0.3], b: [0.03, 1, 0.3] }; const d = new THREE.Vector3(...(dirs[k] || dirs.iso)).normalize().multiplyScalar(s); T3.goal = c.clone().add(d); T3.ctl.target.copy(c); document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === k)); }
 function clear3D() { if (!T3) return; while (T3.root.children.length) { const g = T3.root.children.pop(); g.traverse(o => { o.geometry && o.geometry.dispose(); }); } T3.labels.forEach(l => l.el.remove()); T3.labels = []; }
 function draw3D(M) {
   if (!T3) return; clear3D();
-  // 3D coords: (x, z, -y) so "up" (height H) sits on the vertical axis like the other tools' depth axis.
+  // duct stands on its square end: 3D (x, y, z) -> three.js (x, z, -y), round end on top
   const V3 = p => new THREE.Vector3(p[0], p[2], -p[1]);
   const metal = new THREE.MeshStandardMaterial({ color: 0xd3d9df, metalness: .35, roughness: .42, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const metalF = new THREE.MeshStandardMaterial({ color: 0xc3cad1, metalness: .35, roughness: .42, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
@@ -573,40 +709,40 @@ function draw3D(M) {
   const flM = new THREE.MeshStandardMaterial({ color: 0xff9a3c, metalness: .35, roughness: .45, side: THREE.DoubleSide });
   const colM = new THREE.MeshStandardMaterial({ color: 0xa9d8b8, metalness: .3, roughness: .45, side: THREE.DoubleSide });
   const edge = new THREE.LineBasicMaterial({ color: 0x0b1a2b });
-  const outN = (name) => { const dirs = { 'Bottom': [0, -1, 0], 'Right side': [1, 0, 0], 'Top': [0, 1, 0], 'Left side': [-1, 0, 0] }; const d = dirs[name]; return new THREE.Vector3(d[0], 0, -d[1]); };
+  const quad = (q, mat, g) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([q[0], q[1], q[2], q[0], q[2], q[3]].flatMap(v => [v.x, v.y, v.z]), 3)); geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, mat)); };
+  const OUT = [[0, -1], [1, 0], [0, 1], [-1, 0]];   // each side's outward direction (x, y)
   M.panels.forEach((p, i) => {
-    const g = new THREE.Group(); g.userData.n = outN(p.name); T3.root.add(g);
-    const pos = [], posF = [];
-    for (let k = 0; k < M.n; k++) {
-      const S0 = p.S3[k], S1 = p.S3[k + 1], C0 = p.Cc3[k], C1 = p.Cc3[k + 1];
-      [S0, S1, C1, S0, C1, C0].forEach(v => pos.push(v[0], v[2], -v[1]));
-    }
+    const o = OUT[p.k], g = new THREE.Group(); g.userData.n = new THREE.Vector3(o[0], 0, -o[1]); T3.root.add(g);
+    const pos = []; p.tris3.forEach(tr => tr.forEach(v => pos.push(v[0], v[2], -v[1])));
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals();
-    g.add(new THREE.Mesh(geo, i % 2 === 0 ? metal : metalF));
-    const outline3 = p.S3.concat(p.Cc3.slice().reverse()).concat([p.S3[0]]);
-    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(outline3.map(v => V3(v))), edge));
-    // seam beads (neon) on female panels' two end rungs
-    if (p.isFemale) { const bs = Math.min(0.3, M.pk * 0.4);
-      [[p.S3[0], p.Cc3[0]], [p.S3[M.n], p.Cc3[M.n]]].forEach(([a, b]) => { const g2 = new THREE.BufferGeometry(); const mid = [(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]; const n2 = outN(p.name).clone().multiplyScalar(bs);
-        const p0 = V3(a), p1 = V3(b), p2 = p1.clone().add(n2), p3 = p0.clone().add(n2); g2.setAttribute('position', new THREE.Float32BufferAttribute([p0.x,p0.y,p0.z,p1.x,p1.y,p1.z,p2.x,p2.y,p2.z,p0.x,p0.y,p0.z,p2.x,p2.y,p2.z,p3.x,p3.y,p3.z],3)); g.add(new THREE.Mesh(g2, seam)); }); }
-    // end treatments (flange/collar) on square side (S chain) and round side (C chain)
-    const endQ = (chain3, e, sign) => { if (e.type === 'raw' || !(e.size > 0)) return; const n2 = outN(p.name).clone().multiplyScalar(e.size * sign);
-      for (let k = 0; k < chain3.length - 1; k++) { const a = V3(chain3[k]), b = V3(chain3[k + 1]); const c2 = b.clone().add(n2), d2 = a.clone().add(n2);
-        const geo2 = new THREE.BufferGeometry(); geo2.setAttribute('position', new THREE.Float32BufferAttribute([a.x,a.y,a.z,b.x,b.y,b.z,c2.x,c2.y,c2.z,a.x,a.y,a.z,c2.x,c2.y,c2.z,d2.x,d2.y,d2.z],3)); geo2.computeVertexNormals(); g.add(new THREE.Mesh(geo2, e.type === 'flange' ? flM : colM)); } };
-    endQ(p.S3, M.endA, -1); endQ(p.Cc3, M.endB, 1);
+    g.add(new THREE.Mesh(geo, i % 2 ? metalF : metal));
+    const ring = [p.SA, p.SB, ...p.C3.slice().reverse(), p.SA].map(V3);
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ring), edge));
+    // the panel's fold lines, faint
+    const fl = []; p.folds.forEach(f => { fl.push(V3(f.si ? p.SB : p.SA), V3(p.C3[f.cj])); });
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fl), new THREE.LineBasicMaterial({ color: 0x2f8f5b, transparent: true, opacity: .55 })));
+    // Pittsburgh seams (neon) on the female panels
+    if (p.isFemale) { const bs = Math.min(0.3, M.pk * 0.4), n = new THREE.Vector3(o[0], 0, -o[1]).multiplyScalar(bs);
+      [[p.SA, p.C3[0]], [p.SB, p.C3[p.N]]].forEach(([a, b]) => { const A = V3(a), B = V3(b); quad([A, B, B.clone().add(n), A.clone().add(n)], seam, g); }); }
+    // square end screw flange: flat, pointing out of the duct
+    if (M.endA.type === 'flange' && M.endA.size > 0) { const n = new THREE.Vector3(o[0], 0, -o[1]).multiplyScalar(M.endA.size), A = V3(p.SA), B = V3(p.SB); quad([A, B, B.clone().add(n), A.clone().add(n)], flM, g); }
+    // round end straight collar: carries on straight past the round end
+    if (M.endB.type === 'collar' && M.endB.size > 0) for (let q = 0; q < p.N; q++) { const A = V3(p.C3[q]), B = V3(p.C3[q + 1]), up = new THREE.Vector3(0, M.endB.size, 0); quad([A, B, B.clone().add(up), A.clone().add(up)], colM, g); }
   });
   const vw = $('vw'); const lab = (p, t) => { const el = document.createElement('div'); el.className = 'lbl'; el.textContent = t; vw.appendChild(el); T3.labels.push({ el, p }); };
-  const sqMid = [M.W / 2, M.H / 2, 0], rdMid = [M.cx, M.cy, M.L];
-  lab(V3(sqMid), `${M.j.sqName || 'Square end'} ${fr(M.W)} × ${fr(M.H)}`); lab(V3([rdMid[0], rdMid[1] - M.R - 0.8, rdMid[2]]), `${M.j.rdName || 'Round end'} ${fr(M.D)} dia`);
+  lab(V3([M.W / 2, -0.8 - (M.endA.size || 0), 0]), `${M.j.sqName || 'Square end'} ${fr(M.W)} × ${fr(M.H)}`);
+  lab(V3([M.cx, M.cy - M.R - 0.6, M.L + (M.endB.size || 0) + 0.4]), `${M.j.rdName || 'Round end'} ${fr(M.D)} dia`);
   T3.center.set(M.W / 2, M.L / 2, -M.H / 2); T3.size = Math.max(M.W, M.H, M.D, M.L); T3.grid.position.y = -Math.max(.6, T3.size * .03);
   if (T3.exGoal) T3.exGoal = T3.size * .12;
   if (!T3.drawn) { T3.drawn = true; setView('iso'); T3.cam.position.copy(T3.goal); T3.goal = null; } else T3.ctl.target.copy(T3.center);
 }
 
 /* ---------- cut list text, PDF, print, copy, save/load ---------- */
-function cutText() { if (!M) return ''; const j = M.j; let t = `${j.name || 'Square to round'}\n${fr(M.W)} x ${fr(M.H)} square to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.n}-facet\n`;
-  M.pieces.forEach(pc => { t += `\n${pc.title} — cut ${pc.qty}: ${fr(pc.p.W)} x ${fr(pc.p.H)}\n`; pc.p.QS.forEach((q, i) => t += `  S${i}: ${fr(q[0])} across, ${fr(q[1])} up\n`); pc.p.QC.forEach((q, i) => t += `  C${i}: ${fr(q[0])} across, ${fr(q[1])} up\n`); });
-  t += `\nSquare end (${j.sqName || 'Square end'}): ${M.endA.type === 'raw' ? 'raw edge' : fr(M.endA.size) + ' ' + (M.endA.type === 'flange' ? 'screw flange' : 'collar')}\nRound end (${j.rdName || 'Round end'}): ${M.endB.type === 'raw' ? 'raw edge' : fr(M.endB.size) + ' ' + (M.endB.type === 'flange' ? 'screw flange' : 'collar')}\nPocket ${fr(M.pk)}, male flange ${fr(M.male)}\n`;
+function cutText() { if (!M) return ''; const j = M.j; let t = `${j.name || 'Square to round'}\n${fr(M.W)} x ${fr(M.H)} square to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.parts}-part round\n`;
+  M.pieces.forEach(pc => { const p = pc.p; t += `\n${pc.title} - cut ${pc.qty}: blank ${fr(p.W)} x ${fr(p.H)}\n  (from the blank's bottom-left corner: across, up)\n`;
+    p.S.forEach((q, i) => t += `  S${i}: ${fr(q[0])} across, ${fr(q[1])} up\n`); p.C.forEach((q, i) => t += `  C${i}: ${fr(q[0])} across, ${fr(q[1])} up\n`);
+    t += `  Fold lines (all bend the same way):\n`; p.folds.forEach(f => t += `    S${f.si}-C${f.cj}: ${fr(f.len)}, ${f.angle.toFixed(0)} deg\n`); });
+  t += `\nSquare end (${j.sqName || 'Square end'}): ${endTxt(M.endA)}\nRound end (${j.rdName || 'Round end'}): ${endTxt(M.endB)}\nPocket ${fr(M.pk)}, male flange ${fr(M.male)}\n`;
   if (j.notes) t += `Notes: ${j.notes}\n`; return t; }
 $('copy').addEventListener('click', async () => { if (!M) { toast('Nothing to copy yet'); return; } try { await navigator.clipboard.writeText(cutText()); toast('Cut list copied'); } catch (e) { toast('Could not copy'); } });
 $('pr').addEventListener('click', () => window.print());
@@ -619,22 +755,23 @@ $('pdf').addEventListener('click', async () => {
     const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'pt', format: 'letter' }); const W = 612, H = 792, m = 36;
     let y = m; doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(M.j.name || 'Square to round', m, y); y += 18;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-    doc.text(`${fr(M.W)} x ${fr(M.H)} square to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.n}-facet`, m, y); y += 14;
+    doc.text(`${fr(M.W)} x ${fr(M.H)} square to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.parts}-part round`, m, y); y += 14;
     if (T3 && T3.r) { try { const png = T3.r.domElement.toDataURL('image/png'); doc.addImage(png, 'PNG', m, y, 240, 180); } catch (e) { } }
-    doc.setFontSize(10); let ty = y; const tx0 = m + 260;
-    M.pieces.forEach(pc => { doc.setFont('helvetica', 'bold'); doc.text(`${pc.title} — cut ${pc.qty}: ${fr(pc.p.W)} x ${fr(pc.p.H)}`, tx0, ty); ty += 14; doc.setFont('helvetica', 'normal'); });
-    doc.text(`Square end: ${M.endA.type === 'raw' ? 'raw edge' : fr(M.endA.size) + ' ' + M.endA.type}`, tx0, ty); ty += 12;
-    doc.text(`Round end: ${M.endB.type === 'raw' ? 'raw edge' : fr(M.endB.size) + ' ' + M.endB.type}`, tx0, ty); ty += 12;
-    doc.text(`Pocket ${fr(M.pk)}, male flange ${fr(M.male)}`, tx0, ty);
-    y += 195;
+    let ty = y; const tx0 = m + 260;
+    M.pieces.forEach(pc => { doc.setFont('helvetica', 'bold'); doc.text(`${pc.title}: cut ${pc.qty}, blank ${fr(pc.p.W)} x ${fr(pc.p.H)}`, tx0, ty); ty += 14; });
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Square end: ${endTxt(M.endA)}`, tx0, ty); ty += 12;
+    doc.text(`Round end: ${endTxt(M.endB)}`, tx0, ty); ty += 12;
+    doc.text(`Pocket ${fr(M.pk)}, male flange ${fr(M.male)}`, tx0, ty); ty += 12;
+    doc.text('Every fold bends the same way: marked face up, bend down.', tx0, ty);
     for (const pc of M.pieces) {
-      doc.addPage(); let py = m; doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text(`${pc.title} — cut ${pc.qty}: ${fr(pc.p.W)} x ${fr(pc.p.H)}`, m, py); py += 16;
-      const wrap = document.createElement('div'); wrap.style.cssText = 'position:absolute;left:-9999px;top:-9999px'; wrap.innerHTML = panelSVG(pc.p); document.body.appendChild(wrap); const svgEl = wrap.querySelector('svg');
-      const vb = svgEl.viewBox.baseVal; const asp = vb.height / vb.width; const pw = W - m * 2, ph = pw * asp;
+      doc.addPage(); let py = m; doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text(`${pc.title}: cut ${pc.qty}, blank ${fr(pc.p.W)} x ${fr(pc.p.H)}`, m, py); py += 16;
+      const wrap = document.createElement('div'); wrap.style.cssText = 'position:absolute;left:-9999px;top:-9999px'; wrap.innerHTML = panelSVG(pc); document.body.appendChild(wrap); const svgEl = wrap.querySelector('svg');
+      const vb = svgEl.viewBox.baseVal; const asp = vb.height / vb.width; const pw = W - m * 2, ph = Math.min(pw * asp, 380);
       const png = await svgToPng(svgEl, 900, Math.round(900 * asp)); document.body.removeChild(wrap);
-      if (png) doc.addImage(png, 'PNG', m, py, pw, Math.min(ph, 380)); py += Math.min(ph, 380) + 14;
+      if (png) doc.addImage(png, 'PNG', m, py, ph / asp, ph); py += ph + 16;
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-      const rows = pc.p.QS.map((q, i) => `S${i}: ${fr(q[0])} across, ${fr(q[1])} up`).concat(pc.p.QC.map((q, i) => `C${i}: ${fr(q[0])} across, ${fr(q[1])} up`));
+      const rows = ['Points (from the blank\'s bottom-left corner):'].concat(pc.p.S.map((q, i) => `S${i}: ${fr(q[0])} across, ${fr(q[1])} up`), pc.p.C.map((q, i) => `C${i}: ${fr(q[0])} across, ${fr(q[1])} up`), [' ', 'Fold lines (all bend the same way):'], pc.p.folds.map(f => `S${f.si}-C${f.cj}: ${fr(f.len)}, ${f.angle.toFixed(0)} deg`));
       let cx2 = m, cy2 = py, col = 0;
       rows.forEach(r => { doc.text(r, cx2, cy2); cy2 += 12; if (cy2 > H - m) { cy2 = py; col++; cx2 = m + col * 180; } });
     }
@@ -656,5 +793,5 @@ $('ex').addEventListener('click', () => { fillForm(EXAMPLE); render(); });
   try { const d = JSON.parse(localStorage.getItem('airtech_s2r_draft') || 'null'); if (d) fillForm(Object.assign({}, BLANK, d)); } catch (e) { }
   render(); })();
 </script>
-<script src="../js/update-check.js?v=66"></script>
+<script src="../js/update-check.js?v=67"></script>
 </body></html>
