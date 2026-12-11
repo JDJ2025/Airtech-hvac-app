@@ -117,6 +117,15 @@ details.pk-help{margin:4px 0 2px;font-size:13.5px}details.pk-help summary{cursor
 .dlg{background:var(--card);color:var(--ink);border-radius:8px;padding:18px;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 .demo-fig{position:relative;cursor:pointer;border-radius:4px}.demo-fig:focus-visible{outline:3px solid var(--navy);outline-offset:2px}.demo-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:rgba(14,42,74,.85);color:#fff;display:grid;place-items:center;font-size:22px;padding-left:4px;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.25);pointer-events:none}.demo-fig:hover .demo-badge{background:var(--red)}button.demo-btn{margin-top:8px;width:100%;background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}.demo-ov{position:fixed;inset:0;z-index:3000;background:rgba(8,20,36,.62);display:none;align-items:center;justify-content:center;padding:10px}.demo-ov.on{display:flex}html.demo-open,html.demo-open body{overflow:hidden}.dlg.demo-pn{width:min(820px,100%);padding:12px 14px 10px}.demo-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}.demo-hd h3{margin:0;font-size:17px}.demo-stage{background:#fff;border:1px solid var(--line);border-radius:4px;margin-top:8px}.demo-stage svg{display:block;width:100%;height:auto;max-height:56vh}.demo-bar{height:5px;background:#e3e8ee;border-radius:3px;margin-top:8px;overflow:hidden}.demo-bar i{display:block;height:100%;width:0;background:var(--red)}.demo-cap{font-size:15px;line-height:1.4;min-height:4.2em;margin:8px 0 6px}.demo-ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.demo-ctl button{flex:1 1 90px;max-width:170px}.demo-ctl button:disabled{opacity:.45;cursor:default}.demo-n{text-align:center;color:var(--mut);margin:6px 0 0;font-size:12px}
 @media print{.demo-badge,.demo-btn,.demo-ov{display:none!important}.gstep,.rfc,.key,svg,tr,li{break-inside:avoid}}
+.ov{position:fixed;inset:0;background:rgba(10,20,33,.55);display:grid;place-items:center;padding:16px;z-index:8}.ov[hidden]{display:none}
+.dlg h2{font:600 22px "IBM Plex Sans Condensed",sans-serif;margin:0 0 10px}
+.dlg.wide{width:min(640px,100%)}.plprev{border:1px solid var(--line);border-radius:4px;background:#fff;margin:6px 0;padding:4px}.plprev svg{display:block;width:100%;height:auto;max-height:240px}
+.dlg.sim{width:min(980px,100%)}.simh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.simh h2{margin:0}
+.simtabs{display:flex;gap:6px;flex-wrap:wrap}.simtabs button{min-height:36px}.simtabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+.simsvg{background:#fff;border:1px solid var(--line);border-radius:4px;padding:4px}.simsvg svg{display:block;width:100%;height:auto;max-height:58vh}
+#sim_bar{width:100%;margin:8px 0 2px;min-height:28px}.siminfo{font-size:14px;margin:4px 0;min-height:20px}.spd{display:flex;align-items:center;gap:6px;margin:0}.spd select{margin:0;width:auto}
+.simlist table{font-size:13px}.simlist td.n,.simlist th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media print{.ov{display:none!important}}
 </style>
 </head><body>
 <header><div class="hb"><a class="hback" href="ductwork-design.html">&larr; All fittings</a>
@@ -155,7 +164,7 @@ details.pk-help{margin:4px 0 2px;font-size:13.5px}details.pk-help summary{cursor
 </fieldset>
 <fieldset><legend>Save and share</legend>
 <div class="btns"><button type="button" class="pri" id="save">Save job</button><button type="button" id="newj">New job</button><button type="button" id="ex">Load example</button></div>
-<div class="btns"><button type="button" id="pdf">Download PDF</button><button type="button" id="copy">Copy cut list</button><button type="button" id="pr">Print drawings</button></div>
+<div class="btns"><button type="button" id="pdf">Download PDF</button><button type="button" id="copy">Copy cut list</button><button type="button" id="pr">Print drawings</button><button type="button" class="pri" id="plasmaB" style="flex:1 1 100%">Plasma cutter files (Langmuir CrossFire)</button></div>
 <p class="hint">Saved jobs (on this device):</p><ul class="jobs" id="jobs"></ul>
 </fieldset>
 </form>
@@ -169,6 +178,32 @@ details.pk-help{margin:4px 0 2px;font-size:13.5px}details.pk-help summary{cursor
 </div>
 <footer class="sitefoot">&copy; <span id="year"></span> AIRTECH HVAC. All rights reserved.</footer>
 <div class="toast" id="toast" role="status"></div>
+<div class="ov" id="ov2" hidden><div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="plT">
+<h2 id="plT">Plasma cutter files</h2>
+<p class="hint">Makes a .zip with a FireControl-ready <b>.tap</b> file for your CrossFire, plus <b>DXF</b> files for SheetCAM or Fusion 360. Units are inches, origin is the lower-left corner of the sheet.</p>
+<p class="hint">The torch can't scribe fold lines, so each one gets a small <b>V-notch</b> where it leaves the round side. After cutting, lay a straightedge from each notch to the corner its number says (each panel's sheet shows the list) and mark the line. Matching panels are nested nose to tail to save sheet.</p>
+<div class="row"><label>Table cutting width (in)<input id="pl_tw" inputmode="decimal"></label><label>Table cutting length (in)<input id="pl_th" inputmode="decimal"></label></div>
+<div id="pl_warn" class="warn"></div>
+<div class="row"><label>Machine<select id="pl_mach"><option value="z">CrossFire with Z-axis (PRO / XR)</option><option value="noz">CrossFire without Z-axis</option><option value="gen">Other machine (generic G-code)</option></select></label>
+<label>Torch height control<select id="pl_thc"><option value="1">On (H1/H0)</option><option value="0">Off</option></select></label></div>
+<div class="row"><label>Cut speed (in/min)<input id="pl_feed" inputmode="decimal"></label><label>Kerf width (in)<input id="pl_kerf" inputmode="decimal"></label></div>
+<div class="row"><label>Pierce delay (sec)<input id="pl_pierce" inputmode="decimal"></label><label>Lead-in (in)<input id="pl_lead" inputmode="decimal"></label></div>
+<div class="row" id="pl_zrow"><label>Pierce height (in)<input id="pl_ph" inputmode="decimal"></label><label>Cut height (in)<input id="pl_ch" inputmode="decimal"></label></div>
+<div class="row"><label id="pl_safeL">Safe/travel height (in)<input id="pl_safe" inputmode="decimal"></label><label>Space between parts (in)<input id="pl_gap" inputmode="decimal"></label></div>
+<p class="hint">Use the numbers from your plasma cutter's cut chart for your sheet gauge and amps. These settings are shared with the Transition and Offset tools.</p>
+<div id="pl_prev" class="plprev"></div><p class="hint" id="pl_stats"></p>
+<div class="btns"><button type="button" class="pri" id="pl_dl">Download plasma files (.zip)</button><button type="button" id="pl_sim">▶ Mock cut (trace)</button><button type="button" id="pl_close">Close</button></div>
+<p class="hint" id="pl_msg" role="status"></p></div></div>
+<div class="ov" id="ov3" hidden style="z-index:9"><div class="dlg sim" role="dialog" aria-modal="true" aria-labelledby="simT">
+<div class="simh"><h2 id="simT">Mock cut: torch path replay</h2><div id="sim_tabs" class="simtabs"></div></div>
+<p class="hint">Replays the actual .tap file. <b style="color:#0f8a3c">● Green numbers</b> = where each cut starts (pierce). <b style="color:#c8322b">○ Red ring</b> = where it ends (it finishes right back at its start). Gray dashed = torch travelling, off. Arrows = cut direction. Pink line = cut path, bright red = already cut.</p>
+<div id="sim_svg" class="simsvg"></div>
+<input type="range" id="sim_bar" min="0" max="1000" value="0" aria-label="Position in the cut">
+<p id="sim_info" class="siminfo"></p>
+<div class="btns"><button type="button" class="pri" id="sim_play">▶ Play</button><button type="button" id="sim_next">Next cut ⏭</button><button type="button" id="sim_restart">Restart</button>
+<label class="spd">Speed<select id="sim_speed"><option value="1">1× (real time)</option><option value="5" selected>5×</option><option value="20">20×</option><option value="60">60×</option></select></label><button type="button" id="sim_close">Close</button></div>
+<h3 style="margin:10px 0 4px">Where each cut starts and ends</h3><div id="sim_list" class="simlist"></div>
+<p class="hint">FireControl's own trace runs the gantry over the same path with the torch off. Do that too before cutting the real sheet.</p></div></div>
 <script src="../js/vendor/three.min.js?v=58"></script>
 <script src="../js/vendor/OrbitControls.js?v=58"></script>
 <script src="../js/vendor/jspdf.umd.min.js?v=58"></script>
@@ -336,7 +371,24 @@ function compute(j) {
     for (let i = T; i < N; i++) tris.push([S[1], C[i + 1], C[i]]);
     folds.forEach(f => { f.a = S[f.si]; f.b = C[f.cj]; f.len = len2(sub2(f.b, f.a)); });
     let chordSum = 0; for (let i = 0; i < N; i++) chordSum += len2(sub2(C[i + 1], C[i]));
-    panels.push({ name: PNAMES[k], k, isFemale, m, N, T, side, S, C, C3, SA, SB, tris, tris3, folds, outline,
+    // fold-to check: with the flat middle triangle on the bench (marked face down) each seam corner stands a set height up;
+    // plus the straight-across tape distance between the two seam corners
+    const span = (a, b) => ({ a, b, flat: len2(sub2(C[b], C[a])), folded: dist3(C3[a], C3[b]) });
+    const nF = nrm3(cross3(sub3(SB, SA), sub3(C3[T], SA)));
+    const check = { riseA: Math.abs(dot3(sub3(C3[0], SA), nF)), riseB: Math.abs(dot3(sub3(C3[N], SA), nF)), all: span(0, N) };
+    // pro layout: tape from each corner to its round points; the divider step is the same all along a half-fan
+    const pro = { fromS0: C.slice(0, T + 1).map(q => len2(sub2(q, S[0]))), fromS1: C.slice(T).map(q => len2(sub2(q, S[1]))), stepA: len2(sub2(C[1], C[0])), stepB: len2(sub2(C[N], C[N - 1])) };
+    // brake angles. Square-end flange: 90° minus the lean of the flat side triangle (+ = leans in toward the round).
+    // Round-end collar: the lean of each facet where it meets the round edge, so the collar ends up running straight.
+    const ex = [SB[0] - SA[0], SB[1] - SA[1]], el = Math.hypot(ex[0], ex[1]), nIn = [-ex[1] / el, ex[0] / el];
+    const beta = deg(Math.atan2((C3[T][0] - SA[0]) * nIn[0] + (C3[T][1] - SA[1]) * nIn[1], L));
+    const lean = [];
+    for (let i = 0; i < N; i++) {
+      const s3 = i < T ? SA : SB, a = C3[i], b = C3[i + 1], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L], e = nrm3(sub3(b, a)), v = sub3(s3, mid), dv = dot3(v, e);
+      const up = [-(v[0] - e[0] * dv), -(v[1] - e[1] * dv), -(v[2] - e[2] * dv)], lu = Math.hypot(up[0], up[1], up[2]) || 1, tilt = acosd(up[2] / lu);
+      lean.push(up[0] * (cx - mid[0]) + up[1] * (cy - mid[1]) > 0 ? tilt : -tilt);
+    }
+    panels.push({ name: PNAMES[k], k, isFemale, m, N, T, side, S, C, C3, SA, SB, tris, tris3, folds, outline, check, pro, beta, lean,
       strips: co.strips.map(s => ({ kind: s.kind, q: s.q.map(sh) })), edges: edges.map(e => ({ ...e, pts: e.pts.map(sh) })),
       W: up8(bb.x1 - bb.x0), H: up8(bb.y1 - bb.y0), relief: reliefCuts(outline), selfX: selfIntersects(co.outline),
       seamLenL: dist3(SA, C3[0]), seamLenR: dist3(SB, C3[N]), chordSum });
@@ -435,7 +487,44 @@ function panelTable(M, p) {
   const rows = p.S.map((q, i) => [`S${i} (${i ? 'right' : 'left'} square corner)`, q]).concat(p.C.map((q, i) => [`C${i} (round side${i === 0 || i === p.N ? ', seam end' : i === p.T ? ', middle' : ''})`, q]));
   return `<table class="pt"><thead><tr><th>Point</th><th class="n">From left edge</th><th class="n">Up from bottom</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="n"><b>${fr(r[1][0])}</b></td><td class="n"><b>${fr(r[1][1])}</b></td></tr>`).join('')}</tbody></table>
   <h3>Fold lines (corner to round point, in marking order)</h3><table class="pt"><thead><tr><th>Line</th><th class="n">Length</th><th class="n">Fold angle*</th></tr></thead><tbody>${p.folds.map(f => `<tr><td>S${f.si} &ndash; C${f.cj}</td><td class="n">${fr(f.len)}</td><td class="n">${f.angle.toFixed(0)}°</td></tr>`).join('')}</tbody></table>
-  <p class="small">*Flat = 180°. Every fold bends the <b>same way</b>: marked (outside) face up, bend down, away from you, so the marked face ends up on the outside. The middle triangle S0&ndash;S1&ndash;C${p.T} stays flat. Seams: S0&ndash;C0 <b>${fr(p.seamLenL)}</b>, S1&ndash;C${p.N} <b>${fr(p.seamLenR)}</b>, the same as the neighboring panel's seams.</p>`;
+  <p class="small">*Flat = 180°. Every fold bends the <b>same way</b>: marked (outside) face up, bend down, away from you, so the marked face ends up on the outside. The middle triangle S0&ndash;S1&ndash;C${p.T} stays flat. Seams: S0&ndash;C0 <b>${fr(p.seamLenL)}</b>, S1&ndash;C${p.N} <b>${fr(p.seamLenR)}</b>, the same as the neighboring panel's seams.</p>
+  ${foldToHTML(p)}`;
+}
+const f16 = x => fr(x, 16);
+// fold-to check: a tape straight across between round points tells you when the folds are right
+function foldToHTML(p) {
+  const c = p.check;
+  return `<h3>Fold-to check</h3><p class="small">No angle gauge needed. Lay the panel <b>marked face down</b> with the big middle triangle flat on the bench: each fan's seam corner should stand the height below, measured straight up from the bench. Then tape straight across, point to point.</p>
+  <table class="pt"><thead><tr><th>Check</th><th class="n">Flat</th><th class="n">Folded right</th></tr></thead><tbody>
+  <tr><td>C0 (S0 fan's seam corner), height off the bench</td><td class="n">0"</td><td class="n"><b>${f16(c.riseA)}</b></td></tr>
+  <tr><td>C${p.N} (S1 fan's seam corner), height off the bench</td><td class="n">0"</td><td class="n"><b>${f16(c.riseB)}</b></td></tr>
+  <tr><td>Tape straight across, C0 &ndash; C${p.N}</td><td class="n">${f16(c.all.flat)}</td><td class="n"><b>${f16(c.all.folded)}</b></td></tr></tbody></table>`;
+}
+// plasma-cut panels: which corner each fold-line notch goes to (numbered left to right)
+function plasmaCardHTML(pc) {
+  const p = pc.p, nt = plNotch(p), col = s => s ? ORT : CLC;
+  const svg = miniSVG(p, g => {
+    let s = g.poly(nt.poly, '#fff', INK, 1.8);
+    nt.marks.forEach(mk => { const S = p.S[mk.si], C = p.C[mk.cj], lab = [C[0] + 0.25 * (S[0] - C[0]), C[1] + 0.25 * (S[1] - C[1])];
+      s += g.line([S, mk.tip], col(mk.si), 1.8, '5 3') + g.dot(mk.tip, col(mk.si), 3.4) + `<circle cx="${g.X(lab[0])}" cy="${g.Y(lab[1])}" r="9" fill="${col(mk.si)}"/><text x="${g.X(lab[0])}" y="${(+g.Y(lab[1]) + 4.2).toFixed(1)}" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">${mk.n}</text>`; });
+    return s + p.S.map((q, i) => g.dot(q, col(i), 5) + g.text(q, 'S' + i, col(i), i ? 'start' : 'end', i ? 8 : -8, 5)).join('');
+  });
+  return `<div class="rfc" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:center"><div style="max-width:360px">${svg}</div>
+  <div><h3>Cut on the plasma table? Mark the fold lines from the notches</h3><p class="small">The plasma file cuts a small V-notch where each fold line leaves the round side. Lay the panel outside face up, square side toward you (S0 on the left). Count the notches <b>left to right</b> and lay a straightedge from each notch point to its corner:</p>
+  <p style="font-size:16px;margin:6px 0">${nt.marks.map(m => `<b style="color:${col(m.si)}">${m.n} → S${m.si}</b>`).join(' &nbsp; ')}</p>
+  <p class="small">The two lines to the middle point (C${p.T}) cross there, so their notches swap sides: go by the number, not the nearest corner.</p></div></div>`;
+}
+// pro layout: the classic way, tape hooked on the corner plus dividers stepping round the points
+function proHTML(p) {
+  const T = p.T, N = p.N, same = Math.abs(p.pro.stepA - p.pro.stepB) < 1e-6;
+  const rows = p.C.map((q, j) => `<tr><td>C${j}${j === T ? ' <span class="d">(middle)</span>' : j === 0 || j === N ? ' <span class="d">(seam end)</span>' : ''}</td><td class="n">${j <= T ? `<b>${fr(p.pro.fromS0[j])}</b>` : '&ndash;'}</td><td class="n">${j >= T ? `<b>${fr(p.pro.fromS1[j - T])}</b>` : '&ndash;'}</td></tr>`).join('');
+  return `<h3>Pro layout: tape from the corner + dividers</h3><p class="small">Faster once you know it: no across-and-up for every point.</p>
+  <ol class="cl"><li>Draw the square side S0&ndash;S1, exactly <b>${fr(p.side)}</b> long.</li>
+  <li>Find the middle point <b>C${T}</b>: <b>${fr(p.pro.fromS0[T])}</b> from S0 and <b>${fr(p.pro.fromS1[0])}</b> from S1. Swing both (two tapes or a trammel) and mark where they cross.</li>
+  <li>Set your dividers to <b>${f16(p.pro.stepA)}</b>. From C${T}, step toward the S0 seam: each point is where the dividers cross its tape distance from S0 (table below)${T > 1 ? `, down to C0` : ''}.</li>
+  <li>${same ? `Same dividers, from C${T} toward the S1 seam` : `Reset the dividers to <b>${f16(p.pro.stepB)}</b> and step from C${T} toward the S1 seam`}, using the tape distances from S1, out to C${N}.</li>
+  <li>Join the dots and draw the fold lines as usual (corner to each point).</li></ol>
+  <table class="pt"><thead><tr><th>Point</th><th class="n">Tape from S0</th><th class="n">Tape from S1</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 /* ---------- read first / final checks / Pittsburgh diagram (same pattern as the other tools) ---------- */
@@ -472,17 +561,20 @@ function formSteps(M) {
   const A = esc(M.j.sqName || 'Square end'), B = esc(M.j.rdName || 'Round end');
   const pan = pc => { const p = pc.p; return [
     `Shear 2 blanks <b class="g">${fr(p.W)} × ${fr(p.H)}</b>.`,
-    `Lay out panel 1 with the step-by-step guide: corners S0 and S1, round points C0&ndash;C${p.N}, then the ${p.N} fold lines from the corners (no new measuring for those).`,
+    `Lay out panel 1 with the step-by-step guide (or the pro layout): corners S0 and S1, round points C0&ndash;C${p.N}, then the ${p.N} fold lines from the corners (no new measuring for those). <span class="small">Have a plasma table? The <b>Plasma cutter files</b> button cuts all four panels, notches and all; skip to the Pittsburgh step.</span>`,
     `Add the seam allowance (${p.isFemale ? fr(M.pk) + ' Pittsburgh pocket' : fr(M.male) + ' male flange'}) outside both seam lines, the ${endTxt(M.endA)} below the square side (${A}), and the ${endTxt(M.endB)} above the round side (${B}).`,
     `Cut out panel 1, notching the corners. Trace it onto the second blank and cut that one the same: <b>cut 2 the same</b>.`,
     p.isFemale ? `Run the <b style="color:${NEOT}">${fr(M.pk)} Pittsburgh</b> on both seam edges (pocket on the outside face).` : `Brake the <b class="o">${fr(M.male)} male flange</b> on both seam edges, bent IN (toward the inside of the duct), so it hooks into the pocket.`,
-    ...(M.endA.type === 'flange' && M.endA.size > 0 ? [`Brake the ${fr(M.endA.size)} screw flange on the square side 90°, <b>UP</b> (toward you, out of the duct), while the panel is still flat.`] : []),
-    `Fold every dashed line the <b>same way</b>: marked face up, bend <b>down, away from you</b>, a little at a time, working out from the flat middle triangle. Check each fold against the fold-angle table.`]; };
+    ...(M.endA.type === 'flange' && M.endA.size > 0 ? [`Brake the ${fr(M.endA.size)} screw flange on the square side <b>UP</b> (toward you) to <b>${(90 - p.beta).toFixed(0)}°</b> while the panel is still flat. Not 90°: this panel leans ${Math.abs(p.beta).toFixed(0)}° ${p.beta >= 0 ? 'in' : 'out'}, so ${(90 - p.beta).toFixed(0)}° leaves the flange flat against the ${A}, square to the duct.`] : []),
+    `Fold every dashed line the <b>same way</b>: marked face up, bend <b>down, away from you</b>, a little at a time, working out from the flat middle triangle. To check, turn it marked face down with the middle triangle flat on the bench: fold the S0 fan until corner C0 stands <b>${f16(p.check.riseA)}</b> up, and the S1 fan until C${p.N} stands <b>${f16(p.check.riseB)}</b> up. Then C0 to C${p.N} tapes <b>${f16(p.check.all.folded)}</b> straight across (${f16(p.check.all.flat)} flat).`]; };
+  const leans = M.panels[0].lean.concat(M.panels[1].lean), lo = Math.min(...leans), hi = Math.max(...leans), inward = (lo + hi) / 2 >= 0;
+  const collarAng = Math.abs(hi - lo) < 2 ? `about ${Math.abs((lo + hi) / 2).toFixed(0)}°` : `about ${Math.min(Math.abs(lo), Math.abs(hi)).toFixed(0)}° to ${Math.max(Math.abs(lo), Math.abs(hi)).toFixed(0)}° (more toward the seams)`;
   const asm = [`Set a <b>bottom</b> panel down, pocket seams up. Hook a <b>side</b> panel's male flange into one of its pockets.`,
     `Hook the <b>top</b> panel's pocket onto that side panel's other flange.`,
     `Hook the second <b>side</b> panel into the top's remaining pocket, then into the bottom's remaining pocket, closing the ring.`,
     `Check: the square end measures <b>${fr(M.W)} × ${fr(M.H)}</b>, the round end is <b>${fr(M.D)}</b> and true round, and the piece is <b>${fr(M.L)}</b> long.`,
     `Close every Pittsburgh: hammer each tail down flat against the matching flange, all four seams.`,
+    ...(M.endB.type === 'collar' && M.endB.size > 0 ? [`Turn the ${fr(M.endB.size)} collar on the ${B} <b>${inward ? 'out' : 'in'}</b> so it runs straight, in line with the round duct: ${collarAng}. Work around with a hand seamer, a little at a time, and check it against the duct it joins.`] : []),
     `Seal the seams and the corner notches.`];
   return [{ h: 'Top & bottom panels: cut 2 the same (female)', items: pan(M.pieces[0]) }, { h: 'Left & right side panels: cut 2 the same (male)', items: pan(M.pieces[1]) }, { h: 'Assembly', items: asm }];
 }
@@ -505,7 +597,8 @@ function sheetHTML(M) {
   M.pieces.forEach((pc, k) => { const p = pc.p;
     h += `<section class="sheet"><h2>${esc(pc.title)}: cut 2 the same</h2><p class="lead">Blank <b class="g">${fr(p.W)} × ${fr(p.H)}</b>. Shown outside face up: square side (S0&ndash;S1) along the bottom, round side (C points) along the top, zero at the blank's bottom-left corner. ${pc.note}</p>${key}${panelSVG(pc)}
     <div class="body">${guideHTML(M, pc, k)}</div>
-    <div class="body split"><div><h3>Layout</h3>${panelTable(M, p)}</div><div><h3>Checks</h3><ul><li>Square side S0&ndash;S1: <b>${fr(p.side)}</b> exactly.</li><li>Round side, point to point C0&ndash;C${p.N}: <b>${fr(p.chordSum)}</b> total.</li><li>Seam S0&ndash;C0: <b>${fr(p.seamLenL)}</b>; seam S1&ndash;C${p.N}: <b>${fr(p.seamLenR)}</b>. Both match the neighboring panel.</li><li>${p.N} fold lines, all from the two corners; the middle triangle has none.</li></ul></div></div></section>`; });
+    <div class="body">${plasmaCardHTML(pc)}</div>
+    <div class="body split"><div><h3>Layout</h3>${panelTable(M, p)}</div><div><h3>Checks</h3><ul><li>Square side S0&ndash;S1: <b>${fr(p.side)}</b> exactly.</li><li>Round side, point to point C0&ndash;C${p.N}: <b>${fr(p.chordSum)}</b> total.</li><li>Seam S0&ndash;C0: <b>${fr(p.seamLenL)}</b>; seam S1&ndash;C${p.N}: <b>${fr(p.seamLenR)}</b>. Both match the neighboring panel.</li><li>${p.N} fold lines, all from the two corners; the middle triangle has none.</li><li>Folded: C0 to C${p.N} measures <b>${f16(p.check.all.folded)}</b> straight across (it's ${f16(p.check.all.flat)} flat).</li></ul>${proHTML(p)}</div></div></section>`; });
   h += `<section class="sheet"><h2>Forming and assembly</h2><div class="body">${stepsHTML(M)}</div><div class="body"><h3>Basis</h3><ul class="small"><li>Laid out by triangulation, the standard shop method: the round is divided into ${M.parts} parts, each square corner's fold lines fan out to its points, and the middle triangle on each side stays flat. Every triangle is held to its true size, so the four panels close exactly.</li><li>Sizes are to the outside corner lines; Pittsburgh beads stand just proud of the corners. No bend deduction for metal thickness (light gauge).</li><li>Layout rounded to 1/8"; blanks rounded up to the next 1/8".</li>${short > 0.01 ? `<li>The round side runs in straight steps between points, so the formed round end comes out about ${dec(short)}" under ${fr(M.D)} with ${M.parts} parts${M.parts < 32 ? ' (more parts = closer)' : ''}.</li>` : ''}<li>Centered only: the round opening sits on the square/rectangle's center. No off-center (eccentric) round in this version.</li><li>End flanges and collars stop at the corner lines, so the corners are notched. Seal them.</li></ul></div></section>`;
   h += `<section class="sheet"><h2>Final inspection</h2><p class="lead">Measure the finished transition and write the numbers in. Every check should match before it leaves the shop.</p><div class="body">${finalHTML(M)}</div></section>`;
   return h;
@@ -741,7 +834,10 @@ function draw3D(M) {
 function cutText() { if (!M) return ''; const j = M.j; let t = `${j.name || 'Square to round'}\n${fr(M.W)} x ${fr(M.H)} square to ${fr(M.D)} round, ${fr(M.L)} long, centered, ${M.parts}-part round\n`;
   M.pieces.forEach(pc => { const p = pc.p; t += `\n${pc.title} - cut ${pc.qty}: blank ${fr(p.W)} x ${fr(p.H)}\n  (from the blank's bottom-left corner: across, up)\n`;
     p.S.forEach((q, i) => t += `  S${i}: ${fr(q[0])} across, ${fr(q[1])} up\n`); p.C.forEach((q, i) => t += `  C${i}: ${fr(q[0])} across, ${fr(q[1])} up\n`);
-    t += `  Fold lines (all bend the same way):\n`; p.folds.forEach(f => t += `    S${f.si}-C${f.cj}: ${fr(f.len)}, ${f.angle.toFixed(0)} deg\n`); });
+    t += `  Fold lines (all bend the same way):\n`; p.folds.forEach(f => t += `    S${f.si}-C${f.cj}: ${fr(f.len)}, ${f.angle.toFixed(0)} deg\n`);
+    t += `  Fold-to check (marked face down, middle triangle flat on the bench): C0 stands ${f16(p.check.riseA)} up, C${p.N} stands ${f16(p.check.riseB)} up; C0-C${p.N} tapes ${f16(p.check.all.folded)} straight across (flat ${f16(p.check.all.flat)})\n`;
+    t += `  Pro layout: dividers ${f16(p.pro.stepA)}; tape from S0: ${p.pro.fromS0.map((d, j) => `C${j} ${fr(d)}`).join(', ')}; from S1: ${p.pro.fromS1.map((d, j) => `C${j + p.T} ${fr(d)}`).join(', ')}\n`;
+    if (M.endA.type === 'flange' && M.endA.size > 0) t += `  Square-end flange: brake up to ${(90 - p.beta).toFixed(0)} deg (not 90)\n`; });
   t += `\nSquare end (${j.sqName || 'Square end'}): ${endTxt(M.endA)}\nRound end (${j.rdName || 'Round end'}): ${endTxt(M.endB)}\nPocket ${fr(M.pk)}, male flange ${fr(M.male)}\n`;
   if (j.notes) t += `Notes: ${j.notes}\n`; return t; }
 $('copy').addEventListener('click', async () => { if (!M) { toast('Nothing to copy yet'); return; } try { await navigator.clipboard.writeText(cutText()); toast('Cut list copied'); } catch (e) { toast('Could not copy'); } });
@@ -771,13 +867,340 @@ $('pdf').addEventListener('click', async () => {
       const png = await svgToPng(svgEl, 900, Math.round(900 * asp)); document.body.removeChild(wrap);
       if (png) doc.addImage(png, 'PNG', m, py, ph / asp, ph); py += ph + 16;
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-      const rows = ['Points (from the blank\'s bottom-left corner):'].concat(pc.p.S.map((q, i) => `S${i}: ${fr(q[0])} across, ${fr(q[1])} up`), pc.p.C.map((q, i) => `C${i}: ${fr(q[0])} across, ${fr(q[1])} up`), [' ', 'Fold lines (all bend the same way):'], pc.p.folds.map(f => `S${f.si}-C${f.cj}: ${fr(f.len)}, ${f.angle.toFixed(0)} deg`));
+      const rows = ['Points (from the blank\'s bottom-left corner):'].concat(pc.p.S.map((q, i) => `S${i}: ${fr(q[0])} across, ${fr(q[1])} up`), pc.p.C.map((q, i) => `C${i}: ${fr(q[0])} across, ${fr(q[1])} up`), [' ', 'Fold lines (all bend the same way):'], pc.p.folds.map(f => `S${f.si}-C${f.cj}: ${fr(f.len)}, ${f.angle.toFixed(0)} deg`),
+        [' ', 'Fold-to check (marked face down, middle triangle flat on the bench):', `C0 stands ${f16(pc.p.check.riseA)} up`, `C${pc.p.N} stands ${f16(pc.p.check.riseB)} up`, `C0-C${pc.p.N} tapes ${f16(pc.p.check.all.folded)} (flat ${f16(pc.p.check.all.flat)})`],
+        [' ', `Pro layout: dividers ${f16(pc.p.pro.stepA)}`], pc.p.pro.fromS0.map((d, j) => `C${j}: ${fr(d)} from S0`), pc.p.pro.fromS1.map((d, j) => `C${j + pc.p.T}: ${fr(d)} from S1`),
+        M.endA.type === 'flange' && M.endA.size > 0 ? [' ', `Square-end flange: brake up to ${(90 - pc.p.beta).toFixed(0)} deg`] : []);
       let cx2 = m, cy2 = py, col = 0;
       rows.forEach(r => { doc.text(r, cx2, cy2); cy2 += 12; if (cy2 > H - m) { cy2 = py; col++; cx2 = m + col * 180; } });
     }
     doc.save(((M.j.name || 'square-to-round').replace(/[^\w\- ]+/g, '').trim() || 'square-to-round') + '.pdf');
   } catch (e) { toast('Could not build the PDF'); }
 });
+/* ================= PLASMA CUTTER EXPORT (DXF + G-code, zipped) =================
+   Same engine, settings (shared 'tb-plasma') and files as the Transition and Offset tools.
+   Square-to-round extras: a V-notch where each fold line meets the round side (the torch can't scribe),
+   and matching panels nested nose to tail (the second one turned around) so more fit on a sheet. */
+const PL_DEF = { tw: '36', th: '36', mach: 'z', thc: '1', kerf: '0.06', feed: '150', pierce: '0.2', ph: '0.15', ch: '0.06', safe: '0.5', lead: '0.15', gap: '1', hdr: '(v1.6-sc)' };
+function plSettings() { let s = {}; try { s = JSON.parse(localStorage.getItem('tb-plasma') || '{}'); } catch (e) { } return Object.assign({}, PL_DEF, s); }
+// remove duplicate points and zero-width spikes (relief slits) from an outline
+function plClean(outline) {
+  let pts = outline.map(q => [q[0], q[1]]); const eq = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6; const slits = [];
+  let ch = true; while (ch) { ch = false; pts = pts.filter((q, i) => !eq(q, pts[(i + pts.length - 1) % pts.length]));
+    for (let i = 0; i < pts.length && pts.length > 3; i++) { const a = pts[(i + pts.length - 1) % pts.length], c = pts[(i + 1) % pts.length]; if (eq(a, c)) { slits.push([a.slice(), pts[i].slice()]); const j = (i + 1) % pts.length; pts.splice(Math.max(i, j), 1); pts.splice(Math.min(i, j), 1); ch = true; break; } } }
+  ch = true; while (ch && pts.length > 3) { ch = false; for (let i = 0; i < pts.length; i++) { const a = pts[(i + pts.length - 1) % pts.length], b = pts[i], c = pts[(i + 1) % pts.length]; if (Math.abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) < 1e-9) { pts.splice(i, 1); ch = true; break; } } }
+  return { poly: pts, slits };
+}
+const plArea = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+// offset a polygon outward by d (miter joins, clamped)
+function plOffset(P, d) {
+  if (d <= 0) return P.map(p => p.slice()); if (plArea(P) < 0) P = P.slice().reverse(); const n = P.length, out = [];
+  const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy); return [dy / m, -dx / m]; };
+  for (let i = 0; i < n; i++) { const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n]; const n1 = nrm(a, b), n2 = nrm(b, c);
+    const p1 = [a[0] + n1[0] * d, a[1] + n1[1] * d], p2 = [b[0] + n1[0] * d, b[1] + n1[1] * d], p3 = [b[0] + n2[0] * d, b[1] + n2[1] * d], p4 = [c[0] + n2[0] * d, c[1] + n2[1] * d];
+    const den = (p1[0] - p2[0]) * (p3[1] - p4[1]) - (p1[1] - p2[1]) * (p3[0] - p4[0]);
+    if (Math.abs(den) < 1e-12) { out.push(p2); continue; }
+    const t = ((p1[0] - p3[0]) * (p3[1] - p4[1]) - (p1[1] - p3[1]) * (p3[0] - p4[0])) / den; const x = [p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])];
+    if (Math.hypot(x[0] - b[0], x[1] - b[1]) > 4 * d) { out.push(p2, p3); } else out.push(x); }
+  return out;
+}
+// V-notch where each fold line, carried on past its round point, leaves the part. The tip sits on the fold line,
+// so a straightedge from the notch to its corner is the fold line.
+const TICK = { d: 0.15, w: 0.09 };   // depth, half-width (in)
+function plTicks(poly, folds) {
+  let P = poly.map(p => p.slice()); const marks = [];
+  folds.forEach(f => {
+    const uv = sub2(f.b, f.a), lu = len2(uv); if (lu < 1e-9) return; const u = [uv[0] / lu, uv[1] / lu], n = P.length;
+    let best = null;
+    for (let i = 0; i < n; i++) { const a = P[i], e = sub2(P[(i + 1) % n], a), den = u[0] * e[1] - u[1] * e[0]; if (Math.abs(den) < 1e-12) continue;
+      const w = sub2(a, f.b), t = (w[0] * e[1] - w[1] * e[0]) / den, s = (w[0] * u[1] - w[1] * u[0]) / den;
+      if (t > -1e-9 && s > -1e-9 && s < 1 + 1e-9 && (!best || t < best.t)) best = { t, i }; }
+    if (!best) return;
+    const X = [f.b[0] + u[0] * best.t, f.b[1] + u[1] * best.t], gone = new Set();
+    const walk = (start, step) => { let need = TICK.w, j = start, cur = X;
+      for (let g = 0; g < n; g++) { const tgt = P[j], d = len2(sub2(tgt, cur)); if (d >= need - 1e-12) return { j, pt: add2(cur, mul2(sub2(tgt, cur), need / (d || 1))) }; need -= d; cur = tgt; gone.add(j); j = (j + step + n) % n; }
+      return null; };
+    const A = walk(best.i, -1), B = walk((best.i + 1) % n, 1);
+    if (!A || !B || gone.size > n - 3) return;
+    const out = []; let q = B.j; for (let g = 0; g < n; g++) { if (!gone.has(q)) out.push(P[q]); if (q === A.j) break; q = (q + 1) % n; }
+    const tip = [X[0] - u[0] * TICK.d, X[1] - u[1] * TICK.d];
+    out.push(A.pt, tip, B.pt); P = out; marks.push({ si: f.si, cj: f.cj, X, tip });
+  });
+  return { poly: P, marks };
+}
+// a panel's plasma outline with its notches, numbered left to right along the round side (outside face up, square side toward you).
+// The two lines that meet at the middle round point cross there, so their notches swap sides: the number says which corner each goes to.
+function plNotch(p) {
+  if (p._pl) return p._pl;
+  const cl = plClean(p.outline), r = plTicks(cl.poly, p.folds);
+  return (p._pl = { poly: r.poly, slits: cl.slits, marks: r.marks.slice().sort((a, b) => a.X[0] - b.X[0]).map((m, i) => ({ ...m, n: i + 1 })) });
+}
+const notchOrder = p => plNotch(p).marks.map(m => `${m.n} → S${m.si}`).join(', ');
+function plParts(M) {
+  const out = [];
+  M.pieces.forEach(pc => { const p = pc.p, nt = plNotch(p);
+    const bends = p.folds.map(f => ({ pts: [f.a, f.b], txt: `S${f.si}-C${f.cj} ${f.angle.toFixed(0)}°` }));
+    p.edges.forEach(e => { if (e.a > 1e-9) for (let i = 0; i < e.pts.length - 1; i++) bends.push({ pts: [e.pts[i], e.pts[i + 1]], txt: '' }); });
+    for (let k = 0; k < pc.qty; k++) out.push({ key: pc.key, name: `${pc.title} (${k + 1} of ${pc.qty})`, short: pc.short, W: p.W, H: p.H, poly: nt.poly, slits: nt.slits, bends, marks: nt.marks }); });
+  return out;
+}
+// distance between two closed polygons (0 if they touch or cross)
+function ptSeg(p, a, b) { const ab = sub2(b, a), l2 = ab[0] * ab[0] + ab[1] * ab[1]; let t = l2 ? ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / l2 : 0; t = Math.max(0, Math.min(1, t)); return len2(sub2(p, add2(a, mul2(ab, t)))); }
+function plDist(A, B) {
+  let m = Infinity;
+  for (let i = 0; i < A.length; i++) for (let j = 0; j < B.length; j++) { const a1 = A[i], a2 = A[(i + 1) % A.length], b1 = B[j], b2 = B[(j + 1) % B.length];
+    if (segInt(a1, a2, b1, b2)) return 0; m = Math.min(m, ptSeg(a1, b1, b2), ptSeg(a2, b1, b2), ptSeg(b1, a1, a2), ptSeg(b2, a1, a2)); }
+  return m;
+}
+// how far over a turned-around copy has to sit to keep the gap
+function plPairDx(poly, W, H, gap) {
+  const rot = poly.map(p => [W - p[0], H - p[1]]), at = dx => rot.map(p => [p[0] + dx, p[1]]);
+  if (plDist(poly, at(0)) >= gap) return 0;
+  let lo = 0, hi = W + gap; for (let it = 0; it < 40; it++) { const mid = (lo + hi) / 2; if (plDist(poly, at(mid)) >= gap) hi = mid; else lo = mid; }
+  return plDist(poly, at(hi)) >= gap - 1e-6 ? hi : W + gap;
+}
+// pair matching panels nose to tail, then shelf-pack onto table loads (turning 90° when that helps), same rules as Transition
+function plLayout(M, S) {
+  const TW = Math.max(6, parseIn(S.tw) ?? 36), TH = Math.max(6, parseIn(S.th) ?? 36), gap = Math.max(0.25, parseIn(S.gap) ?? 1);
+  const parts = plParts(M), items = [], tooBig = [], loads = [];
+  const fits = (w, h) => w + 2 * gap <= TW + 1e-9 && h + 2 * gap <= TH + 1e-9;
+  const groups = {}; parts.forEach(pt => (groups[pt.key] = groups[pt.key] || []).push(pt));
+  Object.values(groups).forEach(g => {
+    const p0 = g[0], dx = g.length > 1 ? plPairDx(p0.poly, p0.W, p0.H, gap) : 0;
+    for (let i = 0; i < g.length;) {
+      if (i + 1 < g.length && dx < p0.W + gap - 1e-6 && (fits(dx + p0.W, p0.H) || fits(p0.H, dx + p0.W))) { items.push({ parts: [g[i], g[i + 1]], w: dx + p0.W, h: p0.H, dx }); i += 2; }
+      else { items.push({ parts: [g[i]], w: g[i].W, h: g[i].H, dx: 0 }); i++; }
+    }
+  });
+  const todo = [];
+  items.forEach(it => { const a = fits(it.w, it.h), b = fits(it.h, it.w); if (!a && !b) { it.parts.forEach(pt => tooBig.push(pt)); return; }
+    it.rot = (!a && b) || (a && b && it.h > it.w && it.w + 2 * gap <= TH); it.W2 = it.rot ? it.h : it.w; it.H2 = it.rot ? it.w : it.h; todo.push(it); });
+  todo.sort((x, y) => y.H2 - x.H2);
+  todo.forEach(it => { let placed = false;
+    for (const L of loads) {
+      for (const sh of L.shelves) { if (sh.x + it.W2 + gap <= TW + 1e-9 && it.H2 <= sh.h + 1e-9) { it.ox = sh.x; it.oy = sh.y; sh.x += it.W2 + gap; placed = true; break; } }
+      if (placed) { L.items.push(it); break; }
+      const last = L.shelves[L.shelves.length - 1], ny = last ? last.y + last.h + gap : gap;
+      if (ny + it.H2 + gap <= TH + 1e-9) { L.shelves.push({ x: gap + it.W2 + gap, y: ny, h: it.H2 }); it.ox = gap; it.oy = ny; L.items.push(it); placed = true; break; }
+    }
+    if (!placed) { loads.push({ items: [it], shelves: [{ x: gap + it.W2 + gap, y: gap, h: it.H2 }] }); it.ox = gap; it.oy = gap; } });
+  todo.forEach(it => { const toTable = it.rot ? (q => [it.ox + (it.h - q[1]), it.oy + q[0]]) : (q => [it.ox + q[0], it.oy + q[1]]);
+    it.parts.forEach((pt, n) => { const W = pt.W, H = pt.H; pt.rot = !!it.rot;
+      pt.T = n === 0 ? (p => toTable(p)) : (p => toTable([it.dx + (W - p[0]), H - p[1]]));
+      pt.note = [n ? 'turned around' : '', it.rot ? 'turned 90 deg' : ''].filter(Boolean).join(', '); }); });
+  loads.forEach(L => { L.parts = L.items.flatMap(it => it.parts); L.W = TW; L.H = TH; });
+  return { loads, tooBig, TW, TH, gap, parts };
+}
+// pieces that don't fit any table, laid out on their own (for DXF only)
+function plFree(parts, gap) { let x = gap; parts.forEach(pt => { pt.rot = false; pt.note = ''; pt.ox = x; pt.oy = gap; const ox = x; pt.T = p => [ox + p[0], gap + p[1]]; x += pt.W + gap; }); return parts; }
+const f4 = v => (Math.round(v * 10000) / 10000).toFixed(4);
+function plDXF(parts, withNotes) {
+  const L = []; const g = (c, v) => L.push(String(c), String(v));
+  g(0, 'SECTION'); g(2, 'HEADER'); g(9, '$ACADVER'); g(1, 'AC1009'); g(9, '$INSBASE'); g(10, 0); g(20, 0); g(30, 0); g(0, 'ENDSEC');
+  g(0, 'SECTION'); g(2, 'TABLES'); g(0, 'TABLE'); g(2, 'LTYPE'); g(70, 1); g(0, 'LTYPE'); g(2, 'CONTINUOUS'); g(70, 0); g(3, 'Solid line'); g(72, 65); g(73, 0); g(40, 0); g(0, 'ENDTAB');
+  const lay = [['CUT', 1], ['RELIEF_CUT', 1], ['BEND_LINES', 5], ['BLANK', 3], ['NOTES', 7]]; g(0, 'TABLE'); g(2, 'LAYER'); g(70, lay.length);
+  lay.forEach(([n, c]) => { g(0, 'LAYER'); g(2, n); g(70, 0); g(62, c); g(6, 'CONTINUOUS'); }); g(0, 'ENDTAB'); g(0, 'ENDSEC');
+  g(0, 'SECTION'); g(2, 'ENTITIES');
+  const line = (l, a, b) => { g(0, 'LINE'); g(8, l); g(10, f4(a[0])); g(20, f4(a[1])); g(30, 0); g(11, f4(b[0])); g(21, f4(b[1])); g(31, 0); };
+  const poly = (l, P, closed) => { g(0, 'POLYLINE'); g(8, l); g(66, 1); g(70, closed ? 1 : 0); g(10, 0); g(20, 0); g(30, 0); P.forEach(p => { g(0, 'VERTEX'); g(8, l); g(10, f4(p[0])); g(20, f4(p[1])); g(30, 0); }); g(0, 'SEQEND'); g(8, l); };
+  const text = (l, p, h, t) => { g(0, 'TEXT'); g(8, l); g(10, f4(p[0])); g(20, f4(p[1])); g(30, 0); g(40, h); g(1, t.replace(/[^\x20-\x7E]/g, m => m === '°' ? '%%d' : m === '×' ? 'x' : m === '→' ? '->' : '-')); };
+  parts.forEach(pt => { const T = pt.T;
+    poly('CUT', pt.poly.map(T), true); pt.slits.forEach(s => line('RELIEF_CUT', T(s[0]), T(s[1])));
+    if (withNotes) { poly('BLANK', [[0, 0], [pt.W, 0], [pt.W, pt.H], [0, pt.H]].map(T), true);
+      pt.bends.forEach(b => line('BEND_LINES', T(b.pts[0]), T(b.pts[1])));
+      { const c = T([pt.W * 0.05, pt.H * 0.5]); text('NOTES', c, 0.3, `${pt.name} - outside face up${pt.note ? ' (' + pt.note + ')' : ''}`); }
+      pt.bends.forEach(b => { if (!b.txt) return; const m = T([(b.pts[0][0] + b.pts[1][0]) / 2, (b.pts[0][1] + b.pts[1][1]) / 2]); text('NOTES', [m[0] + 0.1, m[1] + 0.1], 0.15, b.txt); });
+      (pt.marks || []).forEach(mk => { const q = T(mk.tip); text('NOTES', [q[0] + 0.05, q[1] - 0.35], 0.15, `notch ${mk.n} to S${mk.si}`); }); } });
+  g(0, 'ENDSEC'); g(0, 'EOF'); return L.join('\r\n') + '\r\n';
+}
+function plGcode(nest, S, M, title) {
+  const kerf = Math.max(0, parseIn(S.kerf) ?? 0.06), feed = Math.round(parseFloat(S.feed) || 150), pierce = parseFloat(S.pierce) || 0, lead = Math.max(0, parseIn(S.lead) ?? 0.15);
+  const ph = parseFloat(S.ph) || 0.15, ch = parseFloat(S.ch) || 0.06, safe = parseFloat(S.safe) || 0.5, zAxis = S.mach === 'z', thc = zAxis && S.thc === '1', fc = S.mach !== 'gen';
+  const o = []; const P = v => (Math.round(v * 10000) / 10000).toFixed(4); let len = 0, pier = 0, cur = [0, 0];
+  const mv = p => { o.push(`G0 X${P(p[0])} Y${P(p[1])}`); cur = p; }; const ct = (p, f) => { len += Math.hypot(p[0] - cur[0], p[1] - cur[1]); o.push(`G1 X${P(p[0])} Y${P(p[1])}${f ? ` F${feed}` : ''}`); cur = p; };
+  const start = () => { if (zAxis) { o.push('G38.2 Z-5.0000 F100.0', 'G38.4 Z0.5000 F20.0', 'G92 Z0.0000', `G0 Z${P(ph)}`); } o.push('M3'); if (pierce > 0) o.push(`G4 P${pierce}`); if (zAxis) o.push(`G1 Z${P(ch)} F100.0`); if (thc) o.push('H1'); pier++; };
+  const stop = () => { if (thc) o.push('H0'); o.push('M5'); if (zAxis) o.push(`G0 Z${P(safe)}`); };
+  const nm = (M.j.name || 'Square to round').replace(/[()]/g, '');
+  if (fc) o.push(S.hdr || '(v1.6-sc)');
+  o.push(`(Ductwork Design Tool - ${nm})`, `(${S.mach === 'z' ? 'CrossFire with Z-axis: IHS' + (thc ? ' + THC' : '') : S.mach === 'noz' ? 'CrossFire without Z-axis' : 'Generic G-code'} | inches | origin = lower-left of sheet)`,
+    `(Kerf ${kerf} - outlines offset ${(kerf / 2).toFixed(3)} out | feed ${feed} ipm | pierce ${pierce} s${zAxis ? ` | pierce ht ${ph} | cut ht ${ch}` : ''})`,
+    '(CHECK SETTINGS AGAINST YOUR CUT CHART - DRY RUN WITH THE TORCH OFF FIRST)', 'G90 G94', 'G17', 'G20');
+  if (fc) o.push('H0'); if (zAxis) o.push(`G0 Z${P(safe)}`);
+  if (title) o.splice(fc ? 2 : 1, 0, `(${title.replace(/[()]/g, '')})`);
+  nest.parts.forEach(pt => { const T = pt.T; o.push(`(${pt.name.replace(/[()]/g, '')}${pt.note ? ' - ' + pt.note : ''})`);
+    pt.slits.forEach(s => { mv(T(s[1])); start(); ct(T(s[0]), true); stop(); });
+    let poly = plOffset(pt.poly, kerf / 2); if (plArea(poly) > 0) poly = poly.slice().reverse();
+    poly = poly.map(T); let si = 0; poly.forEach((p, i) => { if (p[1] < poly[si][1] - 1e-9 || (Math.abs(p[1] - poly[si][1]) < 1e-9 && p[0] < poly[si][0])) si = i; });
+    poly = poly.slice(si).concat(poly.slice(0, si));
+    const a = poly[0], b = poly[1]; const dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1; const nl = [-dy / m, dx / m];
+    mv([a[0] + nl[0] * lead, a[1] + nl[1] * lead]); start(); ct(a, true); poly.slice(1).forEach(p => ct(p)); ct(a); stop(); });
+  o.push('G0 X0.0000 Y0.0000', 'M30'); if (fc) o.push(`(PS${feed})`);
+  return { text: o.join('\n') + '\n', len, pier, min: len / feed + pier * (pierce + (zAxis ? 1.5 : 0)) / 60 };
+}
+function plSVG(lay) {
+  const s = 8, pad = 2; const boxes = lay.loads.map(L => ({ L, w: lay.TW, h: lay.TH }));
+  const over = lay.tooBig.length ? plFree(lay.tooBig.map(p => Object.assign({}, p)), 1) : []; const ow = over.length ? over.reduce((a, p) => a + p.W + 1, 1) : 0, oh = over.length ? Math.max(...over.map(p => p.H)) + 2 : 0;
+  const totW = Math.max(boxes.reduce((a, b) => a + b.w + pad, 0), ow), totH = lay.TH + (oh ? oh + 4 : 0) + 3; const el = []; let x0 = 0;
+  const drawPart = (pt, ox, oy, H, col) => { const T = p => { const q = pt.T(p); return [(ox + q[0]) * s, (oy + H - q[1]) * s]; };
+    el.push(`<polygon points="${pt.poly.map(T).map(p => p.join(',')).join(' ')}" fill="#fff" stroke="${col}" stroke-width="1.6"/>`);
+    pt.slits.forEach(sl => { const a = T(sl[0]), b = T(sl[1]); el.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="1.6"/>`); });
+    pt.bends.forEach(b => { const a = T(b.pts[0]), c = T(b.pts[1]); el.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="#1f5fa8" stroke-dasharray="5 4"/>`); });
+    const c = T([pt.W / 2, pt.H / 2]); el.push(`<text x="${c[0]}" y="${c[1]}" font-size="11" text-anchor="middle" dominant-baseline="central" font-family="Arial" fill="#14202e">${esc(pt.short)}</text>`); };
+  boxes.forEach((b, i) => { el.push(`<rect x="${x0 * s}" y="${3 * s}" width="${b.w * s}" height="${b.h * s}" fill="#eef2f6" stroke="#5b6b80" stroke-width="1.5"/>`, `<text x="${x0 * s + 4}" y="${2.2 * s}" font-size="12" font-weight="700" font-family="Arial" fill="#003886">Table load ${i + 1} of ${boxes.length}</text>`);
+    b.L.parts.forEach(pt => drawPart(pt, x0, 3, b.h, '#c8322b')); x0 += b.w + pad; });
+  if (over.length) { const y0 = lay.TH + 6; el.push(`<text x="0" y="${(y0 - 0.8) * s}" font-size="12" font-weight="700" font-family="Arial" fill="#c8322b">TOO BIG FOR THE ${fr(lay.TW)} × ${fr(lay.TH)} TABLE (not in the G-code):</text>`); over.forEach(pt => drawPart(pt, 0, y0, oh, '#9aa6b2')); }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totW * s} ${totH * s}">${el.join('')}</svg>`;
+}
+// minimal ZIP (stored, no compression)
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(), chunks = [], cen = []; let off = 0;
+  const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  files.forEach(f => { const name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+    const lh = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)]);
+    chunks.push(lh, name, data); cen.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), name);
+    off += lh.length + name.length + data.length; });
+  const cs = cen.reduce((a, c) => a + c.length, 0); const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cs), ...u32(off), ...u16(0)]);
+  return new Blob([...chunks, ...cen, end], { type: 'application/zip' });
+}
+function plFiles(M, S) {
+  const lay = plLayout(M, S); const base = (M.j.name || 'square-to-round').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'square-to-round'; const files = [];
+  const n = lay.loads.length; let len = 0, pier = 0, min = 0;
+  lay.loads.forEach((L, i) => { const tag = n > 1 ? `LOAD-${i + 1}-of-${n}` : 'LOAD-1'; const ttl = `Table load ${i + 1} of ${n}: ${L.parts.map(p => p.name).join(', ')}`;
+    const g = plGcode(L, S, M, ttl); len += g.len; pier += g.pier; min += g.min;
+    files.push({ name: `${base}-${tag}.tap`, data: g.text }, { name: `${base}-${tag}.dxf`, data: plDXF(L.parts, true) }); });
+  M.pieces.forEach((pc, i) => { const one = plFree(plParts({ pieces: [{ ...pc, qty: 1 }] }), 0); files.push({ name: `${base}-piece-${i + 1}-${pc.short.replace(/[^\w]+/g, '-').replace(/-+$/, '')}.dxf`, data: plDXF(one, true) }); });
+  files.push({ name: `${base}-layout-preview.svg`, data: plSVG(lay) });
+  const kerf = parseIn(S.kerf) ?? 0.06;
+  const loadLines = lay.loads.map((L, i) => `  Load ${i + 1}: ${L.parts.map(p => p.name + (p.note ? ` (${p.note})` : '')).join(', ')}`);
+  const big = lay.tooBig.map(p => `  ${p.name}: ${fr(p.W)} x ${fr(p.H)} - TOO BIG for the ${fr(lay.TW)} x ${fr(lay.TH)} table. Not in any .tap file. Cut it by hand (shear/snips) from the drawings.`);
+  files.push({ name: 'READ-ME-FIRST.txt', data: [`Plasma files for: ${M.j.name || 'Square to round'}`, `Created by Ductwork Design Tool on ${new Date().toLocaleString()}`, '',
+    `CUTTING TABLE: ${fr(lay.TW)} x ${fr(lay.TH)}. Parts are ${fr(lay.gap)} apart and ${fr(lay.gap)} in from the table edges.`,
+    (n > 1 ? `THIS JOB NEEDS ${n} TABLE LOADS. Cut them one at a time: load a fresh sheet, open that load's .tap file, cut, unload, repeat.` : 'THIS JOB FITS IN 1 TABLE LOAD: load a sheet, open the .tap file, cut.'), ...loadLines, ...(big.length ? ['', ...big] : []), '',
+    'NESTING: matching panels are cut nose to tail. "Turned around" means that panel is rotated on the sheet to fit, not flipped: every part is still outside face up.', '',
+    'FOLD LINES: the torch cannot scribe, so each fold line gets a small V-notch where it leaves the round side. After cutting, lay the part',
+    'outside face up with the square side toward you. S0 = left end of the square side, S1 = right end. Count the notches left to right and',
+    'lay a straightedge from each notch point to the corner listed below, then mark the fold line. (The two lines to the middle round point',
+    'cross there, so their notches swap sides: follow the list, not the nearest corner.)',
+    ...M.pieces.map(pc => `  ${pc.short}: ${notchOrder(pc.p).replace(/→/g, '->')}`),
+    'In the DXF the fold lines are on layer BEND_LINES, labeled with their name and fold angle (flat = 180 deg). Every fold bends the same way.', '',
+    'UNITS: INCHES. Origin (0,0) = lower-left corner of the cutting area. Set your work zero there in FireControl.', '',
+    'FILES:', '  *-LOAD-n.tap   G-code for each table load (load in FireControl).', '  *-LOAD-n.dxf   the same load as a DXF (for SheetCAM / Fusion 360 with the FireControl post).',
+    '  *-piece-n-*.dxf  each panel on its own.', '  DXF layers: CUT (cut), RELIEF_CUT (short slits, cut as open lines), BEND_LINES / BLANK / NOTES (DO NOT CUT).', '',
+    `G-CODE SETTINGS: ${S.mach === 'z' ? 'CrossFire with Z-axis: IHS before every pierce' + (S.thc === '1' ? ', THC on (H1/H0)' : ', THC off') : S.mach === 'noz' ? 'CrossFire without Z-axis (no IHS/THC)' : 'generic G-code'}.`,
+    `  Kerf ${kerf} in (outlines offset ${(kerf / 2).toFixed(3)} in outward), feed ${S.feed} ipm, pierce delay ${S.pierce} s, lead-in ${S.lead} in${S.mach === 'z' ? `, pierce height ${S.ph} in, cut height ${S.ch} in, safe height ${S.safe} in` : ''}.`,
+    `  All loads: about ${len.toFixed(0)} in of cutting, ${pier} pierces, roughly ${Math.max(1, Math.round(min))} min.`, '',
+    'LANGMUIR CROSSFIRE: open the .tap in FireControl, check the cut path on screen, set work zero at the lower-left of the cutting area,',
+    'and DRY RUN WITH THE TORCH OFF first. If FireControl rejects a file or anything looks wrong, use the official route: open the DXF',
+    "in SheetCAM or Fusion 360 with Langmuir's FireControl post processor.", '', 'Panels are drawn outside face up, as in the drawings. Layout is to the nearest 1/8 inch.'].join('\r\n') });
+  return { files, lay, g: { len, pier, min } };
+}
+// on-screen table check
+function plTableNote(M) {
+  const S = plSettings(); const lay = plLayout(M, S); const n = lay.loads.length; const msgs = [];
+  if (lay.tooBig.length) msgs.push(`Too big for your ${fr(lay.TW)} × ${fr(lay.TH)} plasma table: ${[...new Set(lay.tooBig.map(p => `${p.short} (${fr(p.W)} × ${fr(p.H)})`))].join(', ')}. Cut ${lay.tooBig.length > 1 ? 'those panels' : 'it'} by hand from the drawings.`);
+  if (n > 1) msgs.push(`Plasma: this square-to-round needs ${n} separate table loads on your ${fr(lay.TW)} × ${fr(lay.TH)} table. Cut one load at a time.`);
+  return msgs;
+}
+// ---------- plasma dialog ----------
+let downloads = null;
+{ const ids = ['tw', 'th', 'mach', 'thc', 'feed', 'kerf', 'pierce', 'lead', 'ph', 'ch', 'safe', 'gap'];
+  const rd = () => { const S = plSettings(); ids.forEach(k => { S[k] = $('pl_' + k).value; }); return S; };
+  const upd = () => { if (!M) return; const S = rd(); try { localStorage.setItem('tb-plasma', JSON.stringify(S)); } catch (e) { }
+    const z = S.mach === 'z'; $('pl_zrow').style.display = z ? '' : 'none'; $('pl_safeL').style.visibility = z ? 'visible' : 'hidden'; $('pl_thc').disabled = !z;
+    const r = plFiles(M, S); $('pl_prev').innerHTML = plSVG(r.lay); const nL = r.lay.loads.length;
+    $('pl_warn').innerHTML = plTableNote(M).map(esc).join('<br>');
+    $('pl_stats').textContent = `${nL} table load${nL === 1 ? '' : 's'} · ${r.g.pier} pierces · ${r.g.len.toFixed(0)}" of cutting · about ${Math.max(1, Math.round(r.g.min))} min. Red = cut, blue dashed = bend lines (not cut). Gray box = your table.`; $('warn').innerHTML = M.warn.concat(plTableNote(M)).map(esc).join('<br>'); };
+  $('plasmaB').addEventListener('click', () => { if (!M) { toast('Enter the job sizes first'); return; } const S = plSettings(); ids.forEach(k => { $('pl_' + k).value = S[k]; }); $('pl_msg').textContent = ''; $('ov2').hidden = false; upd(); $('pl_dl').focus(); });
+  ids.forEach(k => $('pl_' + k).addEventListener('input', upd)); ids.forEach(k => $('pl_' + k).addEventListener('change', upd));
+  $('pl_close').addEventListener('click', () => { $('ov2').hidden = true; $('plasmaB').focus(); });
+  $('ov2').addEventListener('click', e => { if (e.target.id === 'ov2') $('ov2').hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ov2').hidden && $('ov3').hidden) $('ov2').hidden = true; });
+  $('pl_dl').addEventListener('click', async () => { const S = rd(); const r = plFiles(M, S); const zip = makeZip(r.files); const fn = ((M.j.name || 'square-to-round').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'square-to-round') + '-plasma-files.zip';
+    if (downloads) { try { await downloads.save({ filename: fn, data: zip }); $('pl_msg').textContent = 'Saved. Unzip it, then open the .tap file in FireControl.'; } catch (e) { $('pl_msg').textContent = e && e.code === 'declined' ? 'Cancelled.' : 'Could not save the file here.'; } return; }
+    if (window.claude) { $('pl_msg').textContent = 'Downloads are not available in this view.'; return; }
+    const u = URL.createObjectURL(zip); const el = document.createElement('a'); el.href = u; el.download = fn; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); $('pl_msg').textContent = 'Downloaded. Unzip it, then open the .tap file in FireControl.'; });
+  window.__pl = S => plFiles(M, Object.assign(plSettings(), S || {})); }
+// ---------- mock cut / trace (replays the actual G-code) ----------
+function gParse(text) {
+  const segs = []; let x = 0, y = 0, on = false, F = 150, cutN = 0, part = ''; const skip = /^(v1\.6|Ductwork Design Tool|CrossFire|Generic|Kerf|CHECK|Table load)/;
+  text.split('\n').forEach((raw, i) => { const cm = raw.match(/^\s*\((.*)\)\s*$/); if (cm) { if (!skip.test(cm[1]) && !/^PS\d/.test(cm[1])) part = cm[1]; return; }
+    const ln = raw.replace(/\(.*?\)/g, '').trim().toUpperCase(); if (!ln) return;
+    const g = c => { const m = ln.match(new RegExp(c + '(-?[\\d.]+)')); return m ? parseFloat(m[1]) : null; };
+    if (/^M0?3\b/.test(ln)) { on = true; cutN++; segs.push({ k: 'pierce', at: [x, y], n: cutN, part, line: i + 1 }); return; }
+    if (/^M0?5\b/.test(ln)) { on = false; segs.push({ k: 'off', at: [x, y], n: cutN, part, line: i + 1 }); return; }
+    if (/^G0?4\b/.test(ln)) { segs.push({ k: 'wait', t: g('P') || 0, n: cutN, part, line: i + 1 }); return; }
+    if (/^G38\.2/.test(ln)) { segs.push({ k: 'ihs', at: [x, y], n: cutN, part, line: i + 1 }); return; }
+    const g0 = /^G0?0\b/.test(ln), g1 = /^G0?1\b/.test(ln), nx = g('X'), ny = g('Y');
+    if ((g0 || g1) && (nx !== null || ny !== null)) { const f = g('F'); if (g1 && f) F = f; const to = [nx ?? x, ny ?? y]; segs.push({ k: g1 && on ? 'cut' : 'rapid', from: [x, y], to, F, n: cutN, part, line: i + 1 }); x = to[0]; y = to[1]; } });
+  const RAP = 400; let t = 0; segs.forEach(s => { s.t0 = t; const d = s.from ? Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]) : 0;
+    s.dur = s.k === 'cut' ? d / (s.F / 60) : s.k === 'rapid' ? d / (RAP / 60) : s.k === 'wait' ? s.t : s.k === 'ihs' ? 1.2 : s.k === 'pierce' ? 0.15 : 0.15; t += s.dur; });
+  const cuts = []; segs.forEach(s => { if (s.k === 'pierce') cuts.push({ n: s.n, part: s.part, start: s.at, len: 0 }); if (s.k === 'cut' && cuts.length) { const c = cuts[cuts.length - 1]; c.len += Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]); } if (s.k === 'off' && cuts.length) cuts[cuts.length - 1].end = s.at; });
+  return { segs, total: t, cuts, lines: text.split('\n').length };
+}
+const SIM = {};
+function simOpen() {
+  if (!M) return; const S = (() => { const s = plSettings(); ['tw', 'th', 'mach', 'thc', 'feed', 'kerf', 'pierce', 'lead', 'ph', 'ch', 'safe', 'gap'].forEach(k => { if ($('pl_' + k)) s[k] = $('pl_' + k).value; }); return s; })();
+  const r = plFiles(M, S); const taps = r.files.filter(f => f.name.endsWith('.tap')); if (!taps.length) { toast('Nothing fits on the table to cut'); return; }
+  SIM.r = r; SIM.taps = taps; SIM.TW = r.lay.TW; SIM.TH = r.lay.TH;
+  $('sim_tabs').innerHTML = taps.map((f, i) => `<button type="button" data-l="${i}" aria-pressed="${i === 0}">Load ${i + 1}</button>`).join('');
+  $('sim_tabs').style.display = taps.length > 1 ? '' : 'none'; $('ov3').hidden = false; simLoad(0);
+}
+function simLoad(i) {
+  SIM.i = i; document.querySelectorAll('#sim_tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l == i));
+  const p = gParse(SIM.taps[i].data); SIM.p = p; SIM.t = 0; SIM.play = false; $('sim_play').textContent = '▶ Play';
+  const s = 14, W = SIM.TW, H = SIM.TH, X = v => (v * s).toFixed(1), Y = v => ((H - v) * s).toFixed(1); const el = [];
+  el.push(`<rect x="0" y="0" width="${W * s}" height="${H * s}" fill="#f1f4f7" stroke="#5b6b80" stroke-width="2"/>`);
+  for (let g = 6; g < Math.max(W, H); g += 6) el.push(`<line x1="${X(g)}" y1="0" x2="${X(g)}" y2="${H * s}" stroke="#dfe5eb"/><line x1="0" y1="${Y(g)}" x2="${W * s}" y2="${Y(g)}" stroke="#dfe5eb"/>`);
+  el.push(`<circle cx="0" cy="${H * s}" r="5" fill="#003886"/><text x="8" y="${H * s + 16}" font-size="12" font-weight="700" fill="#003886" font-family="Arial">0,0 = work zero (lower-left)</text>`);
+  p.segs.forEach(sg => { if (sg.k === 'rapid') el.push(`<line x1="${X(sg.from[0])}" y1="${Y(sg.from[1])}" x2="${X(sg.to[0])}" y2="${Y(sg.to[1])}" stroke="#9aa6b2" stroke-width="1.2" stroke-dasharray="5 5"/>`);
+    if (sg.k === 'cut') el.push(`<line x1="${X(sg.from[0])}" y1="${Y(sg.from[1])}" x2="${X(sg.to[0])}" y2="${Y(sg.to[1])}" stroke="#f2c4bf" stroke-width="3" stroke-linecap="round"/>`); });
+  const best = {}; p.segs.forEach(sg => { if (sg.k !== 'cut') return; const d = Math.hypot(sg.to[0] - sg.from[0], sg.to[1] - sg.from[1]); if (!best[sg.n] || d > best[sg.n].d) best[sg.n] = { d, sg }; });
+  Object.values(best).forEach(({ sg }) => { const mx = (sg.from[0] + sg.to[0]) / 2, my = (sg.from[1] + sg.to[1]) / 2, a = Math.atan2(-(sg.to[1] - sg.from[1]), sg.to[0] - sg.from[0]) * 180 / Math.PI;
+    el.push(`<g transform="translate(${X(mx)},${Y(my)}) rotate(${a.toFixed(1)})"><path d="M-9,-7 L7,0 L-9,7 z" fill="#c8322b"/></g>`); });
+  el.push(`<path id="sim_done" d="" fill="none" stroke="#e01b1b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+  p.cuts.forEach(c => { const close = c.end && Math.hypot(c.end[0] - c.start[0], c.end[1] - c.start[1]) < 0.6;
+    if (c.end) el.push(`<circle cx="${X(c.end[0])}" cy="${Y(c.end[1])}" r="${close ? 14 : 8}" fill="none" stroke="#c8322b" stroke-width="3.5"/>`);
+    el.push(`<circle cx="${X(c.start[0])}" cy="${Y(c.start[1])}" r="9" fill="#0f8a3c" stroke="#fff" stroke-width="2"/><text x="${X(c.start[0])}" y="${Y(c.start[1])}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central" font-family="Arial">${c.n}</text>`);
+    el.push(`<text x="${(+X(c.start[0]) + 18).toFixed(1)}" y="${(+Y(c.start[1]) - 12).toFixed(1)}" font-size="12" font-weight="700" font-family="Arial" fill="#0f8a3c">START ${c.n}${close ? '<tspan fill="#c8322b"> / END</tspan>' : ''}</text>`);
+    if (c.end && !close) el.push(`<text x="${(+X(c.end[0]) + 12).toFixed(1)}" y="${(+Y(c.end[1]) + 16).toFixed(1)}" font-size="12" font-weight="700" font-family="Arial" fill="#c8322b">END ${c.n}</text>`); });
+  el.push(`<g id="sim_torch"><circle r="14" fill="#ff7a00" opacity="0" id="sim_glow"/><circle r="6" fill="#14202e" stroke="#fff" stroke-width="2" id="sim_dot"/></g>`);
+  $('sim_svg').innerHTML = `<svg viewBox="-10 -10 ${W * s + 20} ${H * s + 34}" xmlns="http://www.w3.org/2000/svg">${el.join('')}</svg>`;
+  const fmt = v => v.toFixed(3);
+  $('sim_list').innerHTML = `<table><thead><tr><th>Cut</th><th>Part</th><th class="n">Start (pierce) X, Y</th><th class="n">End X, Y</th><th class="n">Length</th></tr></thead><tbody>${p.cuts.map(c => `<tr><td><b style="color:#0f8a3c">${c.n}</b></td><td>${esc(c.part)}</td><td class="n">${fmt(c.start[0])}, ${fmt(c.start[1])}</td><td class="n">${c.end ? fmt(c.end[0]) + ', ' + fmt(c.end[1]) : '-'}</td><td class="n">${c.len.toFixed(2)}"</td></tr>`).join('')}</tbody></table>`;
+  simDraw();
+}
+function simState(t) {
+  const p = SIM.p; let k = 0; while (k < p.segs.length - 1 && p.segs[k].t0 + p.segs[k].dur <= t) k++; const sg = p.segs[k]; let pos = [0, 0], on = false;
+  if (sg.from) { const f = sg.dur > 0 ? Math.min(1, Math.max(0, (t - sg.t0) / sg.dur)) : 1; pos = [sg.from[0] + (sg.to[0] - sg.from[0]) * f, sg.from[1] + (sg.to[1] - sg.from[1]) * f]; on = sg.k === 'cut'; }
+  else { pos = sg.at || (() => { let q = [0, 0]; for (let j = k; j >= 0; j--) { const s = p.segs[j]; if (s.to) { q = s.to; break; } if (s.at) { q = s.at; break; } } return q; })(); on = sg.k === 'wait' || sg.k === 'pierce'; }
+  return { k, sg, pos, on };
+}
+function simDraw() {
+  const p = SIM.p; if (!p) return; const s = 14, H = SIM.TH, X = v => (v * s), Y = v => ((H - v) * s); const st = simState(SIM.t);
+  let d = ''; for (let j = 0; j <= st.k; j++) { const sg = p.segs[j]; if (sg.k !== 'cut') continue; const f = j < st.k ? 1 : Math.min(1, Math.max(0, (SIM.t - sg.t0) / (sg.dur || 1))); const ex = sg.from[0] + (sg.to[0] - sg.from[0]) * f, ey = sg.from[1] + (sg.to[1] - sg.from[1]) * f; d += `M${X(sg.from[0]).toFixed(1)},${Y(sg.from[1]).toFixed(1)} L${X(ex).toFixed(1)},${Y(ey).toFixed(1)} `; }
+  const dn = document.getElementById('sim_done'); if (dn) dn.setAttribute('d', d);
+  const tc = document.getElementById('sim_torch'); if (tc) tc.setAttribute('transform', `translate(${X(st.pos[0]).toFixed(1)},${Y(st.pos[1]).toFixed(1)})`);
+  const gl = document.getElementById('sim_glow'); if (gl) gl.setAttribute('opacity', st.on ? '0.75' : '0');
+  const dot = document.getElementById('sim_dot'); if (dot) dot.setAttribute('fill', st.on ? '#ff3b00' : '#14202e');
+  const sg = st.sg, mm = v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
+  const what = sg.k === 'rapid' ? 'Travel (torch off)' : sg.k === 'cut' ? 'CUTTING' : sg.k === 'ihs' ? 'Sensing sheet height' : sg.k === 'wait' ? 'Pierce delay' : sg.k === 'pierce' ? 'Torch on: pierce' : 'Torch off';
+  $('sim_info').innerHTML = `<b>${sg.n ? `Cut ${sg.n} of ${p.cuts.length}` : 'Moving to start'}</b>${sg.part ? ' · ' + esc(sg.part) : ''} · <span style="color:${st.on ? '#e01b1b' : '#4b5a6b'};font-weight:700">${what}</span> · X ${st.pos[0].toFixed(3)} Y ${st.pos[1].toFixed(3)} · line ${sg.line} of ${p.lines} · ${mm(SIM.t)} / ${mm(p.total)}`;
+  $('sim_bar').value = Math.round(SIM.t / p.total * 1000);
+}
+{ let last = 0; const loop = ts => { if (SIM.play && SIM.p) { const dt = last ? (ts - last) / 1000 : 0; SIM.t = Math.min(SIM.p.total, SIM.t + dt * SIM.speed); if (SIM.t >= SIM.p.total) { SIM.play = false; $('sim_play').textContent = '▶ Play'; } simDraw(); } last = ts; requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+SIM.speed = 5;
+$('sim_play').addEventListener('click', () => { if (!SIM.p) return; if (SIM.t >= SIM.p.total) SIM.t = 0; SIM.play = !SIM.play; $('sim_play').textContent = SIM.play ? '❚❚ Pause' : '▶ Play'; });
+$('sim_restart').addEventListener('click', () => { SIM.t = 0; SIM.play = false; $('sim_play').textContent = '▶ Play'; simDraw(); });
+$('sim_next').addEventListener('click', () => { if (!SIM.p) return; SIM.play = false; $('sim_play').textContent = '▶ Play'; const nxt = SIM.p.segs.find(s => s.k === 'pierce' && s.t0 > SIM.t + 1e-6); SIM.t = nxt ? nxt.t0 + nxt.dur + 0.01 : SIM.p.total; simDraw(); });
+$('sim_speed').addEventListener('change', e => { SIM.speed = parseFloat(e.target.value) || 5; });
+$('sim_bar').addEventListener('input', e => { if (!SIM.p) return; SIM.t = SIM.p.total * e.target.value / 1000; simDraw(); });
+$('sim_tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) simLoad(+b.dataset.l); });
+$('pl_sim').addEventListener('click', simOpen);
+$('sim_close').addEventListener('click', () => { SIM.play = false; $('ov3').hidden = true; $('pl_sim').focus(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ov3').hidden) { SIM.play = false; $('ov3').hidden = true; } });
+window.__sim = () => SIM;
 const LS = 'airtech_s2r_jobs';
 const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { return []; } };
 const lsSet = a => { try { localStorage.setItem(LS, JSON.stringify(a)); } catch (e) { } };
@@ -793,5 +1216,5 @@ $('ex').addEventListener('click', () => { fillForm(EXAMPLE); render(); });
   try { const d = JSON.parse(localStorage.getItem('airtech_s2r_draft') || 'null'); if (d) fillForm(Object.assign({}, BLANK, d)); } catch (e) { }
   render(); })();
 </script>
-<script src="../js/update-check.js?v=67"></script>
+<script src="../js/update-check.js?v=68"></script>
 </body></html>
