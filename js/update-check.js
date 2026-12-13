@@ -1,3 +1,5 @@
+// LOCAL DEVELOPMENT UPDATE GUARD
+if (!["localhost", "127.0.0.1"].includes(window.location.hostname)) {
 /* =========================================================
    AIRTECH HVAC: update check
    ---------------------------------------------------------
@@ -105,3 +107,5 @@
   setInterval(function () { if (document.visibilityState === "visible") check(false); }, 10 * 60 * 1000);
   window.AIRTECH_VERSION = APP_VERSION;
 })();
+
+}

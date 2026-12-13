@@ -53,7 +53,11 @@
       <img class="login-logo" src="assets/airtech-logo-white.svg" alt="">
       <h2 id="login-title" class="login-title">Login</h2>
       <form id="login-form" class="login-form" autocomplete="off" novalidate>
-        <label for="login-password" class="login-label">Password</label>
+        <label for="login-email" class="login-label">Email Address</label>
+          <div class="login-field">
+            <input id="login-email" type="email" autocomplete="username" required>
+          </div>
+          <label for="login-password" class="login-label">Password</label>
         <div class="login-field">
           <input id="login-password" type="password" autocomplete="current-password" required>
           <button type="button" id="toggle-password" class="login-toggle" aria-pressed="false" aria-label="Show password">Show</button>
@@ -65,7 +69,10 @@
   </div>
 
   <script src="js/app.js?v=50"></script>
-  <script src="js/auth.js?v=50"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js?v=200"></script>
 <script src="js/update-check.js?v=71"></script>
 </body>
 </html>
