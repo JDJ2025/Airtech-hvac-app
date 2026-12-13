@@ -5,7 +5,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/supabase-client.js"></script>
-  <script src="js/auth.js?v=200"></script>
+  <script src="js/auth.js?v=265"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Keep this private portal out of Google and other search engines -->
   <meta name="robots" content="noindex, nofollow, noarchive">
@@ -24,6 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=57">
+  <link rel="stylesheet" href="css/customers.css?v=2">
 </head>
 <body class="home has-photo">
 
@@ -64,6 +65,15 @@
   </header>
 
   <main class="container main">
+    <!-- Customers: find or add the customer first (customers.html). Tiles below still work without one. -->
+    <section class="cm-home" aria-labelledby="cm-home-h">
+      <h2 id="cm-home-h" class="cm-home-h">Customers</h2>
+      <div class="cm-home-b">
+        <a class="cm-home-search" href="customers.html#search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Find a customer: name, phone, street or ZIP</a>
+        <a class="cm-btn cm-btn-primary cm-home-new" href="customers.html#new">+ New customer</a>
+      </div>
+    </section>
+
     <section class="intro">
       <h1>Service Checklists</h1>
       <p>Choose the equipment you're servicing to start a checklist.</p>

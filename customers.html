@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" data-protected data-home="index.html">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js?v=265"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Keep this private portal out of Google and other search engines -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Customers | AIRTECH HVAC</title>
+  <meta name="description" content="Customer management for AIRTECH technicians.">
+  <link rel="icon" href="assets/logo.svg?v=44" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=53">
+  <link rel="manifest" href="manifest.webmanifest?v=53">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="⠀">
+  <meta name="application-name" content="Tech Portal">
+  <meta name="theme-color" content="#0B2A4A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=57">
+  <link rel="stylesheet" href="css/customers.css?v=2">
+</head>
+<body class="cm-page">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="checklists.html">
+        <img src="assets/logo.svg?v=44" alt="" class="brand-logo">
+        <span class="brand-name">AIRTECH HVAC</span>
+      </a>
+      <div class="header-right">
+        <span class="header-tag">Technician Portal</span>
+        <a href="index.html" class="logout-link" data-logout>Log out</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active customer / equipment bar (js/active-job.js). Empty = hidden. -->
+  <div id="cm-active" class="cm-active" hidden aria-live="polite"></div>
+
+  <!-- Phase 1 notice: remove when connected -->
+  <p id="cm-demo-note" class="cm-demo-note" hidden>Preview with made-up demo customers. Nothing here is saved yet.</p>
+
+  <main class="cm-main">
+
+    <!-- ===== Search ===== -->
+    <section id="view-search" class="cm-view" data-view="search" aria-labelledby="h-search">
+      <div class="cm-bar">
+        <a href="checklists.html" class="cm-back" aria-label="Back to dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <h1 id="h-search" class="cm-title">Customers</h1>
+      </div>
+      <div class="cm-searchbox">
+        <label for="cm-q" class="cm-sr">Search customers</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="cm-q" name="q" type="search" placeholder="Name, phone, street or ZIP" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <button type="button" id="cm-q-clear" class="cm-clear" aria-label="Clear search" hidden>&times;</button>
+      </div>
+      <p id="cm-search-status" class="cm-hint" role="status"></p>
+      <div id="cm-results" class="cm-list"></div>
+      <div class="cm-dash">
+        <p>Not the right person?</p>
+        <a href="#new" id="cm-new-from-search" class="cm-btn cm-btn-primary">New customer</a>
+        <p class="cm-hint">Starts the form with what you typed, so it isn't typed twice.</p>
+      </div>
+    </section>
+
+    <!-- ===== New / edit customer ===== -->
+    <section id="view-new" class="cm-view" data-view="new" hidden aria-labelledby="h-new">
+      <div class="cm-bar">
+        <a href="#search" class="cm-back" data-back aria-label="Cancel and go back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <h1 id="h-new" class="cm-title">New customer</h1>
+      </div>
+      <form id="cm-customer-form" class="cm-form" novalidate>
+        <input type="hidden" name="id" id="cf-id">
+        <fieldset class="cm-card">
+          <legend class="cm-card-h">Contact</legend>
+          <div class="cm-card-b">
+            <div class="cm-field"><label for="cf-full_name">Full name <span class="cm-req">*</span></label><input id="cf-full_name" name="full_name" autocomplete="name" required><p class="cm-err" id="cf-full_name-err" hidden>Enter the customer's name.</p></div>
+            <div class="cm-field"><label for="cf-phone">Phone</label><input id="cf-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"></div>
+            <div class="cm-field"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"><p class="cm-err" id="cf-email-err" hidden>That email doesn't look right.</p></div>
+          </div>
+        </fieldset>
+        <div id="cm-dupes" class="cm-warn" role="status" hidden></div>
+        <fieldset class="cm-card">
+          <legend class="cm-card-h">Service address</legend>
+          <div class="cm-card-b">
+            <div class="cm-field"><label for="cf-street_address">Street address</label><input id="cf-street_address" name="street_address" autocomplete="street-address"></div>
+            <div class="cm-field"><label for="cf-city">City</label><input id="cf-city" name="city" autocomplete="address-level2"></div>
+            <div class="cm-row2">
+              <div class="cm-field"><label for="cf-state">State</label>
+                <select id="cf-state" name="state" autocomplete="address-level1"><option>OH</option><option>PA</option><option>MI</option><option>IN</option><option>KY</option><option>WV</option><option>NY</option></select></div>
+              <div class="cm-field"><label for="cf-zip">ZIP</label><input id="cf-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"></div>
+            </div>
+          </div>
+        </fieldset>
+        <p id="cm-customer-msg" class="cm-msg" role="alert" hidden></p>
+        <div class="cm-actions">
+          <button type="submit" id="cf-save" class="cm-btn cm-btn-primary">Save customer</button>
+          <button type="button" id="cf-save-equip" class="cm-btn cm-btn-outline">Save and add equipment</button>
+          <a href="#search" class="cm-link" data-back>Cancel</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Customer profile ===== -->
+    <section id="view-profile" class="cm-view" data-view="profile" hidden aria-labelledby="h-profile">
+      <div class="cm-bar">
+        <a href="#search" class="cm-back" aria-label="Back to search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <span class="cm-title">Customer</span>
+        <button type="button" id="cm-edit" class="cm-bar-btn">Edit</button>
+      </div>
+      <div class="cm-cols">
+        <div class="cm-col">
+          <div class="cm-card cm-pad" id="cm-profile-card">
+            <h1 id="h-profile" class="cm-name"></h1>
+            <p class="cm-meta" id="cm-profile-meta"></p>
+            <div class="cm-quick">
+              <button type="button" id="cm-call" class="cm-qbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call</button>
+              <button type="button" id="cm-text" class="cm-qbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4z"/></svg>Text</button>
+              <button type="button" id="cm-map" class="cm-qbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Directions</button>
+            </div>
+            <dl class="cm-contact" id="cm-contact"></dl>
+          </div>
+          <div class="cm-sec-h"><h2>Equipment</h2><a href="#equip" class="cm-link">+ Add equipment</a></div>
+          <div id="cm-equipment" class="cm-list"></div>
+        </div>
+        <div class="cm-col">
+          <div class="cm-sec-h"><h2>Service history</h2><a href="#history" class="cm-link">See all</a></div>
+          <div id="cm-history-preview" class="cm-list"></div>
+          <div class="cm-future">
+            <div class="cm-future-h"><h2>Coming later</h2><span class="cm-tag-future">Future</span></div>
+            <p>Reserved space only. Each needs new database tables first.</p>
+            <ul>
+              <li>Residential or commercial, more service locations, separate billing address</li>
+              <li>Estimates (open, expiring, expired), service agreements, signed documents</li>
+              <li>Maintenance reminders, notes and messages with the customer</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Add equipment ===== -->
+    <section id="view-equip" class="cm-view" data-view="equip" hidden aria-labelledby="h-equip">
+      <div class="cm-bar">
+        <a href="#profile" class="cm-back" data-back aria-label="Cancel and go back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <h1 id="h-equip" class="cm-title">Add equipment</h1>
+      </div>
+      <p class="cm-for" id="cm-equip-for"></p>
+      <form id="cm-equipment-form" class="cm-form" novalidate>
+        <fieldset class="cm-types">
+          <legend>What kind of equipment? <span class="cm-req">*</span></legend>
+          <div class="cm-grid2" id="ef-types">
+            <button type="button" class="cm-choice" data-type="air_conditioner" aria-pressed="false">Air conditioner</button>
+            <button type="button" class="cm-choice" data-type="heat_pump" aria-pressed="false">Heat pump</button>
+            <button type="button" class="cm-choice" data-type="gas_furnace" aria-pressed="false">Gas furnace</button>
+            <button type="button" class="cm-choice" data-type="air_handler" aria-pressed="false">Air handler</button>
+            <button type="button" class="cm-choice" data-type="mini_split" aria-pressed="false">Mini split</button>
+            <button type="button" class="cm-choice" data-type="water_heater" aria-pressed="false">Water heater</button>
+            <button type="button" class="cm-choice" data-type="backflow" aria-pressed="false">Backflow</button>
+            <button type="button" class="cm-choice" data-type="other" aria-pressed="false">Other</button>
+          </div>
+          <input type="hidden" name="equipment_type" id="ef-equipment_type">
+          <p class="cm-err" id="ef-type-err" hidden>Pick the kind of equipment.</p>
+        </fieldset>
+        <div class="cm-card cm-card-b">
+          <div class="cm-field"><label for="ef-manufacturer">Manufacturer</label><input id="ef-manufacturer" name="manufacturer" list="ef-mfrs" autocomplete="off">
+            <datalist id="ef-mfrs"><option>Carrier</option><option>Trane</option><option>Lennox</option><option>Rheem</option><option>Goodman</option><option>York</option><option>Bryant</option><option>A.O. Smith</option><option>Watts</option><option>Febco</option><option>Zurn Wilkins</option></datalist></div>
+          <div class="cm-field"><label for="ef-model_number">Model number</label><input id="ef-model_number" name="model_number" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+          <div class="cm-field"><label for="ef-serial_number">Serial number</label><input id="ef-serial_number" name="serial_number" autocapitalize="characters" autocomplete="off" spellcheck="false"><p class="cm-hint">Future: scan the data plate with the camera.</p></div>
+          <div class="cm-field"><label for="ef-installation_date">Installation date</label><input id="ef-installation_date" name="installation_date" type="date"></div>
+          <div class="cm-field"><label for="ef-equipment_location">Location</label>
+            <div class="cm-chips" id="ef-loc-chips">
+              <button type="button" class="cm-chip" aria-pressed="false">Basement</button><button type="button" class="cm-chip" aria-pressed="false">Attic</button><button type="button" class="cm-chip" aria-pressed="false">Garage</button><button type="button" class="cm-chip" aria-pressed="false">Closet</button><button type="button" class="cm-chip" aria-pressed="false">Outside</button><button type="button" class="cm-chip" aria-pressed="false">Roof</button>
+            </div>
+            <input id="ef-equipment_location" name="equipment_location" autocomplete="off"></div>
+        </div>
+        <div class="cm-card" id="ef-backflow" hidden>
+          <h2 class="cm-card-h cm-card-h-gray">Backflow details</h2>
+          <div class="cm-card-b">
+            <div class="cm-field"><label for="ef-backflow_assembly_type">Assembly type</label><select id="ef-backflow_assembly_type" name="backflow_assembly_type"></select></div>
+            <div class="cm-toggle-row"><span id="ef-bypass-lbl">Has a bypass assembly?</span>
+              <div class="cm-seg" role="group" aria-labelledby="ef-bypass-lbl"><button type="button" id="ef-bypass-no" aria-pressed="true">No</button><button type="button" id="ef-bypass-yes" aria-pressed="false">Yes</button></div></div>
+            <div id="ef-bypass" hidden>
+              <div class="cm-row2">
+                <div class="cm-field"><label for="ef-bypass_assembly_type">Bypass type</label><select id="ef-bypass_assembly_type" name="bypass_assembly_type"></select></div>
+                <div class="cm-field"><label for="ef-bypass_assembly_size">Bypass size</label><select id="ef-bypass_assembly_size" name="bypass_assembly_size"><option value="">Pick</option><option>1/2"</option><option>3/4"</option><option>1"</option><option>1 1/4"</option><option>1 1/2"</option><option>2"</option><option>3"</option><option>4"</option><option>6"</option></select></div>
+              </div>
+              <div class="cm-field"><label for="ef-bypass_manufacturer">Bypass manufacturer</label><input id="ef-bypass_manufacturer" name="bypass_manufacturer" list="ef-mfrs" autocomplete="off"></div>
+              <div class="cm-row2">
+                <div class="cm-field"><label for="ef-bypass_model_number">Bypass model</label><input id="ef-bypass_model_number" name="bypass_model_number" autocapitalize="characters" autocomplete="off"></div>
+                <div class="cm-field"><label for="ef-bypass_serial_number">Bypass serial</label><input id="ef-bypass_serial_number" name="bypass_serial_number" autocapitalize="characters" autocomplete="off"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cm-field"><label for="ef-notes">Notes</label><textarea id="ef-notes" name="notes" rows="3" placeholder="Access, shutoff location, anything the next tech should know"></textarea></div>
+        <p id="cm-equipment-msg" class="cm-msg" role="alert" hidden></p>
+        <div class="cm-actions">
+          <button type="submit" id="ef-save" class="cm-btn cm-btn-primary">Save equipment</button>
+          <a href="#profile" class="cm-link" data-back>Cancel</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Service history ===== -->
+    <section id="view-history" class="cm-view" data-view="history" hidden aria-labelledby="h-history">
+      <div class="cm-bar">
+        <a href="#profile" class="cm-back" aria-label="Back to customer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <h1 id="h-history" class="cm-title">Service history</h1>
+      </div>
+      <div class="cm-chips" id="cm-history-filters" role="group" aria-label="Filter history"></div>
+      <div id="cm-history" class="cm-list"></div>
+      <div class="cm-future">
+        <div class="cm-future-h"><h2>Estimates and follow-ups</h2><span class="cm-tag-future">Future</span></div>
+        <p>Not in the database yet. Deadlines will come only from real dates on real records, and the EXPIRED stamp only from an estimate's own expiry date.</p>
+      </div>
+    </section>
+
+    <!-- ===== One completed record (read-only) ===== -->
+    <section id="view-record" class="cm-view" data-view="record" hidden aria-labelledby="h-record">
+      <div class="cm-bar">
+        <a href="#history" class="cm-back" aria-label="Back to history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <h1 id="h-record" class="cm-title">Service record</h1>
+      </div>
+      <div id="cm-record" class="cm-card"></div>
+    </section>
+  </main>
+
+  <!-- Confirm before starting a checklist -->
+  <div id="cm-confirm" class="cm-sheet-wrap" hidden>
+    <div class="cm-sheet" role="dialog" aria-modal="true" aria-labelledby="cm-confirm-h">
+      <span class="cm-grab" aria-hidden="true"></span>
+      <h2 id="cm-confirm-h"></h2>
+      <div id="cm-confirm-who" class="cm-who"></div>
+      <p class="cm-hint" id="cm-confirm-mode"></p>
+      <p class="cm-hint" id="cm-confirm-tip">Match the serial on the unit's data plate before you start.</p>
+      <button type="button" id="cm-confirm-yes" class="cm-btn cm-btn-primary">Yes, start checklist</button>
+      <button type="button" id="cm-confirm-no" class="cm-btn cm-btn-outline">Pick other equipment</button>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">&copy; <span id="year"></span> AIRTECH HVAC. All rights reserved.</div>
+  </footer>
+
+  <script src="js/app.js?v=44"></script>
+  <script src="js/customers-data.js?v=2"></script>
+  <script src="js/active-job.js?v=1"></script>
+  <script src="js/customers-ui.js?v=265"></script>
+  <script src="js/update-check.js?v=71"></script>
+</body>
+</html>

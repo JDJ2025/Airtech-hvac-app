@@ -44,7 +44,10 @@
   if (protectedPage) {
     root.style.visibility = "hidden";
 
-    isLoggedIn().then(function (allowed) {
+    // Shared authentication readiness promise
+    window.AirtechAuthReady = isLoggedIn();
+
+    window.AirtechAuthReady.then(function (allowed) {
       if (!allowed) {
         var home = root.getAttribute("data-home") || "index.html";
         window.location.replace(home + "#login");
