@@ -303,6 +303,10 @@
      ========================================================= */
   function equipById(id) { return equipCache.filter(function (e) { return e.id === id; })[0]; }
   function askChecklist(opts) {
+    if (!D.isDemo) {
+      alert("Checklist integration is not enabled yet.");
+      return;
+    }
     var c = J.get().customer, e = opts.equipment, insp = opts.inspection || null;
     if (!c || !e || e.customer_id !== c.id) return;                    // equipment must belong to the active customer
     var type = insp ? insp.checklist_type : e.equipment_type, cl = CHECKLIST[type];
@@ -418,7 +422,7 @@
       } else {
         box.appendChild(el("div", { class: "cm-hist is-draft" }, [
           el("span", { class: "cm-hist-b" }, [el("b", { text: title }), el("span", { text: sub })]), demo, statusBadge("draft"),
-          compact ? null : el("button", { type: "button", class: "cm-btn cm-btn-primary cm-hist-go", text: "Continue draft", onclick: function () { continueDraft(i); } })
+          compact ? null : el("button", { type: "button", class: "cm-btn cm-btn-primary cm-hist-go", text: "Draft continuation unavailable", disabled: true, onclick: function () { continueDraft(i); } })
         ]));
       }
     });
@@ -448,6 +452,12 @@
      ["Equipment", [es.manufacturer, es.model_number].filter(Boolean).join(" ")], ["Serial", es.serial_number], ["Location", es.equipment_location], ["Technician notes", i.technician_notes]]
       .forEach(function (r) { dl.appendChild(el("dt", { text: r[0] })); dl.appendChild(el("dd", { text: r[1] || "—" })); });
     box.appendChild(dl);
+    if (!D.isDemo) {
+      box.appendChild(el("p", {
+        class: "cm-msg cm-msg-info cm-pad",
+        text: "Summary only. Full inspection details are not available yet."
+      }));
+    }
     var data = i.checklist_data && typeof i.checklist_data === "object" ? i.checklist_data : null;
     if (data && Object.keys(data).length) {
       box.appendChild(el("h2", { class: "cm-rec-h cm-pad", text: "Checklist results" }));
@@ -459,7 +469,7 @@
 
   /* ---------- wiring ---------- */
   function start() {
-    if (D.isDemo) $("cm-demo-note").hidden = false;
+    $("cm-demo-note").hidden = false;
     $("cm-q").addEventListener("input", function () { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 200); });
     $("cm-q").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); clearTimeout(searchTimer); runSearch(); } });
     $("cm-q-clear").addEventListener("click", function () { $("cm-q").value = ""; runSearch(); $("cm-q").focus(); });

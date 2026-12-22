@@ -51,7 +51,7 @@
 .cm-btn-outline { background: var(--white); color: var(--cm-blue); border-color: var(--cm-blue); }
 .cm-btn-dark { background: var(--navy); color: var(--white); }
 .cm-btn-small { min-height: 44px; font-size: .9rem; padding: 0 14px; }
-.cm-btn:disabled { opacity: .6; cursor: wait; }
+.cm-btn:disabled { opacity: .6; cursor: not-allowed; }
 .cm-btn:focus-visible, .cm-choice:focus-visible, .cm-chip:focus-visible, .cm-result:focus-visible, .cm-hist:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
 .cm-link { color: var(--cm-blue); font-weight: 700; text-decoration: none; padding: 10px 0; text-align: center; }
 .cm-link:hover { text-decoration: underline; }
